@@ -91,6 +91,11 @@ def plan_json(timeline: Timeline) -> dict[str, Any]:
     return timeline.model_dump(mode="json", exclude={"animations", "audio"})
 
 
+def draft_size(width: int, height: int) -> tuple[int, int]:
+    """Half resolution rounded down to even numbers, at least 16 px (API §B draft preset)."""
+    return max(16, width // 4 * 2), max(16, height // 4 * 2)
+
+
 def _prepare(video: Video, config: Config | None) -> tuple[Config, Timeline]:
     config = config or load_config(_base_dir(video))
     timeline = plan(video)
@@ -135,6 +140,9 @@ def render(
     config: Config | None = None,
 ) -> RenderResult:
     """Render ``video`` to a file (MP4 by default) and return the written paths."""
+    if quality == "draft":
+        width, height = draft_size(video.width, video.height)
+        video = Video.model_validate({**video.model_dump(), "width": width, "height": height})
     config, timeline = _prepare(video, config)
     base = _base_dir(video)
     target = confine(output or Path(f"{_stem(video)}.mp4"), config.root, base=base)
