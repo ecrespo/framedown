@@ -2,7 +2,7 @@
 
 Write Markdown, render video. Marp-style scenes become MP4/WebM/GIF with animation, TTS narration and multilingual subtitles. Python, with an MCP server and agent skill.
 
-> **Status:** pre-release, not yet on PyPI. Phase 1 (core render pipeline) is done; the phases
+> **Status:** pre-release, not yet on PyPI. Phases 0–2 (render pipeline, agents and MCP) are done; the phases
 > below say what works today. Specs live in [`specs/`](specs/) and are the source of truth.
 
 ## Implementation status
@@ -11,7 +11,8 @@ Write Markdown, render video. Marp-style scenes become MP4/WebM/GIF with animati
 | --- | --- | --- |
 | 0 | Packaging, quality tooling, CI, license gate, traceability | ✅ done |
 | 1 | Markdown → MP4: parser, timeline, layouts, `midnight` theme, WAAPI runtime, Chromium capture, ffmpeg encode, CLI + Python API | ✅ done |
-| 2 | Agents: MCP server, agent skill, `check`, `export`, `init`, `list` | 🚧 in progress |
+| 2 | Agents: MCP server, agent skill, `check`, `export` (HyperFrames, HTML player), `init`, `list` | ✅ done |
+| 2b | Container: Dockerfile and docker-compose for the MCP server | 🚧 next |
 | 3 | Audio: TTS narration, `duration: auto`, music with ducking, captions | planned |
 | 4 | Multilingual: translations, per-language files and tracks | planned |
 | 5 | Determinism (BeginFrame), parallel workers, live preview, Docker, `framedown tui` | planned |
@@ -72,7 +73,7 @@ framedown render video.md            # final quality → video.mp4
 A complete example lives in [`tests/fixtures/reference_demo.md`](tests/fixtures/reference_demo.md)
 (28 s, 6 scenes, 840 frames at 1080p30).
 
-## Format (Phase 1)
+## Format
 
 - **Front matter** (YAML): `framedown`, `title`, `lang`, `size`, `fps`, `theme`, `transition`,
   `duration`, `enter`, `style` (colors, background, fonts, `font_scale`). Unknown keys warn (`FD-W100`).
@@ -80,7 +81,7 @@ A complete example lives in [`tests/fixtures/reference_demo.md`](tests/fixtures/
   `<!-- layout: stat, duration: 4, transition: wipe 0.9, enter: zoom -->`.
 - **Transitions:** `cut`, `fade`, `slide`, `wipe`, `zoom` — they occupy the first *d* seconds of
   the incoming scene, so the total duration is the sum of scene durations.
-- **Enter effects:** `rise`, `fade`, `blur`, `zoom`, `wipe`, staggered per element.
+- **Enter effects:** `rise`, `blur`, `zoom`, `wipe`, `none`, staggered per element.
 - **Layouts:** `title`, `list`, `stat`, `code` (Pygments highlighting), `media` (full-bleed image),
   `bars` (animated bar chart from a `label | value` table). Inferred when not given.
 - **Elements:** headings (`##` kicker, `#` headline), paragraphs, lists, code blocks, tables, images,
@@ -99,11 +100,19 @@ The JSON Schema of the model: `framedown schema`.
 | `schema [--out FILE]` | JSON Schema of the video model |
 | `install` | Install the Chromium headless shell |
 | `doctor [--json]` | Check Chromium, ffmpeg and fonts |
+| `check FILE [--strict] [--render] [--json]` | Content checks: ≤ 12 on-screen words (`FD-W102`), narration rate (`FD-W103`), missing files (`FD-E012`), overflow with `--render` (`FD-W104`) |
+| `export FILE --format hyperframes\|html [-o DIR]` | HyperFrames composition (one clip per scene) or a standalone HTML player |
+| `init [DIR] [--template explainer] [--force]` | New project: `video.md` + `framedown.toml` |
+| `list layouts\|themes\|voices [--json]` | Installed plugins |
+| `skills install [--dest DIR] [--force]` | Install the agent skill (default `~/.claude/skills/framedown`) |
+| `mcp [--http --host H --port P] [--root DIR]` | Run the MCP server (extra `framedown[mcp]`) |
 | `--version` | Print the version |
 
+`render --quality draft` renders at half resolution for fast iteration.
 Output is styled with Rich on a terminal and plain otherwise (`NO_COLOR` respected).
 Exit codes: `0` ok · `1` invalid input · `2` usage · `3` missing dependency · `4` render/encode
-failure · `5` security · `130` interrupted.
+failure · `5` security · `130` interrupted. Runtime error codes: `FD-E600` missing dependency,
+`FD-E601` render failure, `FD-E602` cancelled, `FD-E603` unknown job.
 
 ## Python API
 
@@ -119,7 +128,35 @@ result = framedown.render(video, output="video.mp4", quality="final",
 print(result.outputs, result.duration, result.frames)
 ```
 
+Also `framedown.check(path, render=False)`, `framedown.export(video, "hyperframes"|"html")`
+and `framedown.init(dir)`. Background renders: `framedown.jobs.JobManager().submit(video)` with
+`status`, `cancel` (stops within 2 s and deletes the partial file) and `wait`.
+
 Layouts and themes are plugins (`framedown.layouts`, `framedown.themes` entry points).
+
+## Agents: MCP server and skill
+
+```bash
+uv sync --extra mcp
+framedown mcp --root ./my-video                 # stdio (for Claude Code, Claude Desktop, …)
+framedown mcp --http --port 8000 --root ./my-video   # streamable HTTP on 127.0.0.1:8000/mcp
+framedown skills install                        # ~/.claude/skills/framedown
+```
+
+Claude Code: `claude mcp add framedown -- framedown mcp --root /path/to/project`.
+
+**Tools:** `validate`, `plan`, `check`, `snapshot` (returns the PNGs as images), `render`
+(returns a `job_id` at once; progress notifications; poll `render_status`), `render_status`,
+`cancel_render`, `export`, `init`, `list_layouts`, `list_themes`, `list_voices`, plus
+`translate` and `tts_preview` (they report a missing engine until Phases 3–4).
+**Resources:** `framedown://spec`, `framedown://layouts/{name}`, `framedown://themes/{name}`,
+`framedown://examples/{reference_demo|explainer|narrated|multilingual}`.
+**Prompts:** `video_from_topic`, `video_from_document`, `video_from_marp`.
+Every path is confined to `--root` (`FD-E500`); tool errors start with their code
+(`FD-E004: unknown transition 'spin' (video.md:7)`).
+
+The skill teaches agents the loop *validate → plan → check → snapshot → draft render → final
+render* and the limits (≤ 12 on-screen words per scene, ~2.5 narration words/s).
 
 ## How it works
 
@@ -136,11 +173,11 @@ limits such as `max_duration`); violations exit with code 5 (`FD-E500`, `FD-E501
 ## Development
 
 ```bash
-uv sync
+uv sync --extra mcp
 uv run pre-commit install
 uv run pytest                     # fast suite (< 60 s)
 uv run pytest -m "slow or e2e"    # gate and performance tests
-uv run python tools/traceability.py --phase 1
+uv run python tools/traceability.py --phase 2
 uv run python tools/licenses.py
 ```
 
