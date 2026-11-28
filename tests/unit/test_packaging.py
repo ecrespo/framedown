@@ -12,6 +12,7 @@ CORE = {
     "pydantic",
     "jinja2",
     "typer",
+    "rich",
     "playwright",
     "pyyaml",
     "pygments",
