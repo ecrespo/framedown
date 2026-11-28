@@ -28,11 +28,16 @@ async def _until(client: Client, job_id: str, states: set[str], timeout: float =
 def test_render_returns_job_and_reports_progress(project: Path) -> None:
     events: list[tuple[float, float | None, str | None]] = []
 
-    async def on_progress(progress: float, total: float | None, message: str | None) -> None:
-        events.append((progress, total, message))
+    async def on_message(message: Any) -> None:
+        # Progress arrives after `render` has returned, so it reaches the session-level handler,
+        # not the per-request progress callback.
+        note = getattr(message, "root", message)
+        if getattr(note, "method", None) == "notifications/progress":
+            params = note.params
+            events.append((params.progress, params.total, params.message))
 
     async def go() -> tuple[float, dict[str, Any], dict[str, Any]]:
-        async with Client(create_server(project), progress_handler=on_progress) as client:
+        async with Client(create_server(project), message_handler=on_message) as client:
             t0 = time.perf_counter()
             started = (
                 await client.call_tool("render", {"path": "video.md", "quality": "draft"})
