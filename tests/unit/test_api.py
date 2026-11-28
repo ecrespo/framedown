@@ -93,3 +93,12 @@ def test_limits_checked_before_render(tmp_path: Path) -> None:
         framedown.render(framedown.load(_write(tmp_path)))
     assert info.value.code == "FD-E501"
     assert not (tmp_path / "video.mp4").exists()
+
+
+@pytest.mark.req("REQ-CLI-003")
+def test_draft_half_resolution(tmp_path: Path) -> None:
+    result = framedown.render(
+        framedown.load(_write(tmp_path, SMALL.replace("320x180", "322x180"))), quality="draft"
+    )
+    [video] = ffprobe(result.outputs[0])["streams"]
+    assert (video["width"], video["height"]) == (160, 90)
