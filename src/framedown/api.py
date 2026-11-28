@@ -1,0 +1,181 @@
+"""Public Python API (API §D): load, validate, plan, snapshot, render."""
+
+import tempfile
+import threading
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Literal
+
+from framedown.compile import write_build
+from framedown.config import Config, load_config
+from framedown.encode import FrameEncoder
+from framedown.parse.loader import load, loads, parse_document
+from framedown.plugins import available, get_layout, get_theme
+from framedown.render import BrowserSession, ProgressCallback, ProgressEvent, capture_frames, in_thread
+from framedown.render.snapshot import resolve_times, take_snapshots
+from framedown.security import check_limits, confine
+from framedown.spec.errors import FormatError
+from framedown.spec.models import Diagnostic, Timeline, Video
+from framedown.timeline import build_timeline
+
+Quality = Literal["draft", "final"]
+
+
+@dataclass
+class RenderResult:
+    outputs: list[Path]
+    duration: float
+    frames: int
+    diagnostics: list[Diagnostic] = field(default_factory=list)
+
+
+def _base_dir(video: Video) -> Path:
+    return Path(video.base_dir).resolve()
+
+
+def _stem(video: Video) -> str:
+    return Path(video.source_path).stem if video.source_path else "video"
+
+
+def check_plugins(video: Video) -> list[Diagnostic]:
+    """Diagnostics for unknown theme / layouts (FD-E010, FD-E011)."""
+    diagnostics: list[Diagnostic] = []
+    themes = available("framedown.themes")
+    if video.theme not in themes:
+        diagnostics.append(
+            Diagnostic(
+                code="FD-E010",
+                severity="error",
+                message=f"unknown theme {video.theme!r}; available: {', '.join(themes)}",
+                file=video.source_path,
+                line=1,
+            )
+        )
+    layouts = available("framedown.layouts")
+    for scene in video.scenes:
+        if scene.layout not in layouts:
+            diagnostics.append(
+                Diagnostic(
+                    code="FD-E011",
+                    severity="error",
+                    message=f"unknown layout {scene.layout!r}; available: {', '.join(layouts)}",
+                    file=video.source_path,
+                    line=scene.line,
+                    scene=scene.id,
+                )
+            )
+    return diagnostics
+
+
+def validate(source: str | Path, *, text: str | None = None) -> list[Diagnostic]:
+    """Return every diagnostic for a file (or for ``text``); empty when the file is clean."""
+    path = Path(source)
+    content = text if text is not None else path.read_text(encoding="utf-8")
+    result = parse_document(content, file=str(path), base_dir=path.parent)
+    diagnostics = list(result.diagnostics)
+    if result.video is not None:
+        diagnostics += check_plugins(result.video)
+        diagnostics += build_timeline(result.video)[1]
+    return diagnostics
+
+
+def plan(video: Video, *, lang: str | None = None) -> Timeline:
+    errors = check_plugins(video)
+    if errors:
+        raise FormatError(errors)
+    timeline, _ = build_timeline(video)
+    return timeline
+
+
+def plan_json(timeline: Timeline) -> dict[str, Any]:
+    return timeline.model_dump(mode="json", exclude={"animations", "audio"})
+
+
+def _prepare(video: Video, config: Config | None) -> tuple[Config, Timeline]:
+    config = config or load_config(_base_dir(video))
+    timeline = plan(video)
+    check_limits(timeline, config)
+    return config, timeline
+
+
+def _build(video: Video, timeline: Timeline, config: Config, out_dir: Path) -> Path:
+    base = _base_dir(video)
+    get_theme(video.theme)
+    for scene in video.scenes:
+        get_layout(scene.layout)
+    path, _ = write_build(video, timeline, out_dir, resolve=lambda src: confine(src, config.root, base=base))
+    return path
+
+
+def snapshot(
+    video: Video,
+    at: list[str | float | int],
+    *,
+    out_dir: Path | None = None,
+    config: Config | None = None,
+) -> list[Path]:
+    config, timeline = _prepare(video, config)
+    times = resolve_times(at, timeline)
+    target = confine(out_dir or Path("."), config.root, base=_base_dir(video))
+    with tempfile.TemporaryDirectory(prefix="framedown-") as tmp:
+        html = _build(video, timeline, config, Path(tmp))
+        return take_snapshots(
+            html, times, out_dir=target, stem=_stem(video), width=video.width, height=video.height
+        )
+
+
+def render(
+    video: Video,
+    *,
+    output: Path | None = None,
+    quality: Quality = "final",
+    workers: int = 1,
+    progress: ProgressCallback | None = None,
+    cancel: threading.Event | None = None,
+    config: Config | None = None,
+) -> RenderResult:
+    """Render ``video`` to a file (MP4 by default) and return the written paths."""
+    config, timeline = _prepare(video, config)
+    base = _base_dir(video)
+    target = confine(output or Path(f"{_stem(video)}.mp4"), config.root, base=base)
+    with tempfile.TemporaryDirectory(prefix="framedown-") as tmp:
+        if progress:
+            progress(ProgressEvent(stage="compile", frame=0, frames=timeline.frames))
+        html = _build(video, timeline, config, Path(tmp))
+
+        def work() -> None:
+            with (
+                BrowserSession(video.width, video.height) as session,
+                FrameEncoder(
+                    target, fps=video.fps, width=video.width, height=video.height, quality=quality
+                ) as encoder,
+            ):
+                page = session.open(html)
+                capture_frames(
+                    page,
+                    range(timeline.frames),
+                    fps=video.fps,
+                    write=encoder.write,
+                    progress=progress,
+                    cancel=cancel,
+                )
+                if progress:
+                    progress(ProgressEvent(stage="encode", frame=timeline.frames, frames=timeline.frames))
+
+        in_thread(work)
+    if progress:
+        progress(ProgressEvent(stage="done", frame=timeline.frames, frames=timeline.frames))
+    return RenderResult(outputs=[target], duration=timeline.duration, frames=timeline.frames)
+
+
+__all__ = [
+    "RenderResult",
+    "check_plugins",
+    "load",
+    "loads",
+    "plan",
+    "plan_json",
+    "render",
+    "snapshot",
+    "validate",
+]
