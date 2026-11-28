@@ -5,4 +5,13 @@ This product is licensed under the Apache License, Version 2.0 (see LICENSE).
 
 This product bundles the following third-party assets:
 
-(none yet)
+- Inter (https://github.com/rsms/inter), Copyright 2016 The Inter Project Authors,
+  SIL Open Font License 1.1. Subset WOFF2 files:
+  src/framedown/themes/midnight/fonts/Inter-Regular.woff2
+  src/framedown/themes/midnight/fonts/Inter-SemiBold.woff2
+  src/framedown/themes/midnight/fonts/Inter-ExtraBold.woff2
+  License: src/framedown/themes/midnight/fonts/OFL-Inter.txt
+- Fira Code (https://github.com/tonsky/FiraCode), Copyright 2014 The Fira Code Project
+  Authors, SIL Open Font License 1.1. Subset WOFF2 file:
+  src/framedown/themes/midnight/fonts/FiraCode-Regular.woff2
+  License: src/framedown/themes/midnight/fonts/OFL-FiraCode.txt

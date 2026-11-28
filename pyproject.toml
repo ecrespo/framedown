@@ -37,6 +37,7 @@ framedown = "framedown.cli:app"
 [project.entry-points."framedown.layouts"]
 
 [project.entry-points."framedown.themes"]
+midnight = "framedown.themes.midnight:MidnightTheme"
 
 [project.entry-points."framedown.tts"]
 
