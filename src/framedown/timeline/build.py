@@ -2,7 +2,8 @@
 
 from collections.abc import Mapping
 
-from framedown.spec.models import Diagnostic, SceneTiming, Timeline, TransitionTiming, Video
+from framedown.spec.models import AnimationSpec, Diagnostic, SceneTiming, Timeline, TransitionTiming, Video
+from framedown.timeline.elements import schedule_scene
 
 
 def quantize(t: float, fps: int) -> float:
@@ -90,6 +91,10 @@ def build_timeline(
             )
         )
         start_frame = end_frame
+    animations: list[AnimationSpec] = []
+    for i, scene in enumerate(video.scenes):
+        scenes[i], scene_animations = schedule_scene(scene, scenes[i], fps)
+        animations.extend(scene_animations)
     timeline = Timeline(
         title=video.title,
         width=video.width,
@@ -99,5 +104,6 @@ def build_timeline(
         frames=start_frame,
         lang=video.lang,
         scenes=scenes,
+        animations=animations,
     )
     return timeline, diagnostics

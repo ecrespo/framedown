@@ -3,7 +3,7 @@
 import pytest
 
 from framedown.parse.loader import loads
-from framedown.timeline import build_timeline
+from framedown.timeline import build_timeline, quantize
 from framedown.timeline.effects import ENTER_DURATION, STAGGER, enter_keyframes, transition_keyframes
 
 
@@ -16,7 +16,7 @@ def test_default_stagger_after_transition_lead() -> None:
     timeline = _timeline("# A\n---\n<!-- transition: fade 0.8 -->\n## K\n# H\ntext\n")
     scene = timeline.scenes[1]
     starts = [round(e.start - scene.start, 4) for e in scene.elements]
-    assert starts == [0.4, round(0.4 + STAGGER, 4), round(0.4 + 2 * STAGGER, 4)]
+    assert starts == [round(quantize(0.4 + k * STAGGER, 30), 4) for k in range(3)]
     assert all(round(e.end - e.start, 4) == ENTER_DURATION for e in scene.elements)
 
 
@@ -44,7 +44,7 @@ def test_list_items_are_staggered_individually() -> None:
     targets = [a.target for a in timeline.animations]
     assert '[data-fd-id="s1-e2-i1"]' in targets
     assert '[data-fd-id="s1-e2-i3"]' in targets
-    item_starts = [a.start for a in timeline.animations if "-i" in a.target]
+    item_starts = [a.start for a in timeline.animations if "-i" in a.target.split('"')[1]]
     assert item_starts == sorted(item_starts)
     assert len(set(item_starts)) == 3
 
