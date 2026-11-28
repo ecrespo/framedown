@@ -83,6 +83,7 @@ ignore = ["PLR0913", "PLR2004", "PLR0911", "PLR0912", "PLR0915", "S603", "S607",
 "tools/**" = ["T201"]
 
 [tool.mypy]
+plugins = ["pydantic.mypy"]
 python_version = "3.14"
 files = ["src"]
 warn_unused_ignores = true
