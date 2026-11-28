@@ -10,14 +10,22 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-_ROW = re.compile(r"^\|\s*(REQ-[A-Z0-9]+-\d{3})\s*\|\s*(MUST|SHOULD|COULD)\s*\|\s*(\d+)\s*\|")
+_ROW = re.compile(r"^\|\s*(REQ-[A-Z0-9]+-\d{3})\s*\|\s*(MUST|SHOULD|COULD)\s*\|\s*(\d+[a-z]?)\s*\|")
+
+
+def phase_key(label: str | int) -> tuple[int, str]:
+    """Order phases: 2 < 2b < 3."""
+    match = re.fullmatch(r"(\d+)([a-z]?)", str(label).strip())
+    if not match:
+        raise ValueError(f"invalid phase label {label!r}")
+    return int(match[1]), match[2]
 
 
 @dataclass(frozen=True)
 class Requirement:
     id: str
     priority: str
-    phase: int
+    phase: int | str
 
 
 def parse_prd(path: Path) -> list[Requirement]:
@@ -25,7 +33,8 @@ def parse_prd(path: Path) -> list[Requirement]:
     for line in path.read_text(encoding="utf-8").splitlines():
         match = _ROW.match(line.strip())
         if match:
-            reqs.append(Requirement(match[1], match[2], int(match[3])))
+            label = match[3]
+            reqs.append(Requirement(match[1], match[2], int(label) if label.isdigit() else label))
     return reqs
 
 
@@ -49,21 +58,25 @@ def find_req_markers(tests_dir: Path) -> dict[str, list[str]]:
     return found
 
 
-def missing_musts(reqs: list[Requirement], covered: set[str], phase: int) -> list[str]:
-    return sorted(r.id for r in reqs if r.priority == "MUST" and r.phase <= phase and r.id not in covered)
+def shipped(req: Requirement, phase: int | str) -> bool:
+    return phase_key(req.phase) <= phase_key(phase)
+
+
+def missing_musts(reqs: list[Requirement], covered: set[str], phase: int | str) -> list[str]:
+    return sorted(r.id for r in reqs if r.priority == "MUST" and shipped(r, phase) and r.id not in covered)
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--phase", type=int, required=True, help="highest shipped phase")
+    parser.add_argument("--phase", required=True, help="highest shipped phase (e.g. 1, 2b)")
     parser.add_argument("--prd", type=Path, default=Path("specs/prd/framedown.md"))
     parser.add_argument("--tests", type=Path, default=Path("tests"))
     args = parser.parse_args(argv)
     reqs = parse_prd(args.prd)
     markers = find_req_markers(args.tests)
     missing = missing_musts(reqs, set(markers), args.phase)
-    shipped = [r for r in reqs if r.phase <= args.phase]
-    for req in shipped:
+    shipped_reqs = [r for r in reqs if shipped(r, args.phase)]
+    for req in shipped_reqs:
         tests = ", ".join(markers.get(req.id, [])) or "—"
         print(f"{req.id:<16} {req.priority:<6} P{req.phase}  {tests}")
     if missing:
@@ -71,7 +84,7 @@ def main(argv: list[str] | None = None) -> int:
         for rid in missing:
             print(f"  {rid}", file=sys.stderr)
         return 1
-    print(f"\nOK: {sum(r.priority == 'MUST' for r in shipped)} MUST requirements traced.")
+    print(f"\nOK: {sum(r.priority == 'MUST' for r in shipped_reqs)} MUST requirements traced.")
     return 0
 
 
