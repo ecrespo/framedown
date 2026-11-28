@@ -271,7 +271,7 @@ def create_server(root: Path | str = ".") -> FastMCP:
 
     from framedown.mcp.content import register_content  # noqa: PLC0415
 
-    register_content(mcp)
+    register_content(mcp, project)
     return mcp
 
 

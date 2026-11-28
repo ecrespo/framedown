@@ -45,6 +45,8 @@ ENV = _environment()
 class BaseLayout:
     name = ""
     description = ""
+    blocks = ""  # what the layout expects (documentation, MCP resource)
+    example = ""  # a complete scene in framedown Markdown
     template_name = ""
 
     def template(self) -> str:

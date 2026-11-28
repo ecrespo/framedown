@@ -35,6 +35,8 @@ def bar_rows(scene: Scene) -> list[dict[str, Any]]:
 class TitleLayout(BaseLayout):
     name = "title"
     description = "Centered kicker, headline and supporting text."
+    blocks = "Optional `##` kicker, `#` headline, one short paragraph."
+    example = "<!-- layout: title, enter: blur -->\n## Explainer\n# One idea, one minute\nA short supporting line.\n"
     template_name = "title.html.j2"
 
     def css(self) -> str:
@@ -44,30 +46,40 @@ class TitleLayout(BaseLayout):
 class ListLayout(BaseLayout):
     name = "list"
     description = "Headline with a list whose items enter one by one."
+    blocks = "`#` headline and a list of 2–4 short items."
+    example = "<!-- layout: list -->\n# Three steps\n- Write scenes\n- Check frames\n- Render video\n"
     template_name = "list.html.j2"
 
 
 class StatLayout(BaseLayout):
     name = "stat"
     description = "One big number or word as the headline, with a short explanation."
+    blocks = "`#` headline holding the number or word; a paragraph explaining it."
+    example = "<!-- layout: stat -->\n## Result\n# 40×\nFaster reads from memory.\n"
     template_name = "stat.html.j2"
 
 
 class CodeLayout(BaseLayout):
     name = "code"
     description = "Headline and a syntax-highlighted code block."
+    blocks = "Optional `##` kicker and one fenced code block (≤ 12 lines)."
+    example = "<!-- layout: code -->\n## Example\n```python\nprint('hello')\n```\n"
     template_name = "code.html.j2"
 
 
 class MediaLayout(BaseLayout):
     name = "media"
     description = "Full-bleed image (or video) with the headline overlaid."
+    blocks = "One image `![alt](file.png)`, optional `#` headline overlay."
+    example = "<!-- layout: media -->\n# The team\n![Team photo](photo.jpg)\n"
     template_name = "media.html.j2"
 
 
 class BarsLayout(BaseLayout):
     name = "bars"
     description = "Animated horizontal bar chart from a two-column table (label | value)."
+    blocks = "`#` headline and a two-column table `label | value` with numeric values."
+    example = "<!-- layout: bars -->\n# Minutes per build\n| Step | Minutes |\n| --- | --- |\n| Install | 4 |\n| Tests | 11 |\n| Deploy | 2 |\n"
     template_name = "bars.html.j2"
 
     def context(self, scene: Scene, video: Video) -> dict[str, Any]:
