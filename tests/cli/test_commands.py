@@ -105,10 +105,7 @@ def test_install_runs_playwright(monkeypatch: pytest.MonkeyPatch) -> None:
 
     monkeypatch.setattr(cli.subprocess, "run", fake_run)
     assert runner.invoke(cli.app, ["install"]).exit_code == 0
-    assert calls[0][-4:] == ["install", "chromium", "--only-shell"] or calls[0][-3:] == [
-        "chromium",
-        "--only-shell",
-    ]
+    assert calls[0][-3:] == ["install", "chromium", "--only-shell"]
     assert "playwright" in calls[0]
 
 

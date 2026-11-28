@@ -1,12 +1,75 @@
-"""Command-line interface (Typer)."""
+"""Command-line interface (Typer + Rich), API §B."""
 
-from typing import Annotated
+import json
+import os
+import subprocess
+import sys
+from collections.abc import Callable, Mapping
+from pathlib import Path
+from typing import Annotated, Any, Protocol
 
 import typer
+from rich.console import Console
+from rich.progress import BarColumn, Progress, TaskProgressColumn, TextColumn, TimeRemainingColumn
+from rich.table import Table
 
-from framedown import __version__
+from framedown import __version__, api
+from framedown.parse.frontmatter import parse_size
+from framedown.render import ProgressEvent
+from framedown.spec.errors import DependencyError, FormatError, FramedownError, SecurityError
+from framedown.spec.models import Diagnostic, Video
+from framedown.spec.schema import video_json_schema
 
 app = typer.Typer(name="framedown", help="Write Markdown, render video.", no_args_is_help=True)
+
+ExistingFile = Annotated[
+    Path, typer.Argument(exists=True, dir_okay=False, readable=True, help="Video Markdown file.")
+]
+JsonFlag = Annotated[bool, typer.Option("--json", help="Print one JSON document on stdout.")]
+
+
+class _TTY(Protocol):
+    def isatty(self) -> bool: ...
+
+
+def use_rich(stream: _TTY, env: Mapping[str, str]) -> bool:
+    """Rich styling only on an interactive terminal without NO_COLOR (REQ-CLI-013)."""
+    return stream.isatty() and "NO_COLOR" not in env
+
+
+def _err_console() -> Console | None:
+    return Console(stderr=True) if use_rich(sys.stderr, os.environ) else None
+
+
+def _print_diagnostics(diagnostics: list[Diagnostic]) -> None:
+    console = _err_console()
+    for diag in diagnostics:
+        if console is None:
+            typer.echo(str(diag), err=True)
+        else:
+            color = {"error": "red", "warning": "yellow"}.get(diag.severity, "cyan")
+            where = f"{diag.file or '<string>'}:{diag.line}" if diag.line else (diag.file or "<string>")
+            console.print(
+                f"[bold]{where}[/]: [{color}]{diag.severity}[{diag.code}][/]: {diag.message}", highlight=False
+            )
+
+
+def _fail(error: FramedownError) -> typer.Exit:
+    if isinstance(error, FormatError):
+        _print_diagnostics(error.diagnostics)
+    else:
+        typer.echo(f"error: {error}", err=True)
+    return typer.Exit(error.exit_code)
+
+
+def _guard[T](action: Callable[[], T]) -> T:
+    try:
+        return action()
+    except FramedownError as error:
+        raise _fail(error) from None
+    except KeyboardInterrupt:
+        typer.echo("interrupted", err=True)
+        raise typer.Exit(130) from None
 
 
 def _version_callback(value: bool) -> None:
@@ -25,3 +88,187 @@ def main(
     ] = False,
 ) -> None:
     """Write Markdown, render video."""
+
+
+@app.command()
+def validate(file: ExistingFile, as_json: JsonFlag = False) -> None:
+    """Validate a video file; exit 1 when it has errors."""
+    diagnostics = _guard(lambda: api.validate(file))
+    if as_json:
+        typer.echo(json.dumps([d.model_dump() for d in diagnostics], ensure_ascii=False, indent=2))
+    else:
+        _print_diagnostics(diagnostics)
+    if any(d.severity == "error" for d in diagnostics):
+        raise typer.Exit(1)
+
+
+def _load(file: Path) -> Video:
+    return _guard(lambda: api.load(file))
+
+
+@app.command()
+def plan(
+    file: ExistingFile,
+    as_json: JsonFlag = False,
+    lang: Annotated[str | None, typer.Option(help="Output language.")] = None,
+) -> None:
+    """Print the timeline: scenes, starts, durations and transitions."""
+    video = _load(file)
+    timeline = _guard(lambda: api.plan(video, lang=lang))
+    data = api.plan_json(timeline)
+    if as_json:
+        typer.echo(json.dumps(data, ensure_ascii=False, indent=2))
+        return
+    table = Table(title=f"{timeline.title} · {timeline.width}x{timeline.height} · {timeline.fps} fps")
+    for column in ("scene", "layout", "start", "duration", "transition"):
+        table.add_column(column)
+    for scene in timeline.scenes:
+        transition = (
+            f"{scene.transition.name} {scene.transition.duration:g}s" if scene.transition.duration else "—"
+        )
+        table.add_row(scene.id, scene.layout, f"{scene.start:g}s", f"{scene.duration:g}s", transition)
+    table.caption = f"total {timeline.duration:g}s · {timeline.frames} frames"
+    Console(force_terminal=use_rich(sys.stdout, os.environ), width=100).print(table)
+
+
+def _overrides(video: Video, fps: int | None, size: str | None) -> Video:
+    update: dict[str, Any] = {}
+    if fps is not None:
+        update["fps"] = fps
+    if size is not None:
+        try:
+            update["width"], update["height"] = parse_size(size)
+        except ValueError as err:
+            raise typer.BadParameter(str(err), param_hint="--size") from None
+    return Video.model_validate({**video.model_dump(), **update}) if update else video
+
+
+@app.command()
+def render(
+    file: ExistingFile,
+    output: Annotated[
+        Path | None, typer.Option("-o", "--output", help="Output file (.mp4, .webm, .gif).")
+    ] = None,
+    quality: Annotated[str, typer.Option(help="draft or final.")] = "final",
+    workers: Annotated[int, typer.Option(min=1, help="Parallel browser workers.")] = 1,
+    fps: Annotated[int | None, typer.Option(min=1, max=120, help="Override the frame rate.")] = None,
+    size: Annotated[str | None, typer.Option(help="Override the size (16:9, 9:16, 1:1, WxH).")] = None,
+    as_json: JsonFlag = False,
+) -> None:
+    """Render the video to a file."""
+    if quality not in {"draft", "final"}:
+        raise typer.BadParameter("expected draft or final", param_hint="--quality")
+    video = _overrides(_load(file), fps, size)
+    console = _err_console()
+
+    def run() -> api.RenderResult:
+        if console is None:
+            return api.render(video, output=output, quality=quality, workers=workers)  # type: ignore[arg-type]
+        columns = (TextColumn("{task.description}"), BarColumn(), TaskProgressColumn(), TimeRemainingColumn())
+        with Progress(*columns, console=console, transient=True) as bar:
+            task = bar.add_task("compile", total=None)
+
+            def on_progress(event: ProgressEvent) -> None:
+                bar.update(task, description=event.stage, completed=event.frame, total=event.frames)
+
+            return api.render(
+                video,
+                output=output,
+                quality=quality,  # type: ignore[arg-type]
+                workers=workers,
+                progress=on_progress,
+            )
+
+    result = _guard(run)
+    if as_json:
+        payload = {
+            "outputs": [str(p) for p in result.outputs],
+            "duration": result.duration,
+            "frames": result.frames,
+        }
+        typer.echo(json.dumps(payload))
+    else:
+        for path in result.outputs:
+            typer.echo(str(path))
+
+
+@app.command()
+def snapshot(
+    file: ExistingFile,
+    at: Annotated[
+        str, typer.Option(help="Times: seconds or aliases (s2, s2.mid, s2.in, s2.end), comma-separated.")
+    ],
+    out_dir: Annotated[Path, typer.Option("--out-dir", help="Directory for the PNG files.")] = Path("."),
+) -> None:
+    """Write PNG frames at the given times."""
+    video = _load(file)
+    times: list[str | float | int] = [t.strip() for t in at.split(",") if t.strip()]
+    for path in _guard(lambda: api.snapshot(video, times, out_dir=out_dir)):
+        typer.echo(str(path))
+
+
+@app.command()
+def schema(out: Annotated[Path | None, typer.Option("--out", help="Write to a file.")] = None) -> None:
+    """Print the JSON Schema of the video model."""
+    text = video_json_schema()
+    if out is None:
+        typer.echo(text, nl=False)
+    else:
+        out.write_text(text, encoding="utf-8")
+
+
+@app.command()
+def install() -> None:
+    """Install the Chromium headless shell used for rendering."""
+    proc = subprocess.run(
+        [sys.executable, "-m", "playwright", "install", "chromium", "--only-shell"], check=False
+    )
+    if proc.returncode != 0:
+        raise typer.Exit(3)
+
+
+def doctor_checks() -> dict[str, bool]:
+    from framedown.encode import find_ffmpeg  # noqa: PLC0415
+    from framedown.plugins import available, get_theme  # noqa: PLC0415
+    from framedown.render import BrowserSession, in_thread  # noqa: PLC0415
+
+    def chromium() -> bool:
+        def launch() -> bool:
+            with BrowserSession(64, 64):
+                return True
+
+        try:
+            return in_thread(launch)
+        except FramedownError:
+            return False
+
+    def ffmpeg() -> bool:
+        try:
+            find_ffmpeg()
+        except DependencyError:
+            return False
+        return True
+
+    def fonts() -> bool:
+        return all(
+            f.path.is_file() for name in available("framedown.themes") for f in get_theme(name).fonts()
+        )
+
+    return {"chromium": chromium(), "ffmpeg": ffmpeg(), "fonts": fonts()}
+
+
+@app.command()
+def doctor(as_json: JsonFlag = False) -> None:
+    """Check Chromium, ffmpeg and fonts."""
+    checks = doctor_checks()
+    status = {name: "ok" if ok else "missing" for name, ok in checks.items()}
+    if as_json:
+        typer.echo(json.dumps(status))
+    else:
+        for name, value in status.items():
+            typer.echo(f"{name}: {value}")
+    if not all(checks.values()):
+        raise typer.Exit(3)
+
+
+__all__ = ["SecurityError", "app", "doctor_checks", "use_rich"]

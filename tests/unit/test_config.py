@@ -3,8 +3,8 @@
 from pathlib import Path
 
 import pytest
-from framedown.config import load_config
 
+from framedown.config import load_config
 from framedown.spec import FormatError
 
 

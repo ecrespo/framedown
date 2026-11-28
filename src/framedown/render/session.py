@@ -1,6 +1,7 @@
 """Headless Chromium session with a network guard (technical design §3.5, REQ-RND-002)."""
 
 import logging
+import os
 import threading
 from collections.abc import Callable
 from pathlib import Path
@@ -40,7 +41,8 @@ class BrowserSession:
     ) -> None:
         self.width = width
         self.height = height
-        self.executable_path = executable_path
+        env = os.environ.get("FRAMEDOWN_CHROMIUM")
+        self.executable_path = executable_path or (Path(env) if env else None)
         self.args = [*CHROMIUM_ARGS, *(extra_args or [])]
         self.blocked: list[str] = []
         self._pw: Playwright | None = None

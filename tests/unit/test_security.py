@@ -3,10 +3,10 @@
 from pathlib import Path
 
 import pytest
-from framedown.config import Config, Limits
-from framedown.security import check_limits, confine
 
+from framedown.config import Config, Limits
 from framedown.parse.loader import loads
+from framedown.security import check_limits, confine
 from framedown.spec import SecurityError
 from framedown.timeline import build_timeline
 

@@ -3,11 +3,11 @@
 from pathlib import Path
 
 import pytest
-from framedown.render.snapshot import resolve_times, take_snapshots
 from tests.helpers.browser import compile_text
 from tests.helpers.png import png_size
 
 from framedown.parse.loader import loads
+from framedown.render.snapshot import resolve_times, take_snapshots
 from framedown.spec import FormatError
 from framedown.timeline import build_timeline
 

@@ -4,8 +4,8 @@ import builtins
 from pathlib import Path
 
 import pytest
-from framedown.encode import ffmpeg as ff
 
+from framedown.encode import ffmpeg as ff
 from framedown.spec import DependencyError, FormatError
 
 
