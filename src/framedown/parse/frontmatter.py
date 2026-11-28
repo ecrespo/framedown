@@ -37,6 +37,28 @@ _WXH = re.compile(r"^\s*(\d+)\s*[x×]\s*(\d+)\s*$")
 _CLOSE = re.compile(r"^(---|\.\.\.)[ \t]*$")
 
 
+class _Loader(yaml.SafeLoader):
+    """SafeLoader without YAML 1.1 sexagesimal numbers, so `size: 16:9` stays a string."""
+
+
+_Loader.yaml_implicit_resolvers = {
+    key: [(tag, regexp) for tag, regexp in resolvers if tag not in {"tag:yaml.org,2002:int", "tag:yaml.org,2002:float"}]
+    for key, resolvers in yaml.SafeLoader.yaml_implicit_resolvers.items()
+}
+_Loader.add_implicit_resolver(
+    "tag:yaml.org,2002:int", re.compile(r"^(?:[-+]?(?:0|[1-9][0-9_]*)|0x[0-9a-fA-F_]+|0o?[0-7_]+)$"), list("-+0123456789")
+)
+_Loader.add_implicit_resolver(
+    "tag:yaml.org,2002:float",
+    re.compile(r"^(?:[-+]?(?:[0-9][0-9_]*)?\.[0-9_]*(?:[eE][-+]?[0-9]+)?|[-+]?\.(?:inf|Inf|INF)|\.(?:nan|NaN|NAN))$"),
+    list("-+0123456789."),
+)
+
+
+def safe_load(text: str) -> object:
+    return yaml.load(text, Loader=_Loader)  # noqa: S506 - _Loader is a SafeLoader subclass
+
+
 def normalize(text: str) -> str:
     return text.removeprefix("﻿").replace("\r\n", "\n").replace("\r", "\n")
 
@@ -190,7 +212,7 @@ def parse_front_matter(text: str, *, file: str | None) -> FrontMatter:
         result.diagnostics.append(Diagnostic(code=code, severity=severity, message=message, file=file, line=line))
 
     try:
-        raw = yaml.safe_load(yaml_text)
+        raw = safe_load(yaml_text)
     except yaml.YAMLError as err:
         mark = getattr(err, "problem_mark", None)
         line = 2 + mark.line if mark is not None else 1
