@@ -1,2 +1,154 @@
 # framedown
+
 Write Markdown, render video. Marp-style scenes become MP4/WebM/GIF with animation, TTS narration and multilingual subtitles. Python, with an MCP server and agent skill.
+
+> **Status:** pre-release, not yet on PyPI. Phase 1 (core render pipeline) is done; the phases
+> below say what works today. Specs live in [`specs/`](specs/) and are the source of truth.
+
+## Implementation status
+
+| Phase | Scope | State |
+| --- | --- | --- |
+| 0 | Packaging, quality tooling, CI, license gate, traceability | ✅ done |
+| 1 | Markdown → MP4: parser, timeline, layouts, `midnight` theme, WAAPI runtime, Chromium capture, ffmpeg encode, CLI + Python API | ✅ done |
+| 2 | Agents: MCP server, agent skill, `check`, `export`, `init`, `list` | 🚧 in progress |
+| 3 | Audio: TTS narration, `duration: auto`, music with ducking, captions | planned |
+| 4 | Multilingual: translations, per-language files and tracks | planned |
+| 5 | Determinism (BeginFrame), parallel workers, live preview, Docker, `framedown tui` | planned |
+| 6 | Marp import/export, Mermaid, code steps, embedded video, extra layouts | planned |
+
+## Requirements
+
+- Python ≥ 3.14
+- ffmpeg on `PATH` (or `pip install "framedown[ffmpeg]"`, or `FRAMEDOWN_FFMPEG=/path/to/ffmpeg`)
+- Chromium headless shell, installed once with `framedown install`
+
+## Install (from source)
+
+```bash
+git clone <repo> framedown && cd framedown
+uv sync
+uv run framedown install     # downloads the Chromium headless shell
+uv run framedown doctor      # chromium: ok · ffmpeg: ok · fonts: ok
+```
+
+## Quick start
+
+`video.md`:
+
+```markdown
+---
+framedown: 1
+title: Hello
+size: 1920x1080        # or 16:9, 9:16, 1:1
+fps: 30
+theme: midnight
+transition: fade 0.6
+duration: 4
+---
+
+<!-- layout: title, enter: blur -->
+## Demo
+# Markdown → video
+One scene per `---`.
+
+---
+
+<!-- layout: list, duration: 5, transition: slide 0.8 -->
+# How it works
+- Front matter sets size, fps, theme and defaults
+- HTML comments carry scene directives
+- Each frame is a seek of a paused animation timeline
+```
+
+```bash
+framedown validate video.md          # diagnostics: file:line: error[FD-E004]: …
+framedown plan video.md              # scenes, starts, durations, transitions (--json)
+framedown snapshot video.md --at s2.mid,s2.in
+framedown render video.md -o video.mp4 --quality draft   # half resolution, fast
+framedown render video.md            # final quality → video.mp4
+```
+
+A complete example lives in [`tests/fixtures/reference_demo.md`](tests/fixtures/reference_demo.md)
+(28 s, 6 scenes, 840 frames at 1080p30).
+
+## Format (Phase 1)
+
+- **Front matter** (YAML): `framedown`, `title`, `lang`, `size`, `fps`, `theme`, `transition`,
+  `duration`, `enter`, `style` (colors, background, fonts, `font_scale`). Unknown keys warn (`FD-W100`).
+- **Scenes** are separated by `---`. Directives go in an HTML comment at the top of the scene:
+  `<!-- layout: stat, duration: 4, transition: wipe 0.9, enter: zoom -->`.
+- **Transitions:** `cut`, `fade`, `slide`, `wipe`, `zoom` — they occupy the first *d* seconds of
+  the incoming scene, so the total duration is the sum of scene durations.
+- **Enter effects:** `rise`, `fade`, `blur`, `zoom`, `wipe`, staggered per element.
+- **Layouts:** `title`, `list`, `stat`, `code` (Pygments highlighting), `media` (full-bleed image),
+  `bars` (animated bar chart from a `label | value` table). Inferred when not given.
+- **Elements:** headings (`##` kicker, `#` headline), paragraphs, lists, code blocks, tables, images,
+  raw HTML (scripts stripped, `FD-W105`); trailing `{#id .class key=value}` attributes.
+
+The JSON Schema of the model: `framedown schema`.
+
+## CLI
+
+| Command | What it does |
+| --- | --- |
+| `validate FILE [--json]` | Parse and report diagnostics; exit 1 on errors |
+| `plan FILE [--json]` | Timeline table or plan JSON |
+| `render FILE [-o OUT] [--quality draft\|final] [--fps N] [--size S] [--json]` | Render `.mp4`, `.mkv`, `.webm` or `.gif` |
+| `snapshot FILE --at T[,T…] [--out-dir D]` | PNG frames at seconds or aliases `sN`, `sN.mid`, `sN.in`, `sN.end` |
+| `schema [--out FILE]` | JSON Schema of the video model |
+| `install` | Install the Chromium headless shell |
+| `doctor [--json]` | Check Chromium, ffmpeg and fonts |
+| `--version` | Print the version |
+
+Output is styled with Rich on a terminal and plain otherwise (`NO_COLOR` respected).
+Exit codes: `0` ok · `1` invalid input · `2` usage · `3` missing dependency · `4` render/encode
+failure · `5` security · `130` interrupted.
+
+## Python API
+
+```python
+import framedown
+
+video = framedown.load("video.md")            # or framedown.loads(text)
+problems = framedown.validate("video.md")     # list[Diagnostic]
+timeline = framedown.plan(video)              # scenes, frames, transitions
+framedown.snapshot(video, ["s1.mid"], out_dir="shots")
+result = framedown.render(video, output="video.mp4", quality="final",
+                          progress=lambda e: print(e.stage, e.frame, e.frames))
+print(result.outputs, result.duration, result.frames)
+```
+
+Layouts and themes are plugins (`framedown.layouts`, `framedown.themes` entry points).
+
+## How it works
+
+Markdown → Pydantic model → timeline (frame-quantized) → HTML page with every scene, the theme
+fonts embedded and a small runtime (`window.__fd.seek(t)`) over **paused Web Animations** →
+headless Chromium seeks each frame and screenshots it → ffmpeg encodes. The runtime never reads
+the clock or random numbers, and the render blocks all network requests.
+
+## Security
+
+Media and output paths are confined to the project root (`framedown.toml` sets the root and
+limits such as `max_duration`); violations exit with code 5 (`FD-E500`, `FD-E501`).
+
+## Development
+
+```bash
+uv sync
+uv run pre-commit install
+uv run pytest                     # fast suite (< 60 s)
+uv run pytest -m "slow or e2e"    # gate and performance tests
+uv run python tools/traceability.py --phase 1
+uv run python tools/licenses.py
+```
+
+Development is spec-driven and test-driven: see [`specs/constitution.md`](specs/constitution.md),
+the task files in [`specs/tasks/`](specs/tasks/) and [`CLAUDE.md`](CLAUDE.md). Golden frames
+(SSIM ≥ 0.98) live in `tests/fixtures/golden`; regenerate them with
+`FRAMEDOWN_UPDATE_GOLDEN=1 uv run pytest tests/golden` after an intended visual change.
+
+## License
+
+Apache-2.0. Bundled fonts (Inter, Fira Code) are under the SIL Open Font License; see [`NOTICE`](NOTICE).
