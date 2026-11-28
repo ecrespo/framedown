@@ -285,6 +285,26 @@ def list_(
         typer.echo(f"{name}\t{entry.get('description') or entry.get('lang') or ''}")
 
 
+skills_app = typer.Typer(help="Manage the bundled agent skill.", no_args_is_help=True)
+app.add_typer(skills_app, name="skills")
+
+
+@skills_app.command("install")
+def skills_install(
+    dest: Annotated[
+        Path | None, typer.Option(help="Destination (default ~/.claude/skills/framedown).")
+    ] = None,
+    force: Annotated[bool, typer.Option("--force", help="Overwrite a modified copy.")] = False,
+) -> None:
+    """Install the framedown agent skill."""
+    from framedown.skills.install import install_skill  # noqa: PLC0415
+
+    result = _guard(lambda: install_skill(dest, force=force))
+    if not result.changed:
+        typer.echo(f"{result.path} is up to date (unchanged)", err=True)
+    typer.echo(str(result.path))
+
+
 @app.command()
 def schema(out: Annotated[Path | None, typer.Option("--out", help="Write to a file.")] = None) -> None:
     """Print the JSON Schema of the video model."""
