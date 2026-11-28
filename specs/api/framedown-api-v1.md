@@ -273,8 +273,11 @@ result: framedown.RenderResult = framedown.render(
 class Layout(Protocol):
     name: str
     description: str
-    def template(self) -> str: ...                   # Jinja2 source; receives `scene`, `video`, `theme`
-    def animations(self, scene: Scene, timing: SceneTiming) -> list[AnimationSpec]: ...
+    def template(self) -> str: ...                   # Jinja2 source (see context below)
+    def css(self) -> str: ...                        # layout CSS, included once per page
+    def animations(self, scene: Scene, timing: SceneTiming, video: Video) -> list[AnimationSpec]: ...
+# Template context: scene, video, layout, kicker, headline, body (other elements),
+# asset(src) -> data URL, highlight(code_block) -> highlighted markup.
 ```
 
 ### D.2 Theme plugin (`framedown.themes`)
@@ -362,5 +365,6 @@ confinement and §A.5 script stripping.
 ## Change history
 | Date | Version | Change |
 | --- | --- | --- |
+| 2026-11-28 | 1.2 | Layout protocol: `css()` and the `video` argument of `animations()` (pre-release correction, matches the implementation) |
 | 2026-11-28 | 1.1 | `tui` command, Rich output (delta 2026-11-cli-tui) |
 | 2026-11-28 | 1.0 | Initial contract |

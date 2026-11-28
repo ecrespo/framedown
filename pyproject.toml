@@ -80,6 +80,7 @@ markers = [
 line-length = 110
 target-version = "py314"
 src = ["src", "tests", "tools"]
+extend-exclude = ["specs", "changes", "*.md"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF", "PL", "PT"]
