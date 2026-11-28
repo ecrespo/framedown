@@ -1,9 +1,11 @@
 """T-113 — the `window.__fd` WAAPI runtime (REQ-RT-001..008)."""
 
 import base64
+import json
 import re
 import struct
 import zlib
+from html import escape as html_escape
 from pathlib import Path
 
 import pytest
@@ -34,6 +36,9 @@ Body text
 <!-- duration: 2, transition: zoom 1 -->
 # Fifth
 """
+
+IDENTITY_TRANSFORM = {"none", "matrix(1, 0, 0, 1, 0, 0)"}
+NO_FILTER = {"none", "blur(0px)"}
 
 STYLE_JS = """() => [...document.querySelectorAll('[data-fd-id],[data-scene]')].map(el => {
   const s = getComputedStyle(el);
@@ -144,8 +149,8 @@ def test_transition_midpoints(browser: Browser, tmp_path: Path) -> None:
     [
         ("s1", 0.0, "transform", "matrix(1, 0, 0, 1, 0, 40)"),
         ("s2", 2.0, "filter", "blur(12px)"),
-        ("s3", 4.0, "transform", "matrix(0.8, 0, 0, 0.8, 0, 0)"),
-        ("s4", 6.0, "clipPath", "inset(0px 100% 0px 0px)"),
+        ("s3", 5.0, "transform", "matrix(0.8, 0, 0, 0.8, 0, 0)"),
+        ("s4", 7.0, "clipPath", "inset(0px 100% 0px 0px)"),
     ],
 )
 def test_enter_effects(
@@ -158,8 +163,8 @@ def test_enter_effects(
         assert _style(page, headline, prop) == begin
         _seek(page, start + 1.9)
         assert _style(page, headline, "opacity") == "1"
-        assert _style(page, headline, "transform") == "none"
-        assert _style(page, headline, "filter") == "none"
+        assert _style(page, headline, "transform") in IDENTITY_TRANSFORM
+        assert _style(page, headline, "filter") in NO_FILTER
 
 
 def _png(width: int, height: int, rgb: tuple[int, int, int]) -> str:
@@ -183,13 +188,8 @@ def _png(width: int, height: int, rgb: tuple[int, int, int]) -> str:
 def test_seek_resolves_after_frame_images_decode(browser: Browser, tmp_path: Path) -> None:
     frames = [_png(4, 4, (255, 0, 0)), _png(8, 8, (0, 255, 0))]
     html = compile_text(f"---\nsize: {W}x{H}\n---\n# A\n")
-    tag = (
-        f'<img id="seq" data-fd-frames=\'{{"start": 0, "fps": 1, "srcs": {frames!r}}}\'>'.replace(
-            "'data", '"data'
-        )
-        .replace("', ", '", ')
-        .replace("']", '"]')
-    )
+    payload = html_escape(json.dumps({"start": 0, "fps": 1, "srcs": frames}), quote=True)
+    tag = f'<img id="seq" data-fd-frames="{payload}">'
     html = html.replace('<div class="fd-stage">', '<div class="fd-stage">' + tag, 1)
     with open_html(browser, html, tmp_path, W, H) as page:
         _seek(page, 1.2)
