@@ -6,7 +6,16 @@ from pathlib import Path
 import pytest
 
 PYPROJECT = tomllib.loads((Path(__file__).parents[2] / "pyproject.toml").read_text())
-CORE = {"markdown-it-py", "mdit-py-plugins", "pydantic", "jinja2", "typer", "playwright", "pyyaml", "pygments"}
+CORE = {
+    "markdown-it-py",
+    "mdit-py-plugins",
+    "pydantic",
+    "jinja2",
+    "typer",
+    "playwright",
+    "pyyaml",
+    "pygments",
+}
 
 
 def _names(specs: list[str]) -> set[str]:

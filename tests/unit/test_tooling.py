@@ -21,7 +21,13 @@ def test_mypy_is_strict_on_core_modules() -> None:
     mypy = tomllib.loads((ROOT / "pyproject.toml").read_text())["tool"]["mypy"]
     strict = [o for o in mypy["overrides"] if o.get("strict")]
     modules = {m for o in strict for m in o["module"]}
-    assert {"framedown.spec.*", "framedown.parse.*", "framedown.timeline.*", "framedown.compile.*", "framedown.i18n.*"} <= modules
+    assert {
+        "framedown.spec.*",
+        "framedown.parse.*",
+        "framedown.timeline.*",
+        "framedown.compile.*",
+        "framedown.i18n.*",
+    } <= modules
 
 
 @pytest.mark.req("ART-3")
