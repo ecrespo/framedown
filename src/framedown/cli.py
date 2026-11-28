@@ -306,6 +306,29 @@ def skills_install(
 
 
 @app.command()
+def mcp(
+    http: Annotated[bool, typer.Option("--http", help="Serve streamable HTTP instead of stdio.")] = False,
+    host: Annotated[str, typer.Option(help="HTTP bind address.")] = "127.0.0.1",
+    port: Annotated[int, typer.Option(help="HTTP port.")] = 8000,
+    root: Annotated[Path, typer.Option(help="Project root; every path is confined to it.")] = Path("."),
+) -> None:
+    """Run the framedown MCP server."""
+
+    def serve() -> None:
+        try:
+            from framedown.mcp import create_server  # noqa: PLC0415
+        except ImportError:
+            raise DependencyError('the MCP server needs the extra: pip install "framedown[mcp]"') from None
+        server = create_server(root)
+        if http:
+            server.run(transport="http", host=host, port=port, show_banner=False)
+        else:
+            server.run(transport="stdio", show_banner=False)
+
+    _guard(serve)
+
+
+@app.command()
 def schema(out: Annotated[Path | None, typer.Option("--out", help="Write to a file.")] = None) -> None:
     """Print the JSON Schema of the video model."""
     text = video_json_schema()
