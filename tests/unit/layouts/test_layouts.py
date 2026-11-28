@@ -66,7 +66,7 @@ def test_unknown_layout_lists_available() -> None:
 
 @pytest.mark.req("REQ-LAY-007")
 def test_bars_are_proportional_and_grow() -> None:
-    video = loads("<!-- layout: bars -->\n# H\n\n| a | 2 |\n|---|---|\n| b | 4 |\n| c | 1 |\n")
+    video = loads("<!-- layout: bars -->\n# H\n\n| k | v |\n|---|---|\n| a | 2 |\n| b | 4 |\n| c | 1 |\n")
     html = render_scene(video.scenes[0], video, get_theme("midnight"), asset=str)
     assert re.findall(r"--fd-bar: ([0-9.]+)", html) == ["0.5", "1", "0.25"]
     timeline, _ = build_timeline(video)

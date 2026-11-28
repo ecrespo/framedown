@@ -35,6 +35,12 @@ all = ["framedown[mcp,voice,captions,ffmpeg,preview,tui]"]
 framedown = "framedown.cli:app"
 
 [project.entry-points."framedown.layouts"]
+title = "framedown.layouts.builtin:TitleLayout"
+list = "framedown.layouts.builtin:ListLayout"
+stat = "framedown.layouts.builtin:StatLayout"
+bars = "framedown.layouts.builtin:BarsLayout"
+code = "framedown.layouts.builtin:CodeLayout"
+media = "framedown.layouts.builtin:MediaLayout"
 
 [project.entry-points."framedown.themes"]
 midnight = "framedown.themes.midnight:MidnightTheme"
