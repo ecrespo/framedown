@@ -245,6 +245,8 @@ outcome. Exact grammars, defaults and error codes are normative in the API spec.
 | REQ-CLI-009 | MUST | 4 | THE SYSTEM SHALL provide `translate --to LANGS` and the `--mode files|tracks` render option. |
 | REQ-CLI-010 | MUST | 5 | THE SYSTEM SHALL provide `preview FILE` (see REQ-PRV-001). |
 | REQ-CLI-011 | MUST | 6 | THE SYSTEM SHALL provide `import marp FILE`. |
+| REQ-CLI-012 | MUST | 5 | WHERE the `tui` extra is installed, WHEN `framedown tui FILE` runs, THE SYSTEM SHALL open a Textual app listing the scenes (start, duration, layout), the `validate` diagnostics, and the actions validate (`v`), snapshot of the selected scene's midpoint (`s`) and render (`r`) with a progress bar fed by REQ-RND-007 events; IF the extra is missing, THEN THE SYSTEM SHALL exit 3 suggesting `pip install "framedown[tui]"`. |
+| REQ-CLI-013 | MUST | 1 | WHILE stderr is a TTY and `NO_COLOR` is unset, THE SYSTEM SHALL render diagnostics, tables and progress with Rich; otherwise it SHALL print the plain formats of API §B, and `--json` output SHALL stay a single JSON document on stdout. |
 
 ### 6.13 MCP
 
@@ -288,7 +290,7 @@ outcome. Exact grammars, defaults and error codes are normative in the API spec.
 | ID | Pri | Ph | Acceptance criterion |
 | --- | --- | --- | --- |
 | REQ-PKG-001 | MUST | 0 | WHEN the wheel built by `uv build` is installed into a clean virtualenv, THE SYSTEM SHALL provide the console script `framedown`, and `framedown --version` SHALL exit 0. |
-| REQ-PKG-002 | MUST | 0 | THE SYSTEM SHALL declare core dependencies markdown-it-py, mdit-py-plugins, pydantic, jinja2, typer, playwright, pyyaml, pygments and the extras `mcp`, `voice`, `captions`, `ffmpeg`, `preview`, `all`. |
+| REQ-PKG-002 | MUST | 0 | THE SYSTEM SHALL declare core dependencies markdown-it-py, mdit-py-plugins, pydantic, jinja2, typer, rich, playwright, pyyaml, pygments and the extras `mcp`, `voice`, `captions`, `ffmpeg`, `preview`, `tui`, `all`. |
 | REQ-PKG-003 | MUST | 0 | THE SYSTEM SHALL declare the entry-point groups `framedown.layouts`, `framedown.themes`, `framedown.tts`, `framedown.translators`, `framedown.adapters`. |
 | REQ-PKG-004 | MUST | 0 | THE SYSTEM's CI SHALL fail when a resolved dependency (core or extra) has a license outside the allow-list (Apache-2.0, MIT, BSD, ISC, PSF, MPL-2.0, OFL, Unlicense, Zlib, HPND). |
 | REQ-PKG-005 | MUST | 5 | THE SYSTEM SHALL ship a `Dockerfile` with pinned Chromium headless shell, ffmpeg and fonts, whose image renders the reference fixture with `docker run`. |
@@ -353,4 +355,5 @@ Observability: structured log records (JSON with `--log-json`) carrying `event`,
 
 | Date | Version | Change |
 | --- | --- | --- |
+| 2026-11-28 | 1.1 | Delta `changes/2026-11-cli-tui` folded: rich core dep, `tui` extra, REQ-CLI-012/013. |
 | 2026-11-28 | 1.0 | Initial PRD from the approved proposal; owner-approved additions: style overrides (REQ-FMT-016), Python 3.14. |

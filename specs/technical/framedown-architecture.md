@@ -51,7 +51,8 @@ Side outputs: snapshot (PNG), preview (server + same page), export (hyperframes/
 | `check/` | lint rules (static and in-browser) | parse, timeline, render |
 | `export/` | HyperFrames, standalone HTML, Marp export; `importers/marp.py` | compile |
 | `preview/` | Starlette app, watchfiles, SSE reload | compile |
-| `cli.py` | Typer app → exit codes | everything |
+| `cli.py` | Typer app → exit codes; Rich console output (TTY) | everything |
+| `tui/` | Textual app (`framedown tui`, extra `tui`) | api, rich, textual |
 | `mcp/` | FastMCP server, job manager | everything |
 | `skills/framedown/` | bundled agent skill (data files) | — |
 | `config.py` | `framedown.toml` loading, limits | spec |

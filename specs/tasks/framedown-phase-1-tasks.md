@@ -112,7 +112,7 @@ Conventions as in Phase 0. Test paths mirror modules (`tests/unit/parse/…`, `t
 
 ### T-119 · CLI commands and exit codes
 - [ ] **What:** `validate`, `plan`, `render`, `snapshot`, `schema`, `install`, `doctor`; exception → exit-code mapping.
-- **REQ:** REQ-CLI-002…006, 008
+- **REQ:** REQ-CLI-002…006, 008, REQ-CLI-013
 - **Files:** `src/framedown/cli.py`, `tests/cli/test_commands.py`
 - **Depends:** T-118 · **Done:** `uv run pytest tests/cli` (includes `test_missing_browser_exit_3`, Analyze A-02)
 
@@ -166,7 +166,7 @@ Conventions as in Phase 0. Test paths mirror modules (`tests/unit/parse/…`, `t
 | REQ-RND-001, 002, 003, 007 | T-115 | `runtime/test_render_session.py` |
 | REQ-RND-006 | T-116 | `runtime/test_snapshot.py` |
 | REQ-ENC-001, 002, 003, 006 | T-117, T-121 | `unit/encode/test_ffmpeg.py`, `media/test_encode.py`, `e2e/test_phase1_gate.py` |
-| REQ-CLI-002…006, 008 | T-119 | `cli/test_commands.py` |
+| REQ-CLI-002…006, 008, 013 | T-119 | `cli/test_commands.py` |
 | REQ-SEC-001, 002 | T-114, T-118 | `unit/test_security.py`, `unit/test_config.py`, `unit/test_api.py` |
 | REQ-SEC-004 | T-112 | `unit/compile/test_html.py::test_scripts_stripped` |
 | REQ-PERF-001, 002 | T-122 | `perf/test_perf.py` |

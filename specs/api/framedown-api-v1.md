@@ -170,9 +170,11 @@ Diagnostics render as `path:line: error[FD-E004]: unknown transition 'spin'` (or
 | `voices preview` | `--text`, `--voice`, `--lang`, `-o WAV` | WAV path + duration | 3 |
 | `preview FILE` | `--port P` (default 8765), `--no-open` | URL | 5 |
 | `import marp FILE` | `-o OUT` | converted `.md` path | 6 |
+| `tui FILE` | `--lang L` | interactive Textual app (extra `tui`) | 5 |
 
 **Quality presets:** `final` = H.264 CRF 18, preset `medium`; `draft` = half resolution, CRF 28, preset `veryfast`.
 **Exit codes:** 0 ok · 1 invalid input / failed check · 2 usage · 3 missing dependency · 4 render/encode failure · 5 security · 130 interrupted.
+**Output styling:** Rich on a TTY (unless `NO_COLOR`), plain text otherwise (REQ-CLI-013).
 **JSON mode:** stdout carries exactly one JSON document, and logs go to stderr.
 
 ---
@@ -360,4 +362,5 @@ confinement and §A.5 script stripping.
 ## Change history
 | Date | Version | Change |
 | --- | --- | --- |
+| 2026-11-28 | 1.1 | `tui` command, Rich output (delta 2026-11-cli-tui) |
 | 2026-11-28 | 1.0 | Initial contract |

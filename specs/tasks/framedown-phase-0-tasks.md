@@ -45,12 +45,19 @@ a pytest node id or command. Commits: `test(T-NNN): … [red]` then `feat(T-NNN)
 - **Depends:** T-001
 - **Done:** `uv run pytest -m e2e tests/e2e/test_phase0_gate.py`
 
+### T-007 · Delta 2026-11-cli-tui: rich core dependency, `tui` extra
+- [ ] **What:** add `rich` to core deps and the `tui` extra (`textual`), included in `all`.
+- **REQ:** REQ-PKG-002 (modified)
+- **Files:** `pyproject.toml`, `tests/unit/test_packaging.py`
+- **Depends:** T-001
+- **Done:** `uv run pytest tests/unit/test_packaging.py`
+
 ## Traceability matrix
 
 | REQ | Tasks | Tests |
 | --- | --- | --- |
 | REQ-CLI-001 | T-001 | `tests/cli/test_version.py::test_version_prints_package_version` |
-| REQ-PKG-002 | T-001 | `tests/unit/test_packaging.py::test_core_dependencies_and_extras` |
+| REQ-PKG-002 | T-001, T-007 | `tests/unit/test_packaging.py::test_core_dependencies_and_extras` |
 | REQ-PKG-003 | T-001 | `tests/unit/test_packaging.py::test_entry_point_groups_declared` |
 | REQ-PERF-004 | T-003 | `tests/unit/test_traceability.py::test_budget_guard` |
 | REQ-PKG-004 | T-004 | `tests/unit/test_licenses.py::*` |
