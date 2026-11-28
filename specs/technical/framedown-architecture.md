@@ -114,6 +114,16 @@ modules that import `render`, `encode` and `audio` together.
 `pyproject.toml`) + third-party `importlib.metadata.entry_points(group=…)`. Name clashes:
 first-party wins, and a warning is logged.
 
+### 3.8 Container (Phase 2b)
+Multi-stage build on `python:3.14-slim`. The builder stage installs the locked environment
+(`uv sync --locked --no-dev --extra mcp --no-editable`) into `/opt/venv`; the runtime stage
+copies it, installs `ffmpeg` and the Chromium headless shell with its system libraries
+(`playwright install --with-deps chromium --only-shell`, browsers in `/opt/ms-playwright`),
+creates user `framedown` (`UID`/`GID` build args, default 1000) and works in `/work`.
+Default command: `framedown mcp --http --host 0.0.0.0 --port 8000 --root /work`; the compose
+file publishes the port on `127.0.0.1` only (the HTTP transport has no authentication) and a
+Python socket probe is the healthcheck. Delta `changes/2026-11-mcp-container`.
+
 ## 4. Design decisions (ADRs)
 
 ### ADR-001 WAAPI instead of GSAP

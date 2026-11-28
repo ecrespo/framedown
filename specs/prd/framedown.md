@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | Status | Approved (owner pre-approval, 2026-11-28) |
-| Version | 1.0 |
+| Version | 1.2 |
 | Owner | framedown maintainers |
 | Constitution | `specs/constitution.md` v1.1 |
 | Related | `specs/api/framedown-api-v1.md`, `specs/technical/framedown-architecture.md`, `specs/data-model/framedown-schema.md` |
@@ -63,6 +63,7 @@ verification loop (validate → plan → check → snapshot → render).
 | 0 | 0.0.1 | Repository, packaging skeleton, CI, `framedown --version` |
 | 1 · Core | 0.1 | Format parser, 6 layouts (`title`, `list`, `stat`, `bars`, `code`, `media`), `midnight` theme, WAAPI runtime, screenshot render, MP4/WebM/GIF encode, CLI `validate`/`render`/`snapshot`/`plan`/`schema`/`install`/`doctor` |
 | 2 · Agents | 0.2 | MCP server (tools, resources, prompts, background render), English agent skill + `skills install`, `plan` and `check` lint, HyperFrames and standalone HTML exporters, `init`, `list` |
+| 2b · Container | 0.2.x | `Dockerfile` and `docker-compose.yml` for the MCP server (streamable HTTP, project volume, non-root, healthcheck) |
 | 3 · Audio | 0.3 | TTS plugin protocol, built-in deterministic `tone` engine, Kokoro engine, `duration: auto`, music with ducking, captions (SRT/VTT, burned), whisper alignment (optional) |
 | 4 · Multilingual | 0.4 | `i18n/<lang>.yaml`, `translate` (translator plugins, MCP sampling), voices per language, `sync: longest`, `files` and `tracks` output modes |
 | 5 · Quality | 0.5 | BeginFrame deterministic capture on Linux, parallel workers, live preview server, Docker image |
@@ -260,6 +261,11 @@ outcome. Exact grammars, defaults and error codes are normative in the API spec.
 | REQ-MCP-006 | MUST | 2 | THE SYSTEM SHALL serve MCP over stdio (`framedown mcp`) and streamable HTTP (`framedown mcp --http --port P`). |
 | REQ-MCP-007 | MUST | 4 | WHEN `translate` is called through MCP, THE SYSTEM SHALL obtain translations through client sampling and write them as machine entries. |
 | REQ-MCP-008 | MUST | 2 | THE SYSTEM's `plan`, `snapshot` and `render` tools SHALL accept a `lang` argument. |
+| REQ-CTR-001 | MUST | 2b | THE SYSTEM SHALL ship a `Dockerfile` whose image contains `framedown[mcp]`, the Chromium headless shell and ffmpeg, runs as a non-root user, and by default starts `framedown mcp --http --host 0.0.0.0 --port 8000 --root /work`. |
+| REQ-CTR-002 | MUST | 2b | THE SYSTEM SHALL ship a `docker-compose.yml` with a service `framedown-mcp` that builds that image, publishes port 8000 on `127.0.0.1` only, mounts a host project directory at `/work`, and declares a healthcheck. |
+| REQ-CTR-003 | MUST | 2b | WHEN the compose service is up, THE SYSTEM SHALL let an MCP client connected to `http://127.0.0.1:8000/mcp` validate and render a video in the mounted directory, writing the output file into that directory with the host user's ownership preserved through `UID`/`GID` build arguments. |
+| REQ-CTR-004 | SHOULD | 2b | THE SYSTEM SHALL allow the same image to serve MCP over stdio with `docker run -i --rm -v "$PWD:/work" framedown framedown mcp --root /work`. |
+| REQ-CTR-005 | MUST | 2b | IF the container's healthcheck cannot open the MCP port, THEN THE SYSTEM SHALL report the container as unhealthy. |
 
 ### 6.14 SKL — Agent skill
 
@@ -355,5 +361,6 @@ Observability: structured log records (JSON with `--log-json`) carrying `event`,
 
 | Date | Version | Change |
 | --- | --- | --- |
+| 2026-11-28 | 1.2 | Delta `changes/2026-11-mcp-container` folded: Phase 2b, REQ-CTR-001…005. |
 | 2026-11-28 | 1.1 | Delta `changes/2026-11-cli-tui` folded: rich core dep, `tui` extra, REQ-CLI-012/013. |
 | 2026-11-28 | 1.0 | Initial PRD from the approved proposal; owner-approved additions: style overrides (REQ-FMT-016), Python 3.14. |
