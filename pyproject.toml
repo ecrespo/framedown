@@ -10,7 +10,37 @@ readme = "README.md"
 requires-python = ">=3.14"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
-dependencies = []
+dependencies = [
+    "markdown-it-py>=4.0",
+    "mdit-py-plugins>=0.5",
+    "pydantic>=2.12",
+    "jinja2>=3.1.6",
+    "typer>=0.20",
+    "playwright>=1.55",
+    "pyyaml>=6.0.3",
+    "pygments>=2.19",
+]
+
+[project.optional-dependencies]
+mcp = ["fastmcp>=2.13"]
+voice = ["kokoro>=0.9.4", "soundfile>=0.13"]
+captions = ["faster-whisper>=1.2"]
+ffmpeg = ["imageio-ffmpeg>=0.6"]
+preview = ["starlette>=0.48", "uvicorn>=0.38", "watchfiles>=1.1"]
+all = ["framedown[mcp,voice,captions,ffmpeg,preview]"]
+
+[project.scripts]
+framedown = "framedown.cli:app"
+
+[project.entry-points."framedown.layouts"]
+
+[project.entry-points."framedown.themes"]
+
+[project.entry-points."framedown.tts"]
+
+[project.entry-points."framedown.translators"]
+
+[project.entry-points."framedown.adapters"]
 
 [dependency-groups]
 dev = [
