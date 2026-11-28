@@ -2,7 +2,18 @@
 
 from importlib.metadata import PackageNotFoundError, version
 
-from framedown.api import RenderResult, check, load, loads, plan, plan_json, render, snapshot, validate
+from framedown.api import (
+    RenderResult,
+    check,
+    export,
+    load,
+    loads,
+    plan,
+    plan_json,
+    render,
+    snapshot,
+    validate,
+)
 from framedown.spec import (
     DependencyError,
     Diagnostic,
@@ -33,6 +44,7 @@ __all__ = [
     "Video",
     "__version__",
     "check",
+    "export",
     "load",
     "loads",
     "plan",

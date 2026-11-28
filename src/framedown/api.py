@@ -2,16 +2,18 @@
 
 import tempfile
 import threading
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Literal
 
 from framedown.check import overflow_findings, static_findings
-from framedown.compile import write_build
+from framedown.compile import compile_html, write_build
 from framedown.config import Config, load_config
 from framedown.encode import FrameEncoder
+from framedown.export import write_player
 from framedown.parse.loader import load, loads, parse_document
-from framedown.plugins import available, get_layout, get_theme
+from framedown.plugins import available
 from framedown.render import BrowserSession, ProgressCallback, ProgressEvent, capture_frames, in_thread
 from framedown.render.snapshot import resolve_times, take_snapshots
 from framedown.security import check_limits, confine
@@ -124,13 +126,35 @@ def _prepare(video: Video, config: Config | None) -> tuple[Config, Timeline]:
     return config, timeline
 
 
-def _build(video: Video, timeline: Timeline, config: Config, out_dir: Path) -> Path:
+def _resolver(video: Video, config: Config) -> Callable[[str], Path]:
     base = _base_dir(video)
-    get_theme(video.theme)
-    for scene in video.scenes:
-        get_layout(scene.layout)
-    path, _ = write_build(video, timeline, out_dir, resolve=lambda src: confine(src, config.root, base=base))
+    return lambda src: confine(src, config.root, base=base)
+
+
+def _build(video: Video, timeline: Timeline, config: Config, out_dir: Path) -> Path:
+    path, _ = write_build(video, timeline, out_dir, resolve=_resolver(video, config))
     return path
+
+
+ExportFormat = Literal["html", "hyperframes", "marp"]
+
+
+def export(
+    video: Video, format: ExportFormat, *, output: Path | None = None, config: Config | None = None
+) -> Path:
+    """Write an export and return its main file (``index.html``)."""
+    config, timeline = _prepare(video, config)
+    target = confine(output or Path(f"{_stem(video)}-{format}"), config.root, base=_base_dir(video))
+    if format == "html":
+        page = compile_html(video, timeline, resolve=_resolver(video, config)).html
+        return write_player(page, target)
+    raise FormatError(
+        [
+            Diagnostic(
+                code="FD-E013", severity="error", message=f"export format {format!r} is not available yet"
+            )
+        ]
+    )
 
 
 def snapshot(
@@ -201,6 +225,7 @@ __all__ = [
     "RenderResult",
     "check",
     "check_plugins",
+    "export",
     "load",
     "loads",
     "plan",
