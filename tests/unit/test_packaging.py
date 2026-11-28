@@ -33,7 +33,9 @@ def test_core_dependencies_and_extras() -> None:
     project = PYPROJECT["project"]
     assert _names(project["dependencies"]) == CORE
     extras = project["optional-dependencies"]
-    assert set(extras) == {"mcp", "voice", "captions", "ffmpeg", "preview", "all"}
+    assert set(extras) == {"mcp", "voice", "captions", "ffmpeg", "preview", "tui", "all"}
+    assert "textual" in _names(extras["tui"])
+    assert "tui" in extras["all"][0]
     assert "fastmcp" in _names(extras["mcp"])
     assert {"kokoro", "soundfile"} <= _names(extras["voice"])
     assert "faster-whisper" in _names(extras["captions"])
