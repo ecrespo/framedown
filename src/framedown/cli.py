@@ -248,6 +248,44 @@ def export(
 
 
 @app.command()
+def init(
+    directory: Annotated[Path, typer.Argument(help="Project directory.")] = Path("."),
+    template: Annotated[str, typer.Option(help="Template name.")] = "explainer",
+    force: Annotated[bool, typer.Option("--force", help="Overwrite existing files.")] = False,
+) -> None:
+    """Create video.md and framedown.toml from a template."""
+    for path in _guard(lambda: api.init(directory, template=template, force=force)):
+        typer.echo(str(path))
+
+
+class ListKind(StrEnum):
+    layouts = "layouts"
+    themes = "themes"
+    voices = "voices"
+
+
+@app.command("list")
+def list_(
+    kind: Annotated[ListKind, typer.Argument(help="layouts, themes or voices.")],
+    lang: Annotated[str | None, typer.Option(help="Language filter (voices).")] = None,
+    as_json: JsonFlag = False,
+) -> None:
+    """List installed layouts, themes or voices."""
+    if kind is ListKind.layouts:
+        entries = api.list_layouts()
+    elif kind is ListKind.themes:
+        entries = api.list_themes()
+    else:
+        entries = api.list_voices(lang)
+    if as_json:
+        typer.echo(json.dumps({kind.value: entries}, ensure_ascii=False, indent=2))
+        return
+    for entry in entries:
+        name = entry.get("name") or entry.get("id")
+        typer.echo(f"{name}\t{entry.get('description') or entry.get('lang') or ''}")
+
+
+@app.command()
 def schema(out: Annotated[Path | None, typer.Option("--out", help="Write to a file.")] = None) -> None:
     """Print the JSON Schema of the video model."""
     text = video_json_schema()

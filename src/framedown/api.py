@@ -4,6 +4,7 @@ import tempfile
 import threading
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from importlib.resources import files
 from pathlib import Path
 from typing import Any, Literal
 
@@ -13,7 +14,7 @@ from framedown.config import Config, load_config
 from framedown.encode import FrameEncoder
 from framedown.export import write_composition, write_player
 from framedown.parse.loader import load, loads, parse_document
-from framedown.plugins import available
+from framedown.plugins import available, get, get_layout, get_theme
 from framedown.render import BrowserSession, ProgressCallback, ProgressEvent, capture_frames, in_thread
 from framedown.render.snapshot import resolve_times, take_snapshots
 from framedown.security import check_limits, confine
@@ -136,6 +137,73 @@ def _build(video: Video, timeline: Timeline, config: Config, out_dir: Path) -> P
     return path
 
 
+TEMPLATES = Path(str(files("framedown.templates")))
+
+
+def templates() -> list[str]:
+    return sorted(p.name for p in TEMPLATES.iterdir() if p.is_dir() and not p.name.startswith("_"))
+
+
+def init(directory: str | Path = ".", *, template: str = "explainer", force: bool = False) -> list[Path]:
+    """Create ``video.md`` and ``framedown.toml`` from a template (REQ-CLI-007)."""
+    if template not in templates():
+        raise FormatError(
+            [
+                Diagnostic(
+                    code="FD-E013",
+                    severity="error",
+                    message=f"unknown template {template!r}; available: {', '.join(templates())}",
+                )
+            ]
+        )
+    target = Path(directory)
+    sources = sorted(p for p in (TEMPLATES / template).iterdir() if p.is_file())
+    existing = [target / p.name for p in sources if (target / p.name).exists()]
+    if existing and not force:
+        raise FormatError(
+            [
+                Diagnostic(
+                    code="FD-E013",
+                    severity="error",
+                    message=f"{', '.join(str(p) for p in existing)} already exists; use --force to overwrite",
+                )
+            ]
+        )
+    target.mkdir(parents=True, exist_ok=True)
+    written = []
+    for source in sources:
+        destination = target / source.name
+        destination.write_bytes(source.read_bytes())
+        written.append(destination)
+    return written
+
+
+def list_layouts() -> list[dict[str, Any]]:
+    entries = []
+    for name in available("framedown.layouts"):
+        layout = get_layout(name)
+        entries.append(
+            {"name": name, "description": layout.description, "phase": getattr(layout, "phase", 1)}
+        )
+    return entries
+
+
+def list_themes() -> list[dict[str, Any]]:
+    return [{"name": n, "description": get_theme(n).description} for n in available("framedown.themes")]
+
+
+def list_voices(lang: str | None = None, engine: str | None = None) -> list[dict[str, Any]]:
+    """Voices of the installed TTS plugins (none until a TTS engine is installed, Phase 3)."""
+    voices: list[dict[str, Any]] = []
+    for name in available("framedown.tts"):
+        if engine and name != engine:
+            continue
+        plugin = get("framedown.tts", name, code="FD-E600", label="TTS engine")
+        for voice in getattr(plugin, "voices", lambda _lang: [])(lang):
+            voices.append({"engine": name, **voice})
+    return voices
+
+
 ExportFormat = Literal["html", "hyperframes", "marp"]
 
 
@@ -230,6 +298,10 @@ __all__ = [
     "check",
     "check_plugins",
     "export",
+    "init",
+    "list_layouts",
+    "list_themes",
+    "list_voices",
     "load",
     "loads",
     "plan",
