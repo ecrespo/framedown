@@ -1,0 +1,47 @@
+"""REQ-PKG-006: CI and release workflows."""
+
+from pathlib import Path
+from typing import Any
+
+import pytest
+import yaml
+
+WORKFLOWS = Path(__file__).parents[2] / ".github" / "workflows"
+
+
+def _load(name: str) -> dict[str, Any]:
+    data = yaml.safe_load((WORKFLOWS / name).read_text())
+    # PyYAML parses the bare key `on` as boolean True.
+    data["on"] = data.pop(True, data.get("on"))
+    return data
+
+
+def _run_steps(job: dict[str, Any]) -> str:
+    return "\n".join(step.get("run", "") for step in job["steps"])
+
+
+@pytest.mark.req("REQ-PKG-006")
+def test_ci_has_required_jobs() -> None:
+    ci = _load("ci.yml")
+    jobs = ci["jobs"]
+    assert {"lint", "types", "test", "licenses", "traceability", "slow", "smoke-cross-os"} <= set(jobs)
+    assert "ruff check" in _run_steps(jobs["lint"])
+    assert "mypy" in _run_steps(jobs["types"])
+    assert "pytest" in _run_steps(jobs["test"])
+    assert "-m" in _run_steps(jobs["slow"])
+    assert jobs["slow"]["runs-on"] == "ubuntu-latest"
+    oses = set(jobs["smoke-cross-os"]["strategy"]["matrix"]["os"])
+    assert {"macos-latest", "windows-latest"} <= oses
+
+
+@pytest.mark.req("REQ-PKG-006")
+def test_release_uses_trusted_publishing_on_tags_only() -> None:
+    release = _load("release.yml")
+    assert set(release["on"]) == {"push"}
+    assert release["on"]["push"] == {"tags": ["v*"]}
+    publish = release["jobs"]["publish"]
+    assert publish["permissions"]["id-token"] == "write"
+    steps = _run_steps(publish) + _run_steps(release["jobs"]["build"])
+    assert "uv build" in steps
+    assert "uv publish" in steps
+    assert "--trusted-publishing always" in steps
