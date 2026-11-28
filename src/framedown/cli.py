@@ -272,3 +272,7 @@ def doctor(as_json: JsonFlag = False) -> None:
 
 
 __all__ = ["SecurityError", "app", "doctor_checks", "use_rich"]
+
+
+if __name__ == "__main__":  # python -m framedown.cli
+    app()
