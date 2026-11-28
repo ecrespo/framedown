@@ -1,0 +1,125 @@
+"""Headless Chromium session with a network guard (technical design §3.5, REQ-RND-002)."""
+
+import logging
+import threading
+from collections.abc import Callable
+from pathlib import Path
+from types import TracebackType
+from typing import Self
+
+from playwright.sync_api import Browser, Error, Page, Playwright, Route, sync_playwright
+
+from framedown.render.progress import ProgressCallback, ProgressEvent, progress_step
+from framedown.spec.errors import DependencyError, RenderCancelled, RenderError
+
+log = logging.getLogger("framedown.render")
+
+ALLOWED_SCHEMES = ("file:", "data:", "blob:", "about:")
+CHROMIUM_ARGS = [
+    "--force-color-profile=srgb",
+    "--font-render-hinting=none",
+    "--disable-lcd-text",
+    "--hide-scrollbars",
+    "--disable-gpu",
+    "--mute-audio",
+    "--no-first-run",
+]
+INSTALL_HINT = "Chromium headless shell is not installed; run `framedown install`"
+
+
+class BrowserSession:
+    """Owns a Playwright instance and one browser; pages are created with ``open``."""
+
+    def __init__(
+        self,
+        width: int,
+        height: int,
+        *,
+        executable_path: Path | None = None,
+        extra_args: list[str] | None = None,
+    ) -> None:
+        self.width = width
+        self.height = height
+        self.executable_path = executable_path
+        self.args = [*CHROMIUM_ARGS, *(extra_args or [])]
+        self.blocked: list[str] = []
+        self._pw: Playwright | None = None
+        self._browser: Browser | None = None
+
+    def __enter__(self) -> Self:
+        self._pw = sync_playwright().start()
+        try:
+            self._browser = self._pw.chromium.launch(
+                headless=True,
+                args=self.args,
+                executable_path=str(self.executable_path) if self.executable_path else None,
+            )
+        except Error as err:
+            self._pw.stop()
+            message = str(err)
+            if "Executable doesn't exist" in message or "executable" in message.lower():
+                raise DependencyError(INSTALL_HINT) from err
+            raise RenderError(f"could not launch Chromium: {message.splitlines()[0]}") from err
+        return self
+
+    def __exit__(
+        self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None
+    ) -> None:
+        if self._browser is not None:
+            self._browser.close()
+        if self._pw is not None:
+            self._pw.stop()
+
+    @property
+    def browser(self) -> Browser:
+        if self._browser is None:
+            raise RuntimeError("BrowserSession is not started")
+        return self._browser
+
+    def _guard(self, route: Route) -> None:
+        url = route.request.url
+        if url.startswith(ALLOWED_SCHEMES):
+            route.continue_()
+            return
+        self.blocked.append(url)
+        log.warning("blocked network request during render: %s", url)
+        route.abort("blockedbyclient")
+
+    def open(self, html_path: Path) -> Page:
+        context = self.browser.new_context(
+            viewport={"width": self.width, "height": self.height},
+            device_scale_factor=1,
+            java_script_enabled=True,
+            service_workers="block",
+            reduced_motion="no-preference",
+        )
+        context.route("**/*", self._guard)
+        page = context.new_page()
+        page.goto(html_path.resolve().as_uri(), wait_until="load")
+        page.evaluate("() => window.__fd.ready")
+        return page
+
+
+def seek(page: Page, t: float) -> None:
+    page.evaluate("t => window.__fd.seek(t)", t)
+
+
+def capture_frames(
+    page: Page,
+    frames: range,
+    *,
+    fps: int,
+    write: Callable[[bytes], None],
+    progress: ProgressCallback | None = None,
+    cancel: threading.Event | None = None,
+) -> None:
+    """Seek to each frame time and write a PNG screenshot (screenshot path, REQ-RND-003)."""
+    total = len(frames)
+    step = progress_step(total)
+    for done, k in enumerate(frames, start=1):
+        if cancel is not None and cancel.is_set():
+            raise RenderCancelled("render cancelled")
+        seek(page, k / fps)
+        write(page.screenshot(type="png", animations="allow", caret="hide", scale="css"))
+        if progress is not None and (done % step == 0 or done == total):
+            progress(ProgressEvent(stage="capture", frame=done, frames=total))
