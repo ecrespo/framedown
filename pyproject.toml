@@ -16,6 +16,7 @@ dependencies = [
     "pydantic>=2.12",
     "jinja2>=3.1.6",
     "typer>=0.20",
+    "rich>=14.0",
     "playwright>=1.55",
     "pyyaml>=6.0.3",
     "pygments>=2.19",
@@ -27,7 +28,8 @@ voice = ["kokoro>=0.9.4", "soundfile>=0.13"]
 captions = ["faster-whisper>=1.2"]
 ffmpeg = ["imageio-ffmpeg>=0.6"]
 preview = ["starlette>=0.48", "uvicorn>=0.38", "watchfiles>=1.1"]
-all = ["framedown[mcp,voice,captions,ffmpeg,preview]"]
+tui = ["textual>=6.0"]
+all = ["framedown[mcp,voice,captions,ffmpeg,preview,tui]"]
 
 [project.scripts]
 framedown = "framedown.cli:app"
