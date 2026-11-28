@@ -7,6 +7,8 @@
   var data = JSON.parse(document.getElementById("fd-timeline").textContent);
   var fps = data.fps;
   var duration = data.duration;
+  // An external host (HyperFrames) shows and hides scene clips itself.
+  var manageVisibility = !data.host;
 
   function quantize(t) {
     return Math.round(t * fps) / fps;
@@ -59,6 +61,7 @@
     var t = Math.min(Math.max(quantize(Number(time) || 0), 0), duration);
     var last = scenes.length - 1;
     scenes.forEach(function (scene, i) {
+      if (!manageVisibility) return;
       var visible = t >= scene.start && (t < scene.visibleEnd || (i === last && t <= scene.visibleEnd));
       scene.el.style.visibility = visible ? "visible" : "hidden";
     });

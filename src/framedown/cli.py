@@ -5,6 +5,7 @@ import os
 import subprocess
 import sys
 from collections.abc import Callable, Mapping
+from enum import StrEnum
 from pathlib import Path
 from typing import Annotated, Any, Protocol
 
@@ -228,6 +229,22 @@ def snapshot(
     times: list[str | float | int] = [t.strip() for t in at.split(",") if t.strip()]
     for path in _guard(lambda: api.snapshot(video, times, out_dir=out_dir)):
         typer.echo(str(path))
+
+
+class ExportFormat(StrEnum):
+    hyperframes = "hyperframes"
+    html = "html"
+
+
+@app.command()
+def export(
+    file: ExistingFile,
+    fmt: Annotated[ExportFormat, typer.Option("--format", help="hyperframes or html.")] = ExportFormat.html,
+    output: Annotated[Path | None, typer.Option("-o", "--output", help="Output directory.")] = None,
+) -> None:
+    """Export a HyperFrames composition or a standalone HTML player."""
+    video = _load(file)
+    typer.echo(str(_guard(lambda: api.export(video, fmt.value, output=output))))
 
 
 @app.command()

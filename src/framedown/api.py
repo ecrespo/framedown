@@ -11,7 +11,7 @@ from framedown.check import overflow_findings, static_findings
 from framedown.compile import compile_html, write_build
 from framedown.config import Config, load_config
 from framedown.encode import FrameEncoder
-from framedown.export import write_player
+from framedown.export import write_composition, write_player
 from framedown.parse.loader import load, loads, parse_document
 from framedown.plugins import available
 from framedown.render import BrowserSession, ProgressCallback, ProgressEvent, capture_frames, in_thread
@@ -148,6 +148,10 @@ def export(
     if format == "html":
         page = compile_html(video, timeline, resolve=_resolver(video, config)).html
         return write_player(page, target)
+    if format == "hyperframes":
+        resolve = _resolver(video, config)
+        page = compile_html(video, timeline, resolve=resolve, host="hyperframes").html
+        return write_composition(page, video, timeline, target, resolve)
     raise FormatError(
         [
             Diagnostic(

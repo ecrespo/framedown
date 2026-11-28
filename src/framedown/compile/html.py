@@ -41,7 +41,10 @@ def _fmt(value: float) -> str:
 
 
 class _Compiler:
-    def __init__(self, video: Video, timeline: Timeline, resolve: Callable[[str], Path] | None) -> None:
+    def __init__(
+        self, video: Video, timeline: Timeline, resolve: Callable[[str], Path] | None, host: str | None = None
+    ) -> None:
+        self.host = host
         self.video = video
         self.timeline = timeline
         self.base = Path(video.base_dir)
@@ -169,6 +172,8 @@ class _Compiler:
             ],
             "animations": [a.model_dump() for a in animations],
         }
+        if self.host:
+            payload["host"] = self.host
         return json.dumps(payload, sort_keys=True, ensure_ascii=False).replace("</", "<\\/")
 
     def build(self) -> CompileResult:
@@ -205,10 +210,15 @@ class _Compiler:
 
 
 def compile_html(
-    video: Video, timeline: Timeline, *, resolve: Callable[[str], Path] | None = None
+    video: Video,
+    timeline: Timeline,
+    *,
+    resolve: Callable[[str], Path] | None = None,
+    host: str | None = None,
 ) -> CompileResult:
-    """Build the page. ``resolve`` maps a media reference to a file path (security hook)."""
-    return _Compiler(video, timeline, resolve).build()
+    """Build the page. ``resolve`` maps a media reference to a file path (security hook);
+    ``host`` names an external player that owns scene visibility (``"hyperframes"``)."""
+    return _Compiler(video, timeline, resolve, host).build()
 
 
 def write_build(video: Video, timeline: Timeline, out_dir: Path, **kwargs: Any) -> tuple[Path, CompileResult]:
