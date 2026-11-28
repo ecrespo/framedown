@@ -7,6 +7,13 @@ class FramedownError(Exception):
     """Base class for framedown errors."""
 
     exit_code = 1
+    code = "FD-E013"
+
+    @property
+    def text(self) -> str:
+        """``FD-Exxx: message`` (MCP tool errors, ``RenderJob.error``)."""
+        message = str(self)
+        return message if message.startswith("FD-") else f"{self.code}: {message}"
 
 
 class FormatError(FramedownError):
@@ -18,23 +25,39 @@ class FormatError(FramedownError):
         self.diagnostics = diagnostics
         super().__init__("\n".join(str(d) for d in diagnostics))
 
+    @property
+    def code(self) -> str:  # type: ignore[override]
+        errors = [d for d in self.diagnostics if d.severity == "error"] or self.diagnostics
+        return errors[0].code if errors else "FD-E013"
+
+    @property
+    def text(self) -> str:
+        parts = []
+        for d in self.diagnostics:
+            where = f" ({d.file or '<string>'}:{d.line})" if d.line else ""
+            parts.append(f"{d.code}: {d.message}{where}")
+        return "\n".join(parts) or self.code
+
 
 class DependencyError(FramedownError):
     """A required external program or extra is missing."""
 
     exit_code = 3
+    code = "FD-E600"
 
 
 class RenderError(FramedownError):
     """Rendering or encoding failed."""
 
     exit_code = 4
+    code = "FD-E601"
 
 
 class RenderCancelled(FramedownError):
     """The render was cancelled by the caller."""
 
     exit_code = 130
+    code = "FD-E602"
 
 
 class SecurityError(FramedownError):

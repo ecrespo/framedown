@@ -130,6 +130,10 @@ Unknown keys are kept as `data-*` attributes.
 | FD-E500 | Path outside the project root |
 | FD-E501 | Duration or resolution over the configured limits |
 | FD-E502 | Cloud plugin used without opt-in |
+| FD-E600 | Missing dependency (Chromium, ffmpeg, optional extra or engine) |
+| FD-E601 | Render or encode failure |
+| FD-E602 | Render cancelled |
+| FD-E603 | Unknown render job id |
 | FD-W100 | Unknown front-matter key |
 | FD-W101 | Unknown directive key |
 | FD-W102 | More than 12 on-screen words in a scene |
@@ -365,6 +369,7 @@ confinement and §A.5 script stripping.
 ## Change history
 | Date | Version | Change |
 | --- | --- | --- |
+| 2026-11-28 | 1.3 | Error codes FD-E600…E603 for runtime failures (delta 2026-11-runtime-error-codes) |
 | 2026-11-28 | 1.2 | Layout protocol: `css()` and the `video` argument of `animations()` (pre-release correction, matches the implementation) |
 | 2026-11-28 | 1.1 | `tui` command, Rich output (delta 2026-11-cli-tui) |
 | 2026-11-28 | 1.0 | Initial contract |

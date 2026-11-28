@@ -113,7 +113,7 @@ All models are frozen (`model_config = ConfigDict(frozen=True, extra="forbid")`)
 | `frame`, `frames` | int |
 | `progress` | float 0–1 |
 | `outputs` | list[str] |
-| `error` | str \| None (`FD-Exxx: …`) |
+| `error` | str \| None (`FD-Exxx: …`, codes from API §A.6 incl. the 6xx block) |
 | `created_at`, `updated_at` | float (monotonic seconds since server start; not used by rendering) |
 
 State machine:
