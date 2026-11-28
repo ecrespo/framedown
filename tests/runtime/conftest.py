@@ -1,4 +1,4 @@
-"""Session-scoped headless Chromium for runtime tests."""
+"""Session-scoped headless Chromium for runtime tests (Playwright sync API, main thread)."""
 
 from collections.abc import Iterator
 
