@@ -57,3 +57,18 @@ def test_budget_guard() -> None:
     assert budget_exceeded(61.0, fast)
     assert not budget_exceeded(59.0, fast)
     assert not budget_exceeded(300.0, "slow")
+
+
+@pytest.mark.req("ART-2")
+def test_phase_labels_sort_between_numbers(tmp_path: Path) -> None:
+    from tools.traceability import phase_key
+
+    prd = tmp_path / "prd.md"
+    prd.write_text(PRD + "| REQ-CTR-001 | MUST | 2b | THE SYSTEM SHALL … |\n")
+    reqs = {r.id: r for r in parse_prd(prd)}
+    assert reqs["REQ-CTR-001"].phase == "2b"
+    assert phase_key("2") < phase_key("2b") < phase_key("3")
+    covered = {"REQ-CLI-001", "REQ-FMT-001"}
+    assert missing_musts(list(reqs.values()), covered, phase="2") == []
+    assert missing_musts(list(reqs.values()), covered, phase="2b") == ["REQ-CTR-001"]
+    assert "REQ-AUD-001" in missing_musts(list(reqs.values()), covered, phase="3")
