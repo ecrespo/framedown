@@ -102,6 +102,29 @@ def validate(file: ExistingFile, as_json: JsonFlag = False) -> None:
         raise typer.Exit(1)
 
 
+@app.command()
+def check(
+    file: ExistingFile,
+    strict: Annotated[bool, typer.Option("--strict", help="Fail on warnings too.")] = False,
+    render: Annotated[bool, typer.Option("--render", help="Also run browser checks (overflow).")] = False,
+    as_json: JsonFlag = False,
+) -> None:
+    """Check content density, narration rate, files and (with --render) overflow."""
+    findings = _guard(lambda: api.check(file, render=render))
+    failing = {"error", "warning"} if strict else {"error"}
+    ok = not any(d.severity in failing for d in findings)
+    if as_json:
+        typer.echo(
+            json.dumps(
+                {"ok": ok, "findings": [d.model_dump() for d in findings]}, ensure_ascii=False, indent=2
+            )
+        )
+    else:
+        _print_diagnostics(findings)
+    if not ok:
+        raise typer.Exit(1)
+
+
 def _load(file: Path) -> Video:
     return _guard(lambda: api.load(file))
 

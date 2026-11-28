@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Literal
 
+from framedown.check import overflow_findings, static_findings
 from framedown.compile import write_build
 from framedown.config import Config, load_config
 from framedown.encode import FrameEncoder
@@ -76,6 +77,26 @@ def validate(source: str | Path, *, text: str | None = None) -> list[Diagnostic]
     if result.video is not None:
         diagnostics += check_plugins(result.video)
         diagnostics += build_timeline(result.video)[1]
+    return diagnostics
+
+
+def check(source: str | Path, *, text: str | None = None, render: bool = False) -> list[Diagnostic]:
+    """Validation plus content checks (REQ-CHK-001); ``render`` adds the browser overflow rule."""
+    diagnostics = validate(source, text=text)
+    if any(d.severity == "error" for d in diagnostics):
+        return diagnostics
+    path = Path(source)
+    video = parse_document(
+        text if text is not None else path.read_text(encoding="utf-8"), file=str(path), base_dir=path.parent
+    ).video
+    if video is None:  # pragma: no cover - validate reported no error
+        return diagnostics
+    diagnostics += static_findings(video)
+    if render and not any(d.severity == "error" for d in diagnostics):
+        config, timeline = _prepare(video, None)
+        with tempfile.TemporaryDirectory(prefix="framedown-") as tmp:
+            html = _build(video, timeline, config, Path(tmp))
+            diagnostics += overflow_findings(video, timeline, html)
     return diagnostics
 
 
@@ -178,6 +199,7 @@ def render(
 
 __all__ = [
     "RenderResult",
+    "check",
     "check_plugins",
     "load",
     "loads",
