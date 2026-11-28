@@ -3,7 +3,6 @@
 from pathlib import Path
 
 import pytest
-
 from tools.budget import budget_exceeded
 from tools.traceability import find_req_markers, missing_musts, parse_prd
 

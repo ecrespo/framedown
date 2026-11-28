@@ -37,5 +37,6 @@ def highlight(source: str, lang: str, theme: Any) -> str:
     if lines and not lines[-1]:
         lines.pop()
     return "".join(
-        f'<span class="fd-line" data-line="{n}">{"".join(parts)}\n</span>' for n, parts in enumerate(lines, start=1)
+        f'<span class="fd-line" data-line="{n}">{"".join(parts)}\n</span>'
+        for n, parts in enumerate(lines, start=1)
     )

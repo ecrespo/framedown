@@ -44,7 +44,8 @@ def build_timeline(
     fps = video.fps
     diagnostics: list[Diagnostic] = []
     frame_counts = [
-        max(1, _frames(_scene_seconds(video, i, durations, diagnostics), fps)) for i in range(len(video.scenes))
+        max(1, _frames(_scene_seconds(video, i, durations, diagnostics), fps))
+        for i in range(len(video.scenes))
     ]
     transition_frames: list[int] = []
     for i, scene in enumerate(video.scenes):

@@ -15,7 +15,7 @@ def test_heading_attributes_are_stripped() -> None:
 
 @pytest.mark.req("REQ-FMT-008")
 def test_classes_ids_flags_and_quotes() -> None:
-    attrs = parse_attr_tokens('.big #intro kenburns steps="1-3,4-6" label=\'a b\'')
+    attrs = parse_attr_tokens(".big #intro kenburns steps=\"1-3,4-6\" label='a b'")
     assert attrs is not None
     assert attrs.classes == ["big"]
     assert attrs.id == "intro"

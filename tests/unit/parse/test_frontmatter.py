@@ -2,8 +2,8 @@
 
 import pytest
 
-from framedown.parse.frontmatter import parse_front_matter, parse_size
 from framedown.parse.directives import ValueParseError
+from framedown.parse.frontmatter import parse_front_matter, parse_size
 from framedown.spec import Transition
 
 
@@ -132,7 +132,9 @@ def test_bom_and_crlf_are_normalized() -> None:
 
 
 @pytest.mark.req("REQ-FMT-003")
-@pytest.mark.parametrize(("value", "expected"), [("16:9", (1920, 1080)), ("9:16", (1080, 1920)), ("1:1", (1080, 1080))])
+@pytest.mark.parametrize(
+    ("value", "expected"), [("16:9", (1920, 1080)), ("9:16", (1080, 1920)), ("1:1", (1080, 1080))]
+)
 def test_size_unquoted_ratio_is_not_a_sexagesimal_number(value: str, expected: tuple[int, int]) -> None:
     fm = parse_front_matter(f"---\nsize: {value}\n---\n", file=None)
     assert fm.diagnostics == []

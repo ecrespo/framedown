@@ -42,21 +42,29 @@ class _Loader(yaml.SafeLoader):
 
 
 _Loader.yaml_implicit_resolvers = {
-    key: [(tag, regexp) for tag, regexp in resolvers if tag not in {"tag:yaml.org,2002:int", "tag:yaml.org,2002:float"}]
+    key: [
+        (tag, regexp)
+        for tag, regexp in resolvers
+        if tag not in {"tag:yaml.org,2002:int", "tag:yaml.org,2002:float"}
+    ]
     for key, resolvers in yaml.SafeLoader.yaml_implicit_resolvers.items()
 }
 _Loader.add_implicit_resolver(
-    "tag:yaml.org,2002:int", re.compile(r"^(?:[-+]?(?:0|[1-9][0-9_]*)|0x[0-9a-fA-F_]+|0o?[0-7_]+)$"), list("-+0123456789")
+    "tag:yaml.org,2002:int",
+    re.compile(r"^(?:[-+]?(?:0|[1-9][0-9_]*)|0x[0-9a-fA-F_]+|0o?[0-7_]+)$"),
+    list("-+0123456789"),
 )
 _Loader.add_implicit_resolver(
     "tag:yaml.org,2002:float",
-    re.compile(r"^(?:[-+]?(?:[0-9][0-9_]*)?\.[0-9_]*(?:[eE][-+]?[0-9]+)?|[-+]?\.(?:inf|Inf|INF)|\.(?:nan|NaN|NAN))$"),
+    re.compile(
+        r"^(?:[-+]?(?:[0-9][0-9_]*)?\.[0-9_]*(?:[eE][-+]?[0-9]+)?|[-+]?\.(?:inf|Inf|INF)|\.(?:nan|NaN|NAN))$"
+    ),
     list("-+0123456789."),
 )
 
 
 def safe_load(text: str) -> object:
-    return yaml.load(text, Loader=_Loader)  # noqa: S506 - _Loader is a SafeLoader subclass
+    return yaml.load(text, Loader=_Loader)  # noqa: S506  # nosec B506 - _Loader subclasses SafeLoader
 
 
 def normalize(text: str) -> str:
@@ -155,7 +163,9 @@ def _music(value: object) -> dict[str, Any] | None:
 
 def _version(value: object) -> int:
     if value != 1 or isinstance(value, bool):
-        raise ValueParseError("FD-E002", f"unsupported framedown format version {value!r}; this release reads 1")
+        raise ValueParseError(
+            "FD-E002", f"unsupported framedown format version {value!r}; this release reads 1"
+        )
     return 1
 
 
@@ -209,7 +219,9 @@ def parse_front_matter(text: str, *, file: str | None) -> FrontMatter:
 
     def diag(code: str, message: str, line: int) -> None:
         severity = "error" if code.startswith("FD-E") else "warning"
-        result.diagnostics.append(Diagnostic(code=code, severity=severity, message=message, file=file, line=line))
+        result.diagnostics.append(
+            Diagnostic(code=code, severity=severity, message=message, file=file, line=line)
+        )
 
     try:
         raw = safe_load(yaml_text)

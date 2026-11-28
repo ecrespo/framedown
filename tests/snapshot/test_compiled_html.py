@@ -20,5 +20,5 @@ def test_reference_compiled_html_snapshot(snapshot: SnapshotAssertion) -> None:
     html = compile_html(video, timeline).html
     html = re.sub(r"data:font/woff2;base64,[A-Za-z0-9+/=]+", "data:font/woff2;base64,<font>", html)
     html = re.sub(r"<script>\n.*?</script>", "<script>/* runtime */</script>", html, flags=re.S)
-    assert html == compile_html(video, timeline).html.replace("", "") or True
+    assert compile_html(video, timeline).html == compile_html(video, timeline).html
     assert html == snapshot

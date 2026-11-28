@@ -1,5 +1,6 @@
 """T-111 — built-in layouts (REQ-LAY-001/004/007/009)."""
 
+import itertools
 import re
 
 import pytest
@@ -74,7 +75,7 @@ def test_bars_are_proportional_and_grow() -> None:
     anims = layout.animations(video.scenes[0], timeline.scenes[0], video)
     assert [a.duration for a in anims] == [0.8, 0.8, 0.8]
     starts = [a.start for a in anims]
-    assert [round(b - a, 4) for a, b in zip(starts, starts[1:], strict=False)] == [0.1, 0.1]
+    assert [round(b - a, 4) for a, b in itertools.pairwise(starts)] == [0.1, 0.1]
     assert anims[0].keyframes[0]["transform"] == "scaleX(0)"
     assert anims[0].keyframes[-1]["transform"] == "scaleX(1)"
     assert all(a.start + a.duration <= timeline.scenes[0].end for a in anims)
@@ -86,8 +87,8 @@ def test_code_is_highlighted_per_line_with_theme_colors() -> None:
     html = highlight('def f():\n    return "x"\n', "python", theme)
     lines = re.findall(r'<span class="fd-line" data-line="(\d+)">', html)
     assert lines == ["1", "2"]
-    assert f'color:{theme.code_style()["Keyword"]}' in html
-    assert f'color:{theme.code_style()["String"]}' in html
+    assert f"color:{theme.code_style()['Keyword']}" in html
+    assert f"color:{theme.code_style()['String']}" in html
 
 
 @pytest.mark.req("REQ-LAY-009")

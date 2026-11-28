@@ -31,7 +31,7 @@ class RenderError(FramedownError):
     exit_code = 4
 
 
-class RenderCancelled(FramedownError):  # noqa: N818 - public API name from the spec
+class RenderCancelled(FramedownError):
     """The render was cancelled by the caller."""
 
     exit_code = 130

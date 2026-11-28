@@ -40,7 +40,7 @@ def test_inline_markdown_kept_as_html() -> None:
 @pytest.mark.req("REQ-PARSE-002")
 def test_code_and_table() -> None:
     result = _extract(
-        "```python {steps=\"1-2\"}\nprint(1)\nprint(2)\n```\n\n| Escena | Segundos |\n|---|---|\n| A | 4 |\n| B | 5 |\n"
+        '```python {steps="1-2"}\nprint(1)\nprint(2)\n```\n\n| Escena | Segundos |\n|---|---|\n| A | 4 |\n| B | 5 |\n'
     )
     code, table = result.elements
     assert code.kind == "code"
@@ -106,7 +106,10 @@ def test_narration_alerts_extracted_not_rendered() -> None:
     result = _extract("# A\n\n> [!SAY]\n> Hola a todos.\n\n> [!SAY:en]\n> Hello everyone.\n\n> A quote\n")
     assert [e.kind for e in result.elements] == ["heading", "paragraph"]
     assert result.elements[1].role == "quote"
-    assert {(n.lang, n.text) for n in result.narration} == {(None, "Hola a todos."), ("en", "Hello everyone.")}
+    assert {(n.lang, n.text) for n in result.narration} == {
+        (None, "Hola a todos."),
+        ("en", "Hello everyone."),
+    }
 
 
 def test_mermaid_fence_kind() -> None:

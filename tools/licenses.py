@@ -79,10 +79,7 @@ def check(
     problems: dict[str, Verdict] = {}
     for name, expression, classifiers in dists:
         key = name.lower()
-        if key in overrides:
-            verdict = classify(overrides[key], [])
-        else:
-            verdict = classify(expression, classifiers)
+        verdict = classify(overrides[key], []) if key in overrides else classify(expression, classifiers)
         if verdict is not Verdict.ALLOWED:
             problems[key] = verdict
     return problems

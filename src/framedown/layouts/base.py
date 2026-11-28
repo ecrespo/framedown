@@ -81,7 +81,8 @@ def render_scene(scene: Scene, video: Video, theme: Any, *, asset: AssetResolver
         "headline": headline,
         "body": body,
         "asset": asset,
-        "highlight": lambda code: Markup(highlight(code.source, code.lang, theme)),  # noqa: S704
+        # highlight() escapes every token itself, so its output is trusted markup.
+        "highlight": lambda code: Markup(highlight(code.source, code.lang, theme)),  # noqa: S704  # nosec B704
     }
     if isinstance(layout, BaseLayout):
         context.update(layout.context(scene, video))

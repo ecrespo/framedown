@@ -17,7 +17,12 @@ from framedown.spec.models import AnimationSpec, Diagnostic, Style, Timeline, Vi
 
 BASE_REM_DIVISOR = 54
 IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg", ".avif"}
-_STYLE_VARS = {"color": "--fd-fg", "accent": "--fd-accent", "font": "--fd-font", "code_font": "--fd-code-font"}
+_STYLE_VARS = {
+    "color": "--fd-fg",
+    "accent": "--fd-accent",
+    "font": "--fd-font",
+    "code_font": "--fd-code-font",
+}
 
 
 @dataclass
@@ -40,7 +45,7 @@ class _Compiler:
         self.video = video
         self.timeline = timeline
         self.base = Path(video.base_dir)
-        self.resolve = resolve or (lambda src: (self.base / src))
+        self.resolve = resolve or (lambda src: self.base / src)
         self.diagnostics: list[Diagnostic] = []
         self.errors: list[Diagnostic] = []
         self.theme = get_theme(video.theme)
@@ -123,7 +128,9 @@ class _Compiler:
 
     def scenes_html(self) -> str:
         sections = []
-        for z, (scene, timing) in enumerate(zip(self.video.scenes, self.timeline.scenes, strict=True), start=1):
+        for z, (scene, timing) in enumerate(
+            zip(self.video.scenes, self.timeline.scenes, strict=True), start=1
+        ):
             inner = render_scene(scene, self.video, self.theme, asset=self.asset)
             inner, removed = strip_scripts(inner)
             for _ in range(removed):

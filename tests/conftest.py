@@ -3,7 +3,6 @@
 import time
 
 import pytest
-
 from tools.budget import FAST_BUDGET_SECONDS, budget_exceeded
 
 _START = time.monotonic()

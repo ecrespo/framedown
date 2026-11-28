@@ -1,5 +1,7 @@
 """Property tests for timeline invariants (REQ-TL-001/002/003/004)."""
 
+import itertools
+
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
@@ -40,7 +42,7 @@ def test_timeline_invariants(specs: list[tuple[float, str, float]], fps: int) ->
     for s in scenes:
         for t in (s.start, s.end, s.duration, s.transition.start, s.transition.end, s.visible_end):
             assert round(t * fps) == pytest.approx(t * fps, abs=1e-6)
-    for prev, cur in zip(scenes, scenes[1:], strict=False):
+    for prev, cur in itertools.pairwise(scenes):
         assert cur.start_frame == prev.end_frame
         assert cur.transition.duration <= min(prev.duration, cur.duration) + 1e-9
         assert prev.visible_end == pytest.approx(cur.transition.end)

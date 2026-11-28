@@ -12,7 +12,18 @@ from framedown.spec.models import (
     Transition,
 )
 
-KNOWN_DIRECTIVES = ("layout", "duration", "transition", "enter", "id", "class", "bg", "color", "accent", "font")
+KNOWN_DIRECTIVES = (
+    "layout",
+    "duration",
+    "transition",
+    "enter",
+    "id",
+    "class",
+    "bg",
+    "color",
+    "accent",
+    "font",
+)
 STYLE_DIRECTIVES = {"bg": "background", "color": "color", "accent": "accent", "font": "font"}
 _ID = re.compile(r"^[a-z][a-z0-9-]*$")
 _KEY = re.compile(r"^\s*([A-Za-z_][\w-]*)\s*:(.*)$", re.DOTALL)
@@ -28,7 +39,8 @@ def parse_transition(text: str) -> Transition:
     parts = text.split()
     if not parts or parts[0] not in TRANSITIONS or len(parts) > 2:
         raise ValueParseError(
-            "FD-E004", f"invalid transition {text.strip()!r}; expected one of {', '.join(TRANSITIONS)} [seconds]"
+            "FD-E004",
+            f"invalid transition {text.strip()!r}; expected one of {', '.join(TRANSITIONS)} [seconds]",
         )
     name = parts[0]
     seconds = DEFAULT_TRANSITION_SECONDS
@@ -47,7 +59,9 @@ def parse_transition(text: str) -> Transition:
 def parse_enter(text: str) -> str:
     value = text.strip()
     if value not in ENTERS:
-        raise ValueParseError("FD-E005", f"invalid enter effect {value!r}; expected one of {', '.join(ENTERS)}")
+        raise ValueParseError(
+            "FD-E005", f"invalid enter effect {value!r}; expected one of {', '.join(ENTERS)}"
+        )
     return value
 
 
@@ -61,7 +75,9 @@ def parse_duration(text: str | float | int) -> float | str:
         try:
             value = float(raw.removesuffix("s"))
         except ValueError:
-            raise ValueParseError("FD-E013", f"invalid duration {raw!r}; expected seconds or 'auto'") from None
+            raise ValueParseError(
+                "FD-E013", f"invalid duration {raw!r}; expected seconds or 'auto'"
+            ) from None
     if value <= 0:
         raise ValueParseError("FD-E013", f"duration must be > 0, got {text}")
     return value

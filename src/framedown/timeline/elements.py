@@ -62,7 +62,9 @@ class _SceneScheduler:
             start, end = spans[0][0], max(s[1] for s in spans)
         else:
             start, end = self.animate(element.id, effect, element.at)
-        return ElementTiming(id=element.id, kind=element.kind, role=element.role, enter=effect, start=start, end=end)
+        return ElementTiming(
+            id=element.id, kind=element.kind, role=element.role, enter=effect, start=start, end=end
+        )
 
 
 def schedule_scene(scene: Scene, timing: SceneTiming, fps: int) -> tuple[SceneTiming, list[AnimationSpec]]:

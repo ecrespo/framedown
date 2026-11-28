@@ -13,7 +13,9 @@ from framedown.parse.directives import ValueParseError, parse_enter
 from framedown.spec.models import CodeBlock, Diagnostic, Element, ListItem, Table
 
 VIDEO_EXTENSIONS = {".mp4", ".webm", ".mov", ".m4v"}
-_IMAGE_ONLY = re.compile(r'^!\[(?P<alt>[^\]]*)\]\((?P<src>[^)\s]+)(?:\s+"[^"]*")?\)\s*(?:\{(?P<attrs>[^{}]*)\})?\s*$')
+_IMAGE_ONLY = re.compile(
+    r'^!\[(?P<alt>[^\]]*)\]\((?P<src>[^)\s]+)(?:\s+"[^"]*")?\)\s*(?:\{(?P<attrs>[^{}]*)\})?\s*$'
+)
 _ALERT = re.compile(r"^\[!SAY(?::(?P<lang>[A-Za-z]{2,3}(?:-[A-Za-z0-9]+)*))?\]\s*", re.IGNORECASE)
 _COMMENT = re.compile(r"^\s*<!--.*?-->\s*$", re.DOTALL)
 _INFO = re.compile(r"^(?P<lang>[^\s{]*)\s*(?:\{(?P<attrs>[^{}]*)\})?\s*$")
@@ -73,7 +75,9 @@ class _Builder:
     def diag(self, code: str, message: str, line: int) -> None:
         severity = "error" if code.startswith("FD-E") else "warning"
         self.result.diagnostics.append(
-            Diagnostic(code=code, severity=severity, message=message, file=self.file, line=line, scene=self.scene_id)
+            Diagnostic(
+                code=code, severity=severity, message=message, file=self.file, line=line, scene=self.scene_id
+            )
         )
 
     def common(self, attrs: Attrs | None, line: int) -> dict[str, Any]:
@@ -219,7 +223,7 @@ class _Builder:
         inlines = [(tokens[i - 1], tokens[i]) for i in range(start + 1, end) if tokens[i].type == "inline"]
         if not inlines:
             return
-        first_open, first = inlines[0]
+        _first_open, first = inlines[0]
         alert = _ALERT.match(first.content)
         if alert:
             body = first.content[alert.end() :].strip()

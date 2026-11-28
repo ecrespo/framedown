@@ -6,7 +6,9 @@ from hypothesis import strategies as st
 
 from framedown.parse.scenes import split_scenes
 
-line = st.text(alphabet=st.characters(blacklist_categories=("Cs",), blacklist_characters="\r\n`~-"), max_size=20)
+line = st.text(
+    alphabet=st.characters(blacklist_categories=("Cs",), blacklist_characters="\r\n`~-"), max_size=20
+)
 scene = st.lists(line, min_size=1, max_size=5).map("\n".join).filter(lambda s: s.strip() != "")
 
 

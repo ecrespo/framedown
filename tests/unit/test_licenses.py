@@ -1,8 +1,7 @@
 """REQ-PKG-004: dependency licenses are checked against the allow-list."""
 
 import pytest
-
-from tools.licenses import Verdict, classify, check
+from tools.licenses import Verdict, check, classify
 
 
 @pytest.mark.req("REQ-PKG-004")

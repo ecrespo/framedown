@@ -54,7 +54,9 @@ class _Loader:
             for offset in range(first, first + directives.consumed):
                 lines[offset] = ""
         scene_id = values.get("id", f"s{index}")
-        extraction = extract_elements("\n".join(lines), scene_id=scene_id, first_line=raw.line, file=self.file)
+        extraction = extract_elements(
+            "\n".join(lines), scene_id=scene_id, first_line=raw.line, file=self.file
+        )
         self.diagnostics.extend(extraction.diagnostics)
         layout = values.get("layout") or infer_layout(extraction.elements)
         narration: dict[str, Narration] = {}

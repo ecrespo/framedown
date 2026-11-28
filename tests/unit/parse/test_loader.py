@@ -99,7 +99,10 @@ def test_document_without_scenes_is_an_error() -> None:
 def test_narration_languages() -> None:
     video = loads("---\nlang: es\n---\n# A\n\n> [!SAY]\n> Hola.\n\n> [!SAY:en]\n> Hi.\n")
     narration = video.scenes[0].narration
-    assert {k: (n.id, n.text) for k, n in narration.items()} == {"es": ("s1-say", "Hola."), "en": ("s1-say-en", "Hi.")}
+    assert {k: (n.id, n.text) for k, n in narration.items()} == {
+        "es": ("s1-say", "Hola."),
+        "en": ("s1-say-en", "Hi."),
+    }
 
 
 def test_default_title_is_file_stem(tmp_path: Path) -> None:
