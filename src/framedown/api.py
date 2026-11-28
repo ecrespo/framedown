@@ -103,12 +103,33 @@ def check(source: str | Path, *, text: str | None = None, render: bool = False) 
     return diagnostics
 
 
+def check_lang(video: Video, lang: str | None) -> str:
+    """The output language: the source language or one listed in ``languages`` (REQ-MCP-008)."""
+    if lang is None:
+        return video.lang
+    allowed = [video.lang, *video.languages]
+    if lang not in allowed:
+        raise FormatError(
+            [
+                Diagnostic(
+                    code="FD-E013",
+                    severity="error",
+                    message=f"language {lang!r} is not in this video (available: {', '.join(dict.fromkeys(allowed))})",
+                    file=video.source_path,
+                    line=1,
+                )
+            ]
+        )
+    return lang
+
+
 def plan(video: Video, *, lang: str | None = None) -> Timeline:
+    output_lang = check_lang(video, lang)
     errors = check_plugins(video)
     if errors:
         raise FormatError(errors)
     timeline, _ = build_timeline(video)
-    return timeline
+    return timeline.model_copy(update={"lang": output_lang})
 
 
 def plan_json(timeline: Timeline) -> dict[str, Any]:
@@ -120,9 +141,9 @@ def draft_size(width: int, height: int) -> tuple[int, int]:
     return max(16, width // 4 * 2), max(16, height // 4 * 2)
 
 
-def _prepare(video: Video, config: Config | None) -> tuple[Config, Timeline]:
+def _prepare(video: Video, config: Config | None, lang: str | None = None) -> tuple[Config, Timeline]:
     config = config or load_config(_base_dir(video))
-    timeline = plan(video)
+    timeline = plan(video, lang=lang)
     check_limits(timeline, config)
     return config, timeline
 
@@ -235,8 +256,9 @@ def snapshot(
     *,
     out_dir: Path | None = None,
     config: Config | None = None,
+    lang: str | None = None,
 ) -> list[Path]:
-    config, timeline = _prepare(video, config)
+    config, timeline = _prepare(video, config, lang)
     times = resolve_times(at, timeline)
     target = confine(out_dir or Path("."), config.root, base=_base_dir(video))
     with tempfile.TemporaryDirectory(prefix="framedown-") as tmp:
@@ -255,12 +277,13 @@ def render(
     progress: ProgressCallback | None = None,
     cancel: threading.Event | None = None,
     config: Config | None = None,
+    lang: str | None = None,
 ) -> RenderResult:
     """Render ``video`` to a file (MP4 by default) and return the written paths."""
     if quality == "draft":
         width, height = draft_size(video.width, video.height)
         video = Video.model_validate({**video.model_dump(), "width": width, "height": height})
-    config, timeline = _prepare(video, config)
+    config, timeline = _prepare(video, config, lang)
     base = _base_dir(video)
     target = confine(output or Path(f"{_stem(video)}.mp4"), config.root, base=base)
     with tempfile.TemporaryDirectory(prefix="framedown-") as tmp:

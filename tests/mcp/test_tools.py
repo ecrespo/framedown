@@ -7,8 +7,9 @@ from typing import Any
 
 import pytest
 from fastmcp import Client
-from framedown.mcp import TOOLS, create_server
 from tests.mcp.conftest import run
+
+from framedown.mcp import TOOLS, create_server
 
 EXPECTED = {
     "validate",
@@ -41,8 +42,8 @@ def test_all_tools_with_schemas(project: Path) -> None:
     tools = run(go())
     assert {t.name for t in tools} == EXPECTED == set(TOOLS)
     by_name = {t.name: t for t in tools}
-    assert set(by_name["snapshot"].inputSchema["required"]) == {"path", "at"}
-    assert "lang" in by_name["plan"].inputSchema["properties"]
+    assert set(by_name["snapshot"].input_schema["required"]) == {"path", "at"}
+    assert "lang" in by_name["plan"].input_schema["properties"]
     assert all(t.description for t in tools)
 
 

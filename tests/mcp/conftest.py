@@ -31,6 +31,7 @@ def project(tmp_path: Path) -> Path:
 def call(project: Path) -> Callable[..., Any]:
     """Call one tool on a fresh in-memory server rooted at ``project``."""
     from fastmcp import Client
+
     from framedown.mcp import create_server
 
     server = create_server(project)

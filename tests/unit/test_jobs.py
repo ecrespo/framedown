@@ -6,9 +6,9 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from framedown.jobs import JobManager
 
 import framedown
+from framedown.jobs import JobManager
 from framedown.render import ProgressEvent
 from framedown.spec import FormatError, RenderCancelled, RenderError
 

@@ -3,9 +3,9 @@
 from pathlib import Path
 
 import pytest
-from framedown.check import static_findings
 
 import framedown
+from framedown.check import static_findings
 
 FIXTURES = Path(__file__).parents[2] / "fixtures"
 
