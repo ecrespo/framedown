@@ -19,6 +19,8 @@ PAD = 24.0
 RANK_GAP = 120.0
 NODE_GAP = 44.0
 MARGIN = 16.0
+MAX_NODES = 100
+MAX_CHARS = 10_000
 UNSUPPORTED = {"subgraph", "end", "classdef", "class", "style", "linkstyle", "click", "direction"}
 
 _HEADER = re.compile(r"^(graph|flowchart)(?:\s+(\S+))?\s*;?\s*$", re.I)
@@ -155,6 +157,8 @@ class _Parser:
 
 
 def parse(source: str) -> Graph:
+    if len(source) > MAX_CHARS:
+        raise MermaidError(f"Mermaid diagrams are limited to {MAX_CHARS} characters", 1)
     lines = [raw.split("%%", 1)[0] for raw in source.splitlines()]
     numbered = [(n, text.strip()) for n, text in enumerate(lines, start=1) if text.strip()]
     if not numbered:
@@ -171,6 +175,8 @@ def parse(source: str) -> Graph:
     for number, text in numbered[1:]:
         for statement in _statements(text):
             parser.statement(statement, number)
+            if len(parser.graph.nodes) > MAX_NODES:
+                raise MermaidError(f"Mermaid diagrams are limited to {MAX_NODES} nodes", number)
     return parser.graph
 
 

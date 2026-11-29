@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from framedown.encode.ffmpeg import run_ffmpeg
+from framedown.media.video import input_args
 from framedown.spec.errors import FormatError
 from framedown.spec.models import Clip, Diagnostic, Music
 from framedown.tts.base import SAMPLE_RATE
@@ -59,12 +60,13 @@ def mix_audio(
     args: list[str] = []
     for clip in clips:
         if clip.kind == "video-audio":  # a clip's sound: seek to its offset, keep its duration
-            args += ["-ss", f"{clip.offset:.6f}", "-t", f"{clip.duration:.6f}"]
-        args += ["-i", clip.src]
+            args += ["-ss", f"{clip.offset:.6f}", "-t", f"{clip.duration:.6f}", *input_args(Path(clip.src))]
+        else:
+            args += ["-protocol_whitelist", "file", "-i", clip.src]
     if music is not None:
         if music_path is None:
             raise ValueError("music_path is required with music")
-        args += ["-stream_loop", "-1", "-i", str(music_path)]
+        args += ["-stream_loop", "-1", "-protocol_whitelist", "file", "-i", str(music_path)]
     args += ["-filter_complex", mix_graph(clips, music, duration), "-map", "[out]"]
     args += ["-c:a", "pcm_s16le", "-ar", str(SAMPLE_RATE), "-ac", "1", str(output)]
     run_ffmpeg(args)

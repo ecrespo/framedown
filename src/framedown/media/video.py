@@ -12,6 +12,17 @@ from pathlib import Path
 from framedown.encode.ffmpeg import find_ffmpeg, run_ffmpeg
 
 CACHE_VERSION = "1"
+DEMUXERS = {".mp4": "mov", ".m4v": "mov", ".mov": "mov", ".webm": "matroska", ".mkv": "matroska"}
+
+
+def input_args(path: Path) -> list[str]:
+    """``-i`` for a user clip: demuxer chosen by extension (never by content, so a playlist or
+    concat script named ``.mp4`` is not followed) and only the ``file`` protocol."""
+    demuxer = DEMUXERS.get(path.suffix.lower())
+    forced = ["-f", demuxer] if demuxer else []
+    return ["-protocol_whitelist", "file", *forced, "-i", str(path.resolve())]
+
+
 JPEG_QUALITY = "3"
 
 
@@ -43,7 +54,7 @@ def extract_frames(
             old.unlink()
         run_ffmpeg(
             [
-                "-ss", f"{start:.6f}", "-i", str(path.resolve()),
+                "-ss", f"{start:.6f}", *input_args(path),
                 "-vf", f"fps={fps},scale='min(iw,{width})':-2",
                 "-frames:v", str(count), "-q:v", JPEG_QUALITY, "-an",
                 str(folder / "f-%05d.jpg"),
@@ -56,7 +67,7 @@ def extract_frames(
 def has_audio(path: Path) -> bool:
     """True when ffmpeg sees an audio stream in ``path``."""
     probe = subprocess.run(
-        [str(find_ffmpeg()), "-hide_banner", "-i", str(path.resolve())],
+        [str(find_ffmpeg()), "-hide_banner", *input_args(path)],
         capture_output=True,
         text=True,
         check=False,

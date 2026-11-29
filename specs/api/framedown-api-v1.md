@@ -115,6 +115,7 @@ Unknown keys are kept as `data-*` attributes.
   `A --> B --> C`. Statements end at a newline or `;`; `%%` starts a comment.
 - Any other diagram type, or a statement such as `subgraph`, `classDef`, `class`, `style`,
   `linkStyle`, `click`, fails with `FD-E008` at the statement's line.
+- A diagram is limited to 10 000 characters and 100 nodes (`FD-E008`).
 
 #### A.5.2 Code steps on screen (REQ-FMT-013)
 The time from the end of the code block's enter to the scene's visible end is split into equal
@@ -393,7 +394,7 @@ confinement and §A.5 script stripping.
 ## Change history
 | Date | Version | Change |
 | --- | --- | --- |
-| 2026-11-28 | 1.7 | A.5.1–A.5.4: Mermaid subset, code steps, Ken Burns, video attributes (delta 2026-11-phase-6-clarifications) |
+| 2026-11-28 | 1.7 | A.5.1–A.5.4: Mermaid subset (with size limits), code steps, Ken Burns, video attributes (delta 2026-11-phase-6-clarifications) |
 | 2026-11-28 | 1.6 | FD-E402 translator failure (delta 2026-11-translator-errors) |
 | 2026-11-28 | 1.5 | MCP `translate` returns pending entries; `apply_translations` (delta 2026-11-mcp-agent-translation) |
 | 2026-11-28 | 1.4 | `TTSEngine.priority` (delta 2026-11-kokoro-plugin) |

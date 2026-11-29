@@ -7,6 +7,8 @@
   `A --> B --> C`. Statements end at a newline or `;`; `%%` starts a comment.
 - Any other diagram type, or a statement such as `subgraph`, `classDef`, `class`, `style`,
   `linkStyle`, `click`, fails with `FD-E008` at the statement's line.
+- A diagram is limited to 10 000 characters and 100 nodes (`FD-E008`; added by the Phase 6
+  security review).
 
 ## ADDED — A.5.2 Code steps on screen (REQ-FMT-013)
 The time from the end of the code block's enter to the scene's visible end is split into equal

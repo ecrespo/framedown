@@ -1,5 +1,6 @@
 """Assemble a `Video` from Markdown text (REQ-PARSE-001)."""
 
+import math
 from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -28,7 +29,10 @@ class ParseResult:
 
 
 def parse_number(text: str) -> float:
-    return float(text.strip().removesuffix("%").replace("_", ""))
+    value = float(text.strip().removesuffix("%").replace("_", ""))
+    if not math.isfinite(value):
+        raise ValueError(f"{text!r} is not a finite number")
+    return value
 
 
 class _Loader:
