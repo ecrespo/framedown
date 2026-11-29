@@ -127,12 +127,12 @@ def test_examples_use_every_layout_and_feature() -> None:
     assert any(e.code is not None and e.code.steps for e in elements), "code steps"
     assert any(e.kind == "mermaid" for e in elements), "Mermaid"
     assert any("kenburns" in e.attrs for e in elements), "Ken Burns"
+    assert any(framedown.load(p).captions == "burn" for p in example_videos()), "burned captions"
 
 
 @pytest.mark.req("REQ-DOC-006")
-def test_multilingual_example_renders_tracks_with_burned_captions() -> None:
+def test_multilingual_example_renders_tracks_with_complete_catalogs() -> None:
     video = framedown.load(TRACKS)
-    assert video.captions == "burn"
     assert video.sync == "longest"
     others = [lang for lang in video.languages if lang != video.lang]
     assert len(others) >= 2

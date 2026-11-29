@@ -119,6 +119,10 @@ framedown render video.md --workers 4                    # parallel browsers
 
 Frames are deterministic: the same file renders the same video, frame by frame.
 
+Output paths (`-o`, `--out-dir`) are relative to the video's folder, and they must stay inside
+the project: `framedown render talks/intro/video.md -o out/intro.mp4` writes
+`talks/intro/out/intro.mp4`. Without `-o` the video lands next to its `.md`.
+
 ## 5. Narration and captions
 
 Write what should be **spoken** in a `> [!SAY]` block. It is never shown on screen, and
@@ -213,12 +217,12 @@ Every example in [`examples/`](../examples/) validates and renders. Copy one and
 | Example | Shows |
 | --- | --- |
 | [`01-framedown-tour`](../examples/01-framedown-tour/) | This guide as a narrated video, English with a Spanish translation |
-| [`02-feature-showcase`](../examples/02-feature-showcase/) | Every layout, code steps, Mermaid, charts, Ken Burns |
-| [`03-multilingual-tracks`](../examples/03-multilingual-tracks/) | Spanish source, English and French tracks in one file, burned captions |
+| [`02-feature-showcase`](../examples/02-feature-showcase/) | Every layout, code steps, Mermaid, charts, Ken Burns, burned captions |
+| [`03-multilingual-tracks`](../examples/03-multilingual-tracks/) | Spanish source, English and French audio and subtitle tracks in one file |
 | [`04-marp-deck`](../examples/04-marp-deck/) | A Marp deck to import and render |
 
 ```bash
-framedown render examples/01-framedown-tour/video.md --lang en,es -o examples/01-framedown-tour/out/tour.mp4
+framedown render examples/01-framedown-tour/video.md --lang en,es -o out/tour.mp4
 ```
 
 ## 9. Working with an AI agent

@@ -1,0 +1,124 @@
+# framedown translation catalog — edit `text`; set origin: human to protect an entry
+lang: fr
+source_lang: es
+entries:
+  s1-say:
+    kind: narration
+    source: El agua de la Tierra nunca se acaba. Da vueltas sin parar entre el mar, el cielo y la tierra.
+    source_hash: f397e2560b79
+    text: L'eau de la Terre ne s'épuise jamais. Elle circule sans cesse entre la mer, le ciel et la terre.
+    origin: human
+  s1-e1:
+    kind: text
+    source: Ciencia en un minuto
+    source_hash: 14ce047c64fe
+    text: La science en une minute
+    origin: human
+  s1-e2:
+    kind: text
+    source: El ciclo del agua
+    source_hash: 792b0f0e6a94
+    text: Le cycle de l'eau
+    origin: human
+  s2-say:
+    kind: narration
+    source: El sol evapora el agua. El vapor se enfría y forma nubes. Las nubes devuelven el agua como
+      lluvia o nieve, y los ríos la llevan de vuelta al mar.
+    source_hash: e7a34a343d3b
+    text: Le soleil évapore l'eau. La vapeur se refroidit et forme des nuages. Les nuages rendent l'eau
+      sous forme de pluie ou de neige, et les rivières la ramènent à la mer.
+    origin: human
+  s2-e1:
+    kind: text
+    source: Cuatro pasos
+    source_hash: de4449ccda51
+    text: Quatre étapes
+    origin: human
+  s2-e2-i1:
+    kind: text
+    source: Evaporación
+    source_hash: 50fe5a46a404
+    text: Évaporation
+    origin: human
+  s2-e2-i2:
+    kind: text
+    source: Condensación
+    source_hash: 8c4f5ab69b6e
+    text: Condensation
+    origin: human
+  s2-e2-i3:
+    kind: text
+    source: Precipitación
+    source_hash: f6a49b9125b7
+    text: Précipitations
+    origin: human
+  s2-e2-i4:
+    kind: text
+    source: Escorrentía
+    source_hash: 47b97ea3eddf
+    text: Ruissellement
+    origin: human
+  s3-say:
+    kind: narration
+    source: Casi toda el agua del planeta es salada. Solo una pequeña parte es dulce, y la mayoría está
+      congelada.
+    source_hash: a90d88dde62f
+    text: Presque toute l'eau de la planète est salée. Seule une petite partie est douce, et la plupart
+      est gelée.
+    origin: human
+  s3-e1:
+    kind: text
+    source: Agua salada
+    source_hash: 4ceb163b9909
+    text: Eau salée
+    origin: human
+  s3-e2:
+    kind: text
+    source: 97 %
+    source_hash: 162e524dc661
+    text: 97 %
+    origin: human
+  s3-e3:
+    kind: text
+    source: Casi toda el agua está en los océanos.
+    source_hash: cca8c81f7bb4
+    text: Presque toute l'eau est dans les océans.
+    origin: human
+  s4-say:
+    kind: narration
+    source: Del agua dulce, casi siete partes de cada diez son hielo. Ríos y lagos guardan apenas un uno
+      por ciento. Cuídala.
+    source_hash: 682c5bc012a6
+    text: De l'eau douce, près de sept parts sur dix sont de la glace. Les rivières et les lacs n'en gardent
+      qu'un pour cent. Prenons-en soin.
+    origin: human
+  s4-e1:
+    kind: text
+    source: Agua dulce
+    source_hash: 5c1e3155a287
+    text: Eau douce
+    origin: human
+  s4-e2-h1:
+    kind: text
+    source: Dónde
+    source_hash: 2c3dd79d28a6
+    text: Où
+    origin: human
+  s4-e2-r1c1:
+    kind: text
+    source: Hielo
+    source_hash: c7fefe110a0e
+    text: Glace
+    origin: human
+  s4-e2-r2c1:
+    kind: text
+    source: Subsuelo
+    source_hash: 3f5606a4c11d
+    text: Sous-sol
+    origin: human
+  s4-e2-r3c1:
+    kind: text
+    source: Ríos y lagos
+    source_hash: bce8aa6e28ce
+    text: Rivières et lacs
+    origin: human

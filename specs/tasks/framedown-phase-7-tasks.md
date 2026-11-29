@@ -13,7 +13,7 @@
 - **REQ:** REQ-DOC-004 · **Files:** `examples/01-framedown-tour/`, `tests/unit/test_examples.py` · **Done:** `uv run pytest tests/unit/test_examples.py`
 
 ### T-704 · Feature showcase and multilingual tracks
-- [ ] **What:** `examples/02-feature-showcase/` and `examples/03-multilingual-tracks/`; examples together cover every layout, code steps, Mermaid, Ken Burns, burned captions, `tracks`.
+- [x] 2026-11-29 **What:** `examples/02-feature-showcase/` and `examples/03-multilingual-tracks/`; examples together cover every layout, code steps, Mermaid, Ken Burns, burned captions, `tracks`.
 - **REQ:** REQ-DOC-006 · **Files:** `examples/02-feature-showcase/`, `examples/03-multilingual-tracks/`, `tests/unit/test_examples.py` · **Done:** `uv run pytest tests/unit/test_examples.py`
 
 ### T-705 · Marp deck and README links
