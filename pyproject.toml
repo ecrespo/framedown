@@ -58,7 +58,7 @@ command = "framedown.i18n.translators:CommandTranslator"
 [project.entry-points."framedown.adapters"]
 
 [tool.hatch.build.targets.sdist]
-exclude = ["plugins", "work", ".framedown"]
+exclude = ["plugins", "work", ".framedown", "docs/videos", "examples/*/assets"]
 
 [dependency-groups]
 dev = [

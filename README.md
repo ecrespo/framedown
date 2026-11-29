@@ -79,6 +79,20 @@ framedown render video.md            # final quality → video.mp4
 More complete examples, ready to render, live in [`examples/`](examples/); the
 [user guide](docs/guide.md) walks through every step.
 
+## Example videos
+
+Every video below was written in Markdown and rendered by framedown with Kokoro voices; click a
+cover to watch it. The sources and the command that renders each one are in
+[`examples/`](examples/).
+
+| Video | What it shows |
+| --- | --- |
+| [![framedown tour, English](https://raw.githubusercontent.com/ecrespo/framedown/main/docs/videos/tour.en.jpg)](https://github.com/ecrespo/framedown/blob/main/docs/videos/tour.en.mp4) | **[framedown tour](https://github.com/ecrespo/framedown/blob/main/docs/videos/tour.en.mp4)** (2:08, English) — install, write, check, render, narration, captions, languages, and asking Claude Code or Claude Desktop for a video with the framedown skill. |
+| [![framedown tour, Spanish](https://raw.githubusercontent.com/ecrespo/framedown/main/docs/videos/tour.es.jpg)](https://github.com/ecrespo/framedown/blob/main/docs/videos/tour.es.mp4) | **[Recorrido por framedown](https://github.com/ecrespo/framedown/blob/main/docs/videos/tour.es.mp4)** (2:08, español) — the same tour from the Spanish catalog `i18n/es.yaml`: one source, one video per language. |
+| [![Feature showcase](https://raw.githubusercontent.com/ecrespo/framedown/main/docs/videos/showcase.jpg)](https://github.com/ecrespo/framedown/blob/main/docs/videos/showcase.mp4) | **[Feature showcase](https://github.com/ecrespo/framedown/blob/main/docs/videos/showcase.mp4)** (2:34) — every layout: code steps, charts, Mermaid, quote, split, an image with Ken Burns, an embedded clip; captions burned in. |
+| [![The water cycle](https://raw.githubusercontent.com/ecrespo/framedown/main/docs/videos/water.jpg)](https://github.com/ecrespo/framedown/blob/main/docs/videos/water.mp4) | **[The water cycle](https://github.com/ecrespo/framedown/blob/main/docs/videos/water.mp4)** (1:29) — Spanish source with English and French catalogs, rendered as one MP4 with three audio and subtitle tracks (`--mode tracks`). |
+| [![Marp deck](https://raw.githubusercontent.com/ecrespo/framedown/main/docs/videos/deck.jpg)](https://github.com/ecrespo/framedown/blob/main/docs/videos/deck.mp4) | **[From slides to video](https://github.com/ecrespo/framedown/blob/main/docs/videos/deck.mp4)** (1:36) — a Marp deck imported with `framedown import marp`; presenter notes become the narration. |
+
 ## Format
 
 - **Front matter** (YAML): `framedown`, `title`, `lang`, `size`, `fps`, `theme`, `transition`,
