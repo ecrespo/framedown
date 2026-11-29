@@ -1,10 +1,12 @@
 """Audio mix (narration + music with ducking) and mux into the video (technical design §3.6)."""
 
 from collections.abc import Sequence
+from dataclasses import dataclass
 from pathlib import Path
 
 from framedown.encode.ffmpeg import run_ffmpeg
-from framedown.spec.models import Clip, Music
+from framedown.spec.errors import FormatError
+from framedown.spec.models import Clip, Diagnostic, Music
 from framedown.tts.base import SAMPLE_RATE
 
 FORMAT = f"aresample={SAMPLE_RATE},aformat=sample_fmts=fltp:channel_layouts=mono"
@@ -77,6 +79,67 @@ def mux_audio(video: Path, audio: Path, output: Path, *, duration: float) -> Pat
     args = ["-i", str(video), "-i", str(audio), "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy"]
     args += audio_codec_args(output)
     if output.suffix.lower() in {".mp4", ".mov"}:
+        args += ["-movflags", "+faststart"]
+    args += ["-t", f"{duration:.6f}", str(output)]
+    try:
+        run_ffmpeg(args)
+    except BaseException:
+        output.unlink(missing_ok=True)
+        raise
+    return output
+
+
+ISO639_2 = {
+    "ar": "ara", "ca": "cat", "cs": "ces", "da": "dan", "de": "deu", "el": "ell", "en": "eng",
+    "es": "spa", "eu": "eus", "fi": "fin", "fr": "fra", "gl": "glg", "he": "heb", "hi": "hin",
+    "hu": "hun", "id": "ind", "it": "ita", "ja": "jpn", "ko": "kor", "nl": "nld", "no": "nor",
+    "pl": "pol", "pt": "por", "ro": "ron", "ru": "rus", "sv": "swe", "th": "tha", "tr": "tur",
+    "uk": "ukr", "vi": "vie", "zh": "zho",
+}  # fmt: skip
+TRACK_SUBTITLES = {".mp4": "mov_text", ".mov": "mov_text", ".mkv": "srt"}
+
+
+def iso639_2(lang: str) -> str:
+    """ISO 639-2 code for stream metadata (``und`` when unknown)."""
+    return ISO639_2.get(lang.split("-", 1)[0].lower(), "und")
+
+
+@dataclass(frozen=True)
+class Track:
+    lang: str
+    audio: Path
+    subtitles: Path | None
+
+
+def mux_tracks(video: Path, tracks: Sequence[Track], output: Path, *, duration: float) -> Path:
+    """One video stream plus, per language, an audio and (if any) a subtitle stream (REQ-ENC-005)."""
+    ext = output.suffix.lower()
+    if ext not in TRACK_SUBTITLES:
+        raise FormatError(
+            [
+                Diagnostic(
+                    code="FD-E013",
+                    severity="error",
+                    message=f"mode tracks writes .mp4 or .mkv, not {ext or output.name!r}",
+                )
+            ]
+        )
+    args = ["-i", str(video)]
+    for track in tracks:
+        args += ["-i", str(track.audio)]
+    subtitled = [t for t in tracks if t.subtitles is not None]
+    for track in subtitled:
+        args += ["-i", str(track.subtitles)]
+    args += ["-map", "0:v:0"]
+    args += [arg for i in range(len(tracks)) for arg in ("-map", f"{i + 1}:a:0")]
+    args += [arg for j in range(len(subtitled)) for arg in ("-map", f"{len(tracks) + 1 + j}:0")]
+    args += ["-c:v", "copy", *audio_codec_args(output), "-c:s", TRACK_SUBTITLES[ext]]
+    for i, track in enumerate(tracks):
+        args += [f"-metadata:s:a:{i}", f"language={iso639_2(track.lang)}"]
+        args += [f"-disposition:a:{i}", "default" if i == 0 else "0"]
+    for j, track in enumerate(subtitled):
+        args += [f"-metadata:s:s:{j}", f"language={iso639_2(track.lang)}"]
+    if ext in {".mp4", ".mov"}:
         args += ["-movflags", "+faststart"]
     args += ["-t", f"{duration:.6f}", str(output)]
     try:

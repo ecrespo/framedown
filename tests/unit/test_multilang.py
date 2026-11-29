@@ -82,3 +82,24 @@ def test_files_mode_writes_one_video_per_language(tmp_path: Path) -> None:
     assert outputs == ["out.es.mp4", "out.es.srt", "out.es.vtt", "out.en.mp4", "out.en.srt", "out.en.vtt"]
     assert "Good" in (tmp_path / "out.en.srt").read_text(encoding="utf-8")
     assert "Hola." in (tmp_path / "out.es.srt").read_text(encoding="utf-8")
+
+
+@pytest.mark.req("REQ-I18N-004")
+@pytest.mark.req("REQ-ENC-005")
+def test_tracks_mode_writes_one_file(tmp_path: Path) -> None:
+    from tests.helpers.media import ffprobe
+
+    video = _video(tmp_path, "longest")
+    result = framedown.render(
+        video, output=tmp_path / "all.mp4", langs=["es", "en"], mode="tracks", tts="tone"
+    )
+    assert [p.name for p in result.outputs] == [
+        "all.mp4",
+        "all.es.srt",
+        "all.es.vtt",
+        "all.en.srt",
+        "all.en.vtt",
+    ]
+    streams = ffprobe(tmp_path / "all.mp4")["streams"]
+    assert [s["tags"]["language"] for s in streams if s["codec_type"] == "audio"] == ["spa", "eng"]
+    assert [s["codec_name"] for s in streams if s["codec_type"] == "subtitle"] == ["mov_text", "mov_text"]

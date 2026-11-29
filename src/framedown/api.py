@@ -8,7 +8,7 @@ from importlib.resources import files
 from pathlib import Path
 from typing import Any, Literal
 
-from framedown.audio.mix import mix_audio, mux_audio
+from framedown.audio.mix import TRACK_SUBTITLES, Track, mix_audio, mux_audio, mux_tracks
 from framedown.audio.narration import CACHE_DIR, NarrationAudio, has_narration, synthesize_narration
 from framedown.captions import build_cues, cue_findings, fill_timings, write_captions
 from framedown.check import overflow_findings, static_findings
@@ -594,9 +594,41 @@ def _render_tracks(
     progress: ProgressCallback | None,
     cancel: threading.Event | None,
 ) -> list[Path]:
-    raise FormatError(
-        [Diagnostic(code="FD-E013", severity="error", message="mode tracks is not available yet")]
-    )
+    """One video (source-language frames) with an audio and a subtitle stream per language."""
+    if target.suffix.lower() not in TRACK_SUBTITLES:
+        raise FormatError(
+            [
+                Diagnostic(
+                    code="FD-E013",
+                    severity="error",
+                    message=f"mode tracks writes .mp4 or .mkv, not {target.suffix or target.name!r}",
+                )
+            ]
+        )
+    source = next((item for item in items if item.lang == item.video.lang), items[0])
+    timeline = _timeline(source)
+    captions: list[Path] = []
+    with tempfile.TemporaryDirectory(prefix="framedown-") as tmp:
+        silent = Path(tmp) / f"video{target.suffix}"
+        _capture(
+            source.video,
+            timeline,
+            config,
+            silent,
+            Path(tmp),
+            cues=source.cues,
+            quality=quality,
+            progress=progress,
+            cancel=cancel,
+        )
+        tracks: list[Track] = []
+        for item in items:
+            files = write_captions(item.cues, target, lang=item.lang) if item.cues else []
+            captions += files
+            audio = _soundtrack(item, config, Path(tmp) / f"audio.{item.lang}.wav")
+            tracks.append(Track(item.lang, audio, files[0] if files else None))
+        mux_tracks(silent, tracks, target, duration=timeline.duration)
+    return [target, *captions]
 
 
 __all__ = [
