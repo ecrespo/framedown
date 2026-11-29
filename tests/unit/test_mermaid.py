@@ -111,3 +111,10 @@ def test_size_limits() -> None:
         parse(many)
     with pytest.raises(MermaidError, match="characters"):
         parse("graph TD\nA[" + "x" * 20_000 + "]")
+
+
+@pytest.mark.req("REQ-SEC-004")
+def test_element_id_is_escaped_in_svg() -> None:
+    out = svg(parse("graph TD\nA --> B"), element_id="x'<b>")
+    assert "<b>" not in out
+    assert "&lt;b&gt;" in out
