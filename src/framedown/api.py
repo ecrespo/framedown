@@ -10,6 +10,7 @@ from typing import Any, Literal
 
 from framedown.audio.mix import mix_audio, mux_audio
 from framedown.audio.narration import CACHE_DIR, NarrationAudio, has_narration, synthesize_narration
+from framedown.captions import build_cues, cue_findings, fill_timings, write_captions
 from framedown.check import overflow_findings, static_findings
 from framedown.compile import compile_html, write_build
 from framedown.config import Config, load_config
@@ -20,7 +21,7 @@ from framedown.plugins import available, get, get_layout, get_theme
 from framedown.render import BrowserSession, ProgressCallback, ProgressEvent, capture_frames, in_thread
 from framedown.render.snapshot import resolve_times, take_snapshots
 from framedown.security import check_limits, confine
-from framedown.spec.errors import FormatError
+from framedown.spec.errors import FormatError, FramedownError
 from framedown.spec.models import Diagnostic, Timeline, Video
 from framedown.timeline import build_timeline
 from framedown.tts import select_engine
@@ -98,12 +99,27 @@ def check(source: str | Path, *, text: str | None = None, render: bool = False) 
     if video is None:  # pragma: no cover - validate reported no error
         return diagnostics
     diagnostics += static_findings(video)
+    diagnostics += _caption_findings(video)
     if render and not any(d.severity == "error" for d in diagnostics):
         config, timeline = _prepare(video, None)
         with tempfile.TemporaryDirectory(prefix="framedown-") as tmp:
             html = _build(video, timeline, config, Path(tmp))
             diagnostics += overflow_findings(video, timeline, html)
     return diagnostics
+
+
+def _caption_findings(video: Video) -> list[Diagnostic]:
+    """FD-W301/W302 when a non-cloud TTS engine is available; skipped otherwise."""
+    if not has_narration(video, video.lang) or video.captions == "off":
+        return []
+    config = load_config(_base_dir(video))
+    try:
+        audio = _narration(video, config, video.lang, None, False)
+    except FramedownError:
+        return []
+    audio, found = fill_timings(video, audio, video.lang)
+    timeline, _ = build_timeline(video, narration=audio)
+    return found + cue_findings(build_cues(timeline.audio, lang=video.lang))
 
 
 def check_lang(video: Video, lang: str | None) -> str:
@@ -314,8 +330,12 @@ def render(
     output_lang = check_lang(video, lang)
     if progress and has_narration(video, output_lang):
         progress(ProgressEvent(stage="audio", frame=0, frames=0))
-    narration = _narration(video, config, output_lang, tts, allow_cloud)
+    narration, diagnostics = fill_timings(
+        video, _narration(video, config, output_lang, tts, allow_cloud), output_lang
+    )
     config, timeline = _prepare(video, config, output_lang, narration)
+    cues = build_cues(timeline.audio, lang=output_lang) if video.captions != "off" else []
+    diagnostics += cue_findings(cues)
     base = _base_dir(video)
     target = confine(output or Path(f"{_stem(video)}.mp4"), config.root, base=base)
     with_audio = bool(timeline.audio or video.music) and target.suffix.lower() != ".gif"
@@ -355,9 +375,12 @@ def render(
                 music_path=music_path,
             )
             mux_audio(silent, soundtrack, target, duration=timeline.duration)
+    outputs = [target, *(write_captions(cues, target, lang=output_lang) if cues else [])]
     if progress:
         progress(ProgressEvent(stage="done", frame=timeline.frames, frames=timeline.frames))
-    return RenderResult(outputs=[target], duration=timeline.duration, frames=timeline.frames)
+    return RenderResult(
+        outputs=outputs, duration=timeline.duration, frames=timeline.frames, diagnostics=diagnostics
+    )
 
 
 __all__ = [

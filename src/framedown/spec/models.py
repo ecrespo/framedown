@@ -203,6 +203,24 @@ class Clip(FDModel):
     words: list[WordTiming] = Field(default_factory=list)
 
 
+class CaptionCue(FDModel):
+    """One subtitle cue (data model §2.9)."""
+
+    index: int = Field(ge=1)
+    start: float = Field(ge=0)
+    end: float
+    lines: list[str] = Field(min_length=1, max_length=2)
+    lang: str
+
+    @model_validator(mode="after")
+    def _check(self) -> CaptionCue:
+        if self.end <= self.start:
+            raise ValueError("cue end must be after its start")
+        if any(len(line) > 42 for line in self.lines):
+            raise ValueError("cue lines must be at most 42 characters")
+        return self
+
+
 class TransitionTiming(FDModel):
     name: TransitionName
     duration: float
