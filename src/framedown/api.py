@@ -23,6 +23,7 @@ from framedown.parse.loader import load, loads, parse_document
 from framedown.plugins import available, get, get_layout, get_theme
 from framedown.render import BrowserSession, ProgressCallback, ProgressEvent, capture_frames, in_thread
 from framedown.render.snapshot import resolve_times, take_snapshots
+from framedown.render.workers import capture_parallel
 from framedown.security import check_limits, confine
 from framedown.spec.errors import FormatError, FramedownError, RenderError
 from framedown.spec.models import CaptionCue, Diagnostic, Timeline, Video
@@ -446,10 +447,26 @@ def _capture(
     quality: Quality,
     progress: ProgressCallback | None,
     cancel: threading.Event | None,
+    workers: int = 1,
 ) -> None:
     if progress:
         progress(ProgressEvent(stage="compile", frame=0, frames=timeline.frames))
     html = _build(video, timeline, config, tmp, cues)
+    if workers > 1 and timeline.frames > 1:
+        capture_parallel(
+            html,
+            target,
+            tmp,
+            width=video.width,
+            height=video.height,
+            fps=video.fps,
+            frames=timeline.frames,
+            workers=workers,
+            quality=quality,
+            progress=progress,
+            cancel=cancel,
+        )
+        return
 
     def work() -> None:
         with (
@@ -495,6 +512,7 @@ def _render_file(
     quality: Quality,
     progress: ProgressCallback | None,
     cancel: threading.Event | None,
+    workers: int = 1,
 ) -> list[Path]:
     timeline = _timeline(item)
     with_audio = bool(timeline.audio or item.video.music) and target.suffix.lower() != ".gif"
@@ -510,6 +528,7 @@ def _render_file(
             quality=quality,
             progress=progress,
             cancel=cancel,
+            workers=workers,
         )
         if with_audio:
             soundtrack = _soundtrack(item, config, Path(tmp) / "audio.wav")
@@ -572,16 +591,25 @@ def render(
     items = _languages(video, languages, config, tts=tts, allow_cloud=allow_cloud, progress=progress)
     outputs: list[Path] = []
     if mode == "tracks" and len(items) > 1:
-        outputs = _render_tracks(items, config, target, quality=quality, progress=progress, cancel=cancel)
+        outputs = _render_tracks(
+            items, config, target, quality=quality, progress=progress, cancel=cancel, workers=workers
+        )
     elif len(items) == 1:
         outputs = _render_file(
-            items[0], config, target, target, quality=quality, progress=progress, cancel=cancel
+            items[0],
+            config,
+            target,
+            target,
+            quality=quality,
+            progress=progress,
+            cancel=cancel,
+            workers=workers,
         )
     else:
         for item in items:
             path = target.with_name(f"{target.stem}.{item.lang}{target.suffix}")
             outputs += _render_file(
-                item, config, path, target, quality=quality, progress=progress, cancel=cancel
+                item, config, path, target, quality=quality, progress=progress, cancel=cancel, workers=workers
             )
     timelines = [item.timeline for item in items if item.timeline is not None]
     if progress:
@@ -603,6 +631,7 @@ def _render_tracks(
     quality: Quality,
     progress: ProgressCallback | None,
     cancel: threading.Event | None,
+    workers: int = 1,
 ) -> list[Path]:
     """One video (source-language frames) with an audio and a subtitle stream per language."""
     if target.suffix.lower() not in TRACK_SUBTITLES:
@@ -630,6 +659,7 @@ def _render_tracks(
             quality=quality,
             progress=progress,
             cancel=cancel,
+            workers=workers,
         )
         tracks: list[Track] = []
         for item in items:

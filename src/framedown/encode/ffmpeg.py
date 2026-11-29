@@ -99,6 +99,11 @@ def video_output_args(output: Path, *, fps: int, width: int, height: int, qualit
     )
 
 
+def lossless_args(fps: int) -> list[str]:
+    """Intermediate segments for parallel workers: lossless RGB H.264 in Matroska."""
+    return ["-c:v", "libx264rgb", "-preset", "ultrafast", "-qp", "0", "-r", str(fps)]
+
+
 def run_ffmpeg(args: list[str]) -> None:
     """Run ffmpeg to completion; raise RenderError with the stderr tail on failure (REQ-ENC-006)."""
     exe = find_ffmpeg()
@@ -118,7 +123,14 @@ class FrameEncoder:
     """Pipe PNG frames into ffmpeg's stdin and write a video file."""
 
     def __init__(
-        self, output: Path, *, fps: int, width: int, height: int, quality: Quality = "final"
+        self,
+        output: Path,
+        *,
+        fps: int,
+        width: int,
+        height: int,
+        quality: Quality = "final",
+        output_args: list[str] | None = None,
     ) -> None:
         self.output = output
         self.args = [
@@ -130,7 +142,7 @@ class FrameEncoder:
             "png",
             "-i",
             "-",
-            *video_output_args(output, fps=fps, width=width, height=height, quality=quality),
+            *(output_args or video_output_args(output, fps=fps, width=width, height=height, quality=quality)),
             "-an",
             str(output),
         ]
