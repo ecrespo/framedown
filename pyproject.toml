@@ -24,12 +24,11 @@ dependencies = [
 
 [project.optional-dependencies]
 mcp = ["fastmcp>=4.2,<5"]
-voice = ["kokoro>=0.9.4", "soundfile>=0.13"]
 captions = ["faster-whisper>=1.2"]
 ffmpeg = ["imageio-ffmpeg>=0.6"]
 preview = ["starlette>=0.48", "uvicorn>=0.38", "watchfiles>=1.1"]
 tui = ["textual>=6.0"]
-all = ["framedown[mcp,voice,captions,ffmpeg,preview,tui]"]
+all = ["framedown[mcp,captions,ffmpeg,preview,tui]"]
 
 [project.scripts]
 framedown = "framedown.cli:app"
