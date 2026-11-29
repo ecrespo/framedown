@@ -14,3 +14,4 @@ build/
 .idea/
 *.egg-info/
 /out/
+/work/
