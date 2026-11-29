@@ -6,6 +6,10 @@ Write Markdown, render video. Marp-style scenes become MP4/WebM/GIF with animati
 > quality, rich content) are done; phase 7 (user guide and example videos) is in progress. The table below says what each one
 > added. Specs live in [`specs/`](specs/) and are the source of truth.
 
+**New here?** Read the [user guide](docs/guide.md) — install, write, check, render, narration,
+captions and languages, step by step — and browse the [examples](examples/), starting with a
+narrated tour of framedown made by framedown.
+
 ## Implementation status
 
 | Phase | Scope | State |
@@ -18,7 +22,7 @@ Write Markdown, render video. Marp-style scenes become MP4/WebM/GIF with animati
 | 4 | Multilingual: `i18n/<lang>.yaml` catalogs, translator plugins, `translate`, per-language files or audio/subtitle tracks, `sync: longest` | ✅ done |
 | 5 | Quality: deterministic BeginFrame capture, parallel workers, live preview, `framedown tui`, pinned Docker image | ✅ done |
 | 6 | Content: code steps, Mermaid flowcharts, `line`/`donut`/`mermaid`/`quote`/`split` layouts, embedded video clips, Ken Burns, Marp import/export, plugin guide | ✅ done |
-| 7 | Docs: user guide (`docs/guide.md`) and example videos (`examples/`) | 🚧 in progress (T-701 guide, T-702 examples index, T-703 tour, T-704 showcase and multilingual done) |
+| 7 | Docs: user guide (`docs/guide.md`) and example videos (`examples/`) | 🚧 in progress (T-701 guide, T-702 examples index, T-703 tour, T-704 showcase and multilingual, T-705 Marp deck done) |
 
 ## Requirements
 
@@ -72,8 +76,8 @@ framedown render video.md -o video.mp4 --quality draft   # half resolution, fast
 framedown render video.md            # final quality → video.mp4
 ```
 
-A complete example lives in [`tests/fixtures/reference_demo.md`](tests/fixtures/reference_demo.md)
-(28 s, 6 scenes, 840 frames at 1080p30).
+More complete examples, ready to render, live in [`examples/`](examples/); the
+[user guide](docs/guide.md) walks through every step.
 
 ## Format
 
@@ -124,7 +128,7 @@ The JSON Schema of the model: `framedown schema`.
 | `doctor [--json]` | Check Chromium, ffmpeg and fonts |
 | `check FILE [--strict] [--render] [--json]` | Content checks: ≤ 12 on-screen words (`FD-W102`), narration rate (`FD-W103`), missing files (`FD-E012`), overflow with `--render` (`FD-W104`) |
 | `export FILE --format hyperframes\|html\|marp [-o DIR]` | HyperFrames composition (one clip per scene), a standalone HTML player, or a Marp deck (narration as presenter notes) |
-| `import marp FILE [-o OUT] [--force]` | Convert a Marp deck: directives → scene directives, presenter notes → narration; writes `<stem>.framedown.md` |
+| `import marp FILE [-o OUT] [--force]` | Convert a Marp deck: directives → scene directives, presenter notes → narration (`duration: auto`); writes `<stem>.framedown.md` |
 | `init [DIR] [--template explainer] [--force]` | New project: `video.md` + `framedown.toml` |
 | `list layouts\|themes\|voices [--json]` | Installed plugins |
 | `voices preview --text T [--voice V] [--lang L] [--tts E] [-o WAV]` | Audition a voice; prints path and duration |

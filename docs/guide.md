@@ -199,7 +199,8 @@ framedown snapshot video.md --at s1.mid --lang en     # check the English frames
 ## 7. Marp decks
 
 Already have slides in [Marp](https://marp.app/)? Import them: presenter notes become narration
-and Marp directives become scene directives.
+(and the slide gets `duration: auto`, so it lasts as long as its notes take to say), and Marp
+directives become scene directives.
 
 ```bash
 framedown import marp deck.md -o video.md            # writes and validates video.md

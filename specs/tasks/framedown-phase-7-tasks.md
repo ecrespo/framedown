@@ -17,7 +17,7 @@
 - **REQ:** REQ-DOC-006 · **Files:** `examples/02-feature-showcase/`, `examples/03-multilingual-tracks/`, `tests/unit/test_examples.py` · **Done:** `uv run pytest tests/unit/test_examples.py`
 
 ### T-705 · Marp deck and README links
-- [ ] **What:** `examples/04-marp-deck/deck.md` imports to a valid video; README links the guide and examples.
+- [x] 2026-11-29 **What:** `examples/04-marp-deck/deck.md` imports to a valid video; README links the guide and examples.
 - **REQ:** REQ-DOC-005, REQ-EXP-005 · **Files:** `examples/04-marp-deck/`, `README.md`, `src/framedown/importers/marp.py`, `tests/unit/test_examples.py`, `tests/unit/test_marp_import.py` · **Done:** `uv run pytest tests/unit/test_examples.py`
 
 ### T-706 · Phase 7 gate
