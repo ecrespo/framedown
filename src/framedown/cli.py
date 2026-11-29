@@ -332,6 +332,28 @@ def translate(
         typer.echo(f"{u.path}  filled {u.filled}, kept {u.kept_human}")
 
 
+@app.command()
+def preview(
+    file: ExistingFile,
+    port: Annotated[int, typer.Option(min=1, max=65535, help="Port to listen on.")] = 8765,
+    host: Annotated[
+        str, typer.Option(help="Interface; keep 127.0.0.1 unless you trust the network.")
+    ] = "127.0.0.1",
+    lang: Annotated[str | None, typer.Option(help="Output language.")] = None,
+) -> None:
+    """Serve a live preview with a scrubber; the page reloads when the file changes."""
+    try:
+        from framedown.preview.server import serve  # noqa: PLC0415
+    except ImportError:
+        raise _fail(
+            DependencyError('the preview needs the extra: pip install "framedown[preview]"')
+        ) from None
+    if host not in {"127.0.0.1", "localhost", "::1"}:
+        typer.echo(f"warning: serving on {host}; the preview has no authentication", err=True)
+    typer.echo(f"framedown preview: http://{host}:{port}/  (Ctrl+C to stop)", err=True)
+    serve(file, host=host, port=port, lang=lang)
+
+
 voices_app = typer.Typer(help="Audition TTS voices.", no_args_is_help=True)
 app.add_typer(voices_app, name="voices")
 

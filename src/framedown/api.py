@@ -297,6 +297,14 @@ def translate(
     return translate_video(video, to, translator)
 
 
+def preview_page(path: Path, *, lang: str | None = None) -> str:
+    """Compiled page of the file at ``path`` (live preview); media are embedded."""
+    video = load(path)
+    video, _ = localize(video, check_lang(video, lang))
+    config, timeline = _prepare(video, None, lang)
+    return compile_html(video, timeline, resolve=_resolver(video, config)).html
+
+
 @dataclass(frozen=True)
 class Preview:
     path: Path
