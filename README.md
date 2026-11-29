@@ -2,7 +2,7 @@
 
 Write Markdown, render video. Marp-style scenes become MP4/WebM/GIF with animation, TTS narration and multilingual subtitles. Python, with an MCP server and agent skill.
 
-> **Status:** pre-release, not yet on PyPI. Phases 0–3 (render pipeline, agents, MCP server and its container, audio) are done; the phases
+> **Status:** pre-release, not yet on PyPI. Phases 0–4 (render pipeline, agents, MCP server and its container, audio, multilingual) are done; the phases
 > below say what works today. Specs live in [`specs/`](specs/) and are the source of truth.
 
 ## Implementation status
@@ -14,7 +14,7 @@ Write Markdown, render video. Marp-style scenes become MP4/WebM/GIF with animati
 | 2 | Agents: MCP server, agent skill, `check`, `export` (HyperFrames, HTML player), `init`, `list` | ✅ done |
 | 2b | Container: Dockerfile and docker-compose for the MCP server | ✅ done |
 | 3 | Audio: TTS plugins (`tone` built in, `framedown-kokoro` package), `duration: auto`, music with ducking, SRT/VTT and burned captions | ✅ done |
-| 4 | Multilingual: translations, per-language files and tracks | 🚧 in progress (catalogs, translators, `translate`, `--lang L,L --mode files\|tracks` done; MCP next) |
+| 4 | Multilingual: `i18n/<lang>.yaml` catalogs, translator plugins, `translate`, per-language files or audio/subtitle tracks, `sync: longest` | ✅ done |
 | 5 | Determinism (BeginFrame), parallel workers, live preview, Docker, `framedown tui` | planned |
 | 6 | Marp import/export, Mermaid, code steps, embedded video, extra layouts | planned |
 
@@ -101,8 +101,9 @@ The JSON Schema of the model: `framedown schema`.
 | --- | --- |
 | `validate FILE [--json]` | Parse and report diagnostics; exit 1 on errors |
 | `plan FILE [--json]` | Timeline table or plan JSON |
-| `render FILE [-o OUT] [--quality draft\|final] [--fps N] [--size S] [--tts ENGINE] [--allow-cloud] [--json]` | Render `.mp4`, `.mkv`, `.webm` or `.gif` (+ SRT/VTT when narrated) |
-| `snapshot FILE --at T[,T…] [--out-dir D]` | PNG frames at seconds or aliases `sN`, `sN.mid`, `sN.in`, `sN.end` |
+| `render FILE [-o OUT] [--quality draft\|final] [--fps N] [--size S] [--lang L[,L…]] [--mode files\|tracks] [--tts ENGINE] [--allow-cloud] [--json]` | Render `.mp4`, `.mkv`, `.webm` or `.gif` (+ SRT/VTT when narrated) |
+| `translate FILE --to L[,L…] [--engine E] [--json]` | Fill `i18n/<lang>.yaml` with machine translations |
+| `snapshot FILE --at T[,T…] [--out-dir D] [--lang L]` | PNG frames at seconds or aliases `sN`, `sN.mid`, `sN.in`, `sN.end` |
 | `schema [--out FILE]` | JSON Schema of the video model |
 | `install` | Install the Chromium headless shell |
 | `doctor [--json]` | Check Chromium, ffmpeg and fonts |
@@ -135,6 +136,8 @@ result = framedown.render(video, output="video.mp4", quality="final",
 print(result.outputs, result.duration, result.frames)
 ```
 
+Several languages: `framedown.render(video, langs=["es", "en"], mode="files"|"tracks")`;
+`framedown.translate(video, ["en"])` fills the catalogs.
 Also `framedown.check(path, render=False)`, `framedown.export(video, "hyperframes"|"html")`
 and `framedown.init(dir)`. Background renders: `framedown.jobs.JobManager().submit(video)` with
 `status`, `cancel` (stops within 2 s and deletes the partial file) and `wait`.
@@ -165,6 +168,34 @@ framedown voices preview --text "Hola" --lang es -o hola.wav
   `check` warns on cues faster than 17 characters/s (`FD-W302`).
 - Defaults go in `framedown.toml`: `[tts] engine = "auto"`.
 
+## Languages
+
+```yaml
+lang: es                    # source language
+languages: [es, en]         # output languages
+voices: {en: af_heart}      # voice per language
+sync: longest               # every language gets the longest duration of each scene
+```
+
+```bash
+framedown translate video.md --to en                 # fills i18n/en.yaml via [translate] command
+framedown render video.md --lang es,en               # video.es.mp4, video.en.mp4 (+ .srt/.vtt each)
+framedown render video.md --lang es,en --mode tracks # one MP4: audio + subtitles per language
+```
+
+- `i18n/<lang>.yaml` holds one entry per heading, paragraph, list item, table label and narration
+  (`id`, `source`, `source_hash`, `text`, `origin`, `machine_hash`). Edit `text` freely: entries
+  with `origin: human` or edited by hand are never overwritten; machine entries whose source
+  changed are re-translated; removed ids move under `stale:`.
+- Translators are plugins (`framedown.translators`). The built-in `command` translator runs
+  `[translate] command = ["python", "translate.py"]`, sending `{"source", "target", "texts"}` as
+  JSON on stdin and reading `{"texts": [...]}` from stdout (`FD-E402` on failure, exit 4).
+  Through MCP the connected agent translates (`translate` → `apply_translations`), no API keys.
+- Rendering a language uses its catalog on screen and in narration; empty entries use the
+  source text (`FD-W401`). An inline `> [!SAY:en]` wins over the catalog.
+- `--mode tracks` (MP4 `mov_text` or MKV `subrip` subtitles, ISO 639-2 tags) needs `sync: longest`
+  with several languages (`FD-E401`); the frames use the source language.
+
 ## Agents: MCP server and skill
 
 ```bash
@@ -179,7 +210,8 @@ Claude Code: `claude mcp add framedown -- framedown mcp --root /path/to/project`
 **Tools:** `validate`, `plan`, `check`, `snapshot` (returns the PNGs as images), `render`
 (returns a `job_id` at once; progress notifications; poll `render_status`), `render_status`,
 `cancel_render`, `export`, `init`, `list_layouts`, `list_themes`, `list_voices`, `tts_preview`
-(WAV path + duration), plus `translate` (reports a missing engine until Phase 4).
+(WAV path + duration), `translate` (returns the pending entries for the agent to translate) and
+`apply_translations` (writes them). `render` takes `lang` as one language or a list, and `mode`.
 **Resources:** `framedown://spec`, `framedown://layouts/{name}`, `framedown://themes/{name}`,
 `framedown://examples/{reference_demo|explainer|narrated|multilingual}`.
 **Prompts:** `video_from_topic`, `video_from_document`, `video_from_marp`.
@@ -239,7 +271,7 @@ uv run pre-commit install
 uv run pytest                     # fast suite (< 60 s)
 uv run pytest -m "(slow or e2e) and not docker"   # gates and performance
 uv run pytest -m docker                           # container gate (builds the image)
-uv run python tools/traceability.py --phase 3
+uv run python tools/traceability.py --phase 4
 uv run python tools/licenses.py
 ```
 
