@@ -83,7 +83,7 @@ def test_snapshot_returns_image_blocks(call: Callable[..., Any], project: Path) 
 def test_lists_export_init(call: Callable[..., Any], project: Path) -> None:
     assert "bars" in [entry["name"] for entry in call("list_layouts").structured_content["layouts"]]
     assert call("list_themes").structured_content["themes"][0]["name"] == "midnight"
-    assert call("list_voices", {"lang": "es"}).structured_content == {"voices": []}
+    assert [v["engine"] for v in call("list_voices", {"lang": "es"}).structured_content["voices"]] == ["tone"]
     out = call("export", {"path": "video.md", "format": "hyperframes", "output": "hf"}).structured_content
     assert out == {"path": "hf/index.html"}
     assert (project / "hf" / "index.html").is_file()

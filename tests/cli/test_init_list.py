@@ -50,7 +50,7 @@ def test_list_layouts_themes_voices() -> None:
     themes = json.loads(runner.invoke(cli.app, ["list", "themes", "--json"]).stdout)
     assert themes["themes"][0]["name"] == "midnight"
     voices = json.loads(runner.invoke(cli.app, ["list", "voices", "--json", "--lang", "es"]).stdout)
-    assert voices == {"voices": []}
+    assert voices == {"voices": [{"engine": "tone", "id": "tone", "lang": "es", "gender": "none"}]}
     plain = runner.invoke(cli.app, ["list", "layouts"])
     assert plain.exit_code == 0
     assert "bars" in plain.stdout

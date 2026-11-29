@@ -45,6 +45,7 @@ media = "framedown.layouts.builtin:MediaLayout"
 midnight = "framedown.themes.midnight:MidnightTheme"
 
 [project.entry-points."framedown.tts"]
+tone = "framedown.tts.tone:ToneEngine"
 
 [project.entry-points."framedown.translators"]
 
