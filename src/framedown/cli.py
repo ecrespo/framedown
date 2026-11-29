@@ -354,6 +354,18 @@ def preview(
     serve(file, host=host, port=port, lang=lang)
 
 
+@app.command()
+def tui(file: ExistingFile) -> None:
+    """Open the terminal UI: scenes, diagnostics, validate (v), snapshot (s), render (r)."""
+    try:
+        from framedown.tui.app import FramedownApp  # noqa: PLC0415
+    except ImportError:
+        raise _fail(
+            DependencyError('the terminal UI needs the extra: pip install "framedown[tui]"')
+        ) from None
+    FramedownApp(file).run()
+
+
 voices_app = typer.Typer(help="Audition TTS voices.", no_args_is_help=True)
 app.add_typer(voices_app, name="voices")
 
