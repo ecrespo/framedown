@@ -2,7 +2,7 @@
 
 import tempfile
 import threading
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from importlib.resources import files
 from pathlib import Path
@@ -22,7 +22,7 @@ from framedown.render import BrowserSession, ProgressCallback, ProgressEvent, ca
 from framedown.render.snapshot import resolve_times, take_snapshots
 from framedown.security import check_limits, confine
 from framedown.spec.errors import FormatError, FramedownError
-from framedown.spec.models import Diagnostic, Timeline, Video
+from framedown.spec.models import CaptionCue, Diagnostic, Timeline, Video
 from framedown.timeline import build_timeline
 from framedown.tts import select_engine
 
@@ -190,8 +190,10 @@ def _resolver(video: Video, config: Config) -> Callable[[str], Path]:
     return lambda src: confine(src, config.root, base=base)
 
 
-def _build(video: Video, timeline: Timeline, config: Config, out_dir: Path) -> Path:
-    path, _ = write_build(video, timeline, out_dir, resolve=_resolver(video, config))
+def _build(
+    video: Video, timeline: Timeline, config: Config, out_dir: Path, captions: Sequence[CaptionCue] = ()
+) -> Path:
+    path, _ = write_build(video, timeline, out_dir, resolve=_resolver(video, config), captions=captions)
     return path
 
 
@@ -342,7 +344,7 @@ def render(
     with tempfile.TemporaryDirectory(prefix="framedown-") as tmp:
         if progress:
             progress(ProgressEvent(stage="compile", frame=0, frames=timeline.frames))
-        html = _build(video, timeline, config, Path(tmp))
+        html = _build(video, timeline, config, Path(tmp), cues)
         silent = Path(tmp) / f"video{target.suffix}" if with_audio else target
 
         def work() -> None:

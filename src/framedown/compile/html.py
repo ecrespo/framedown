@@ -3,8 +3,9 @@
 import base64
 import json
 import mimetypes
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
+from html import escape as html_escape
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -13,7 +14,7 @@ from framedown.layouts.base import render_scene
 from framedown.plugins import get_layout, get_theme
 from framedown.runtime import runtime_source
 from framedown.spec.errors import FormatError
-from framedown.spec.models import AnimationSpec, Diagnostic, Style, Timeline, Video
+from framedown.spec.models import AnimationSpec, CaptionCue, Diagnostic, Style, Timeline, Video
 
 BASE_REM_DIVISOR = 54
 IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg", ".avif"}
@@ -42,9 +43,15 @@ def _fmt(value: float) -> str:
 
 class _Compiler:
     def __init__(
-        self, video: Video, timeline: Timeline, resolve: Callable[[str], Path] | None, host: str | None = None
+        self,
+        video: Video,
+        timeline: Timeline,
+        resolve: Callable[[str], Path] | None,
+        host: str | None = None,
+        captions: Sequence[CaptionCue] = (),
     ) -> None:
         self.host = host
+        self.captions = list(captions)
         self.video = video
         self.timeline = timeline
         self.base = Path(video.base_dir)
@@ -118,6 +125,11 @@ class _Compiler:
             f"html {{ font-size: {_fmt(rem)}px; -webkit-font-smoothing: antialiased; }}\n"
             f".fd-stage {{ position: relative; width: {width}px; height: {height}px; overflow: hidden; }}\n"
             ".fd-scene { position: absolute; inset: 0; overflow: hidden; visibility: hidden; }\n"
+            f".fd-captions {{ position: absolute; left: 50%; bottom: {_fmt(height * 0.06)}px; "
+            f"transform: translateX(-50%); max-width: 84%; z-index: 10000; visibility: hidden; "
+            f"padding: 0.25em 0.7em; border-radius: 0.3em; background: rgba(0, 0, 0, 0.72); color: #fff; "
+            f"font: 600 {_fmt(height * 0.042)}px/1.3 Inter, system-ui, sans-serif; text-align: center; "
+            "white-space: pre-line; }\n"
             "*, *::before, *::after { animation: none !important; transition: none !important; "
             "caret-color: transparent; }"
         )
@@ -176,6 +188,13 @@ class _Compiler:
             payload["host"] = self.host
         return json.dumps(payload, sort_keys=True, ensure_ascii=False).replace("</", "<\\/")
 
+    def captions_html(self) -> str:
+        if self.video.captions != "burn" or not self.captions:
+            return ""
+        cues = [{"start": c.start, "end": c.end, "text": "\n".join(c.lines)} for c in self.captions]
+        payload = html_escape(json.dumps(cues, ensure_ascii=False), quote=True)
+        return f'<div class="fd-captions" data-fd-captions="{payload}"></div>'
+
     def build(self) -> CompileResult:
         scenes = self.scenes_html()
         overrides = self.override_css()
@@ -198,6 +217,7 @@ class _Compiler:
                 "<body>",
                 '<div class="fd-stage">',
                 scenes,
+                self.captions_html(),
                 "</div>",
                 f'<script type="application/json" id="fd-timeline">{self.timeline_json()}</script>',
                 f"<script>\n{runtime_source()}</script>",
@@ -215,10 +235,12 @@ def compile_html(
     *,
     resolve: Callable[[str], Path] | None = None,
     host: str | None = None,
+    captions: Sequence[CaptionCue] = (),
 ) -> CompileResult:
     """Build the page. ``resolve`` maps a media reference to a file path (security hook);
-    ``host`` names an external player that owns scene visibility (``"hyperframes"``)."""
-    return _Compiler(video, timeline, resolve, host).build()
+    ``host`` names an external player that owns scene visibility (``"hyperframes"``);
+    ``captions`` are drawn in ``[data-fd-captions]`` when the video sets ``captions: burn``."""
+    return _Compiler(video, timeline, resolve, host, captions).build()
 
 
 def write_build(video: Video, timeline: Timeline, out_dir: Path, **kwargs: Any) -> tuple[Path, CompileResult]:

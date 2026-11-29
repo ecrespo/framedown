@@ -50,5 +50,5 @@ def test_active_cue_text_at_each_time(browser: Browser, tmp_path: Path) -> None:
 
 @pytest.mark.req("REQ-CAP-004")
 def test_no_box_unless_burn() -> None:
-    assert "data-fd-captions" not in _html("on")
-    assert "data-fd-captions" in _html("burn")
+    assert 'class="fd-captions"' not in _html("on")
+    assert 'class="fd-captions"' in _html("burn")
