@@ -127,6 +127,7 @@ Unknown keys are kept as `data-*` attributes.
 | FD-E013 | Invalid value for a front-matter key or directive (type/range) |
 | FD-E014 | Malformed directive comment |
 | FD-E401 | `tracks` mode with several languages requires `sync: longest` |
+| FD-E402 | Translator failed (exit status, invalid JSON, wrong number of texts or timeout) |
 | FD-E500 | Path outside the project root |
 | FD-E501 | Duration or resolution over the configured limits |
 | FD-E502 | Cloud plugin used without opt-in |
@@ -371,6 +372,7 @@ confinement and §A.5 script stripping.
 ## Change history
 | Date | Version | Change |
 | --- | --- | --- |
+| 2026-11-28 | 1.6 | FD-E402 translator failure (delta 2026-11-translator-errors) |
 | 2026-11-28 | 1.5 | MCP `translate` returns pending entries; `apply_translations` (delta 2026-11-mcp-agent-translation) |
 | 2026-11-28 | 1.4 | `TTSEngine.priority` (delta 2026-11-kokoro-plugin) |
 | 2026-11-28 | 1.3 | Error codes FD-E600…E603 for runtime failures (delta 2026-11-runtime-error-codes) |
