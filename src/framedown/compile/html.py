@@ -168,7 +168,9 @@ class _Compiler:
             f".fd-stage {{ position: relative; width: {width}px; height: {height}px; overflow: hidden; }}\n"
             ".fd-scene { position: absolute; inset: 0; overflow: hidden; visibility: hidden; }\n"
             f".fd-captions {{ position: absolute; left: 50%; bottom: {_fmt(height * 0.06)}px; "
-            f"transform: translateX(-50%); max-width: 84%; z-index: 10000; visibility: hidden; "
+            # max-content: as wide as the cue's longest line (left: 50% would cap it at half the frame)
+            f"transform: translateX(-50%); width: max-content; max-width: 84%; z-index: 10000; "
+            f"visibility: hidden; "
             f"padding: 0.25em 0.7em; border-radius: 0.3em; background: rgba(0, 0, 0, 0.72); color: #fff; "
             f"font: 600 {_fmt(height * 0.042)}px/1.3 Inter, system-ui, sans-serif; text-align: center; "
             "white-space: pre-line; }\n"

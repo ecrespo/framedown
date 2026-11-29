@@ -16,7 +16,7 @@ ol.fd-list .fd-item::before { counter-increment: fd; content: counter(fd); width
 .fd-layout-stat .fd-body { font-size: 2.6rem; max-width: 62%; }
 .fd-layout-code { justify-content: flex-start; padding-top: 5rem; }
 .fd-layout-code .fd-headline { font-size: 4rem; }
-.fd-code { font-family: var(--fd-code-font); font-size: 1.9rem; line-height: 1.5; background: var(--fd-code-bg); border: 0.1rem solid rgba(255,255,255,0.08); border-radius: var(--fd-radius); padding: 2.4rem 3rem; margin: 1rem 0 0; white-space: pre; overflow: hidden; box-shadow: 0 2rem 6rem rgba(0,0,0,0.35); }
+.fd-code { font-family: var(--fd-code-font); font-size: 1.9rem; line-height: 1.5; background: var(--fd-code-bg); border: 0.1rem solid rgba(255,255,255,0.08); border-radius: var(--fd-radius); padding: 2.4rem 3rem; margin: 1rem 0 0; white-space: pre; overflow: hidden; box-shadow: 0 2rem 6rem rgba(0,0,0,0.35); font-variant-ligatures: none; }
 .fd-code code { background: none; padding: 0; color: inherit; font-size: inherit; }
 .fd-line { display: block; }
 .fd-bars { display: flex; flex-direction: column; gap: 1.3rem; margin-top: 1.6rem; }
