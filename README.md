@@ -2,7 +2,7 @@
 
 Write Markdown, render video. Marp-style scenes become MP4/WebM/GIF with animation, TTS narration and multilingual subtitles. Python, with an MCP server and agent skill.
 
-> **Status:** pre-release, not yet on PyPI. Phases 0–2b (render pipeline, agents, MCP server and its container) are done; the phases
+> **Status:** pre-release, not yet on PyPI. Phases 0–3 (render pipeline, agents, MCP server and its container, audio) are done; the phases
 > below say what works today. Specs live in [`specs/`](specs/) and are the source of truth.
 
 ## Implementation status
@@ -13,7 +13,7 @@ Write Markdown, render video. Marp-style scenes become MP4/WebM/GIF with animati
 | 1 | Markdown → MP4: parser, timeline, layouts, `midnight` theme, WAAPI runtime, Chromium capture, ffmpeg encode, CLI + Python API | ✅ done |
 | 2 | Agents: MCP server, agent skill, `check`, `export` (HyperFrames, HTML player), `init`, `list` | ✅ done |
 | 2b | Container: Dockerfile and docker-compose for the MCP server | ✅ done |
-| 3 | Audio: TTS narration, `duration: auto`, music with ducking, captions | planned |
+| 3 | Audio: TTS plugins (`tone` built in, `framedown-kokoro` package), `duration: auto`, music with ducking, SRT/VTT and burned captions | ✅ done |
 | 4 | Multilingual: translations, per-language files and tracks | planned |
 | 5 | Determinism (BeginFrame), parallel workers, live preview, Docker, `framedown tui` | planned |
 | 6 | Marp import/export, Mermaid, code steps, embedded video, extra layouts | planned |
@@ -84,6 +84,12 @@ A complete example lives in [`tests/fixtures/reference_demo.md`](tests/fixtures/
 - **Enter effects:** `rise`, `blur`, `zoom`, `wipe`, `none`, staggered per element.
 - **Layouts:** `title`, `list`, `stat`, `code` (Pygments highlighting), `media` (full-bleed image),
   `bars` (animated bar chart from a `label | value` table). Inferred when not given.
+- **Narration:** `> [!SAY] text` (or `> [!SAY:es]`) in a scene is spoken, never shown.
+  `<!-- duration: auto -->` sizes the scene to its narration (audio + 0.8 s).
+- **Music:** `music: assets/bed.mp3` or `music: {src: …, volume: 0.25}` — looped or trimmed,
+  faded out over the last second, ducked under narration.
+- **Captions:** `captions: on` (default: `<out>.<lang>.srt`/`.vtt` next to the video), `burn`
+  (drawn into the frames too) or `off`.
 - **Elements:** headings (`##` kicker, `#` headline), paragraphs, lists, code blocks, tables, images,
   raw HTML (scripts stripped, `FD-W105`); trailing `{#id .class key=value}` attributes.
 
@@ -95,7 +101,7 @@ The JSON Schema of the model: `framedown schema`.
 | --- | --- |
 | `validate FILE [--json]` | Parse and report diagnostics; exit 1 on errors |
 | `plan FILE [--json]` | Timeline table or plan JSON |
-| `render FILE [-o OUT] [--quality draft\|final] [--fps N] [--size S] [--json]` | Render `.mp4`, `.mkv`, `.webm` or `.gif` |
+| `render FILE [-o OUT] [--quality draft\|final] [--fps N] [--size S] [--tts ENGINE] [--allow-cloud] [--json]` | Render `.mp4`, `.mkv`, `.webm` or `.gif` (+ SRT/VTT when narrated) |
 | `snapshot FILE --at T[,T…] [--out-dir D]` | PNG frames at seconds or aliases `sN`, `sN.mid`, `sN.in`, `sN.end` |
 | `schema [--out FILE]` | JSON Schema of the video model |
 | `install` | Install the Chromium headless shell |
@@ -104,6 +110,7 @@ The JSON Schema of the model: `framedown schema`.
 | `export FILE --format hyperframes\|html [-o DIR]` | HyperFrames composition (one clip per scene) or a standalone HTML player |
 | `init [DIR] [--template explainer] [--force]` | New project: `video.md` + `framedown.toml` |
 | `list layouts\|themes\|voices [--json]` | Installed plugins |
+| `voices preview --text T [--voice V] [--lang L] [--tts E] [-o WAV]` | Audition a voice; prints path and duration |
 | `skills install [--dest DIR] [--force]` | Install the agent skill (default `~/.claude/skills/framedown`) |
 | `mcp [--http --host H --port P] [--root DIR]` | Run the MCP server (extra `framedown[mcp]`) |
 | `--version` | Print the version |
@@ -132,7 +139,31 @@ Also `framedown.check(path, render=False)`, `framedown.export(video, "hyperframe
 and `framedown.init(dir)`. Background renders: `framedown.jobs.JobManager().submit(video)` with
 `status`, `cancel` (stops within 2 s and deletes the partial file) and `wait`.
 
-Layouts and themes are plugins (`framedown.layouts`, `framedown.themes` entry points).
+Layouts, themes and TTS engines are plugins (`framedown.layouts`, `framedown.themes`, `framedown.tts`
+entry points). `framedown.render(video, tts="tone")` picks the engine; `framedown.tts_preview(text, output=Path("hi.wav"))`
+auditions one. `RenderResult.outputs` lists the video and its subtitle files; `.diagnostics` holds `FD-W301`/`W302`.
+
+## Narration, music and captions
+
+```bash
+framedown render video.md --tts tone      # built-in deterministic engine: drafts, CI, timing
+pip install framedown-kokoro              # real voices (separate package, see below)
+framedown render video.md                 # tts: auto → highest-priority installed engine
+framedown voices preview --text "Hola" --lang es -o hola.wav
+```
+
+- **Engines** are plugins (`framedown.tts` entry points). `tone` ships with framedown;
+  [`framedown-kokoro`](plugins/framedown-kokoro/) is a **separate package** because Kokoro's
+  dependencies include espeak-ng (GPL-3.0) and, with default torch wheels on Linux, proprietary
+  NVIDIA libraries — framedown itself stays GPL-free. Without an engine, narrated renders exit 3
+  (`FD-E600`). Cloud engines need `allow_cloud = true` under `[security]` or `--allow-cloud` (`FD-E502`).
+- Speech is cached in `.framedown/cache/tts/` (SHA-256 of engine, version, voice, language, text).
+- Narration starts 0.3 s into its scene; one AAC 48 kHz track (Opus for WebM) is muxed, its
+  duration within one frame of the video. GIF output has no audio.
+- Caption cues: ≤ 2 lines × 42 characters, ≤ 7 s, timed from word timings. Engines without
+  timings are aligned with faster-whisper (`framedown[captions]`) or estimated (`FD-W301`).
+  `check` warns on cues faster than 17 characters/s (`FD-W302`).
+- Defaults go in `framedown.toml`: `[tts] engine = "auto"`.
 
 ## Agents: MCP server and skill
 
@@ -147,8 +178,8 @@ Claude Code: `claude mcp add framedown -- framedown mcp --root /path/to/project`
 
 **Tools:** `validate`, `plan`, `check`, `snapshot` (returns the PNGs as images), `render`
 (returns a `job_id` at once; progress notifications; poll `render_status`), `render_status`,
-`cancel_render`, `export`, `init`, `list_layouts`, `list_themes`, `list_voices`, plus
-`translate` and `tts_preview` (they report a missing engine until Phases 3–4).
+`cancel_render`, `export`, `init`, `list_layouts`, `list_themes`, `list_voices`, `tts_preview`
+(WAV path + duration), plus `translate` (reports a missing engine until Phase 4).
 **Resources:** `framedown://spec`, `framedown://layouts/{name}`, `framedown://themes/{name}`,
 `framedown://examples/{reference_demo|explainer|narrated|multilingual}`.
 **Prompts:** `video_from_topic`, `video_from_document`, `video_from_marp`.
@@ -208,7 +239,7 @@ uv run pre-commit install
 uv run pytest                     # fast suite (< 60 s)
 uv run pytest -m "(slow or e2e) and not docker"   # gates and performance
 uv run pytest -m docker                           # container gate (builds the image)
-uv run python tools/traceability.py --phase 2b
+uv run python tools/traceability.py --phase 3
 uv run python tools/licenses.py
 ```
 

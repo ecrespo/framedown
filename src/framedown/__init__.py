@@ -13,6 +13,7 @@ from framedown.api import (
     plan_json,
     render,
     snapshot,
+    tts_preview,
     validate,
 )
 from framedown.spec import (
@@ -53,5 +54,6 @@ __all__ = [
     "plan_json",
     "render",
     "snapshot",
+    "tts_preview",
     "validate",
 ]
