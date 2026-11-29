@@ -1,9 +1,10 @@
 # syntax=docker/dockerfile:1
-# framedown MCP server image (Phase 2b, REQ-CTR-001).
+# framedown image: MCP server and CLI (Phase 2b REQ-CTR-001; Phase 5 REQ-PKG-005: base pinned by digest,
+# Chromium pinned by the locked Playwright version).
 #   docker compose up -d                      # streamable HTTP on 127.0.0.1:8000/mcp
 #   docker run -i --rm -v "$PWD:/work" framedown framedown mcp --root /work   # stdio
 
-FROM python:3.14-slim AS builder
+FROM python:3.14-slim-trixie@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604 AS builder
 COPY --from=ghcr.io/astral-sh/uv:0.11 /uv /bin/uv
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
@@ -15,7 +16,7 @@ RUN uv sync --locked --no-dev --extra mcp --no-install-project
 COPY src ./src
 RUN uv sync --locked --no-dev --extra mcp --no-editable
 
-FROM python:3.14-slim
+FROM python:3.14-slim-trixie@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
 ARG UID=1000
 ARG GID=1000
 ENV PATH=/opt/venv/bin:$PATH \
