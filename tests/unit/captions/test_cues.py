@@ -117,3 +117,35 @@ def test_word_timing_shift_is_absolute() -> None:
     )
     [cue] = build_cues([clip], lang="en")
     assert (cue.start, cue.end, cue.lines) == (10.1, 10.6, ["Hi."])
+
+
+@pytest.mark.req("REQ-CAP-001")
+def test_punctuation_tokens_attach_to_their_words() -> None:
+    """Engines such as Kokoro time punctuation as separate tokens; captions read as text."""
+    tokens = [
+        "¿",
+        "Listo",
+        "?",
+        "Code",
+        "is",
+        "highlighted",
+        ",",
+        "and",
+        "steps",
+        "walk",
+        ":",
+        "first",
+        "(",
+        "slowly",
+        ")",
+        ".",
+    ]
+    words = [WordTiming(word=t, start=i * 0.3, end=i * 0.3 + 0.2) for i, t in enumerate(tokens)]
+    clip = Clip(kind="narration", src="x.wav", start=1.0, duration=6.0, lang="en", words=words)
+    cues = build_cues([clip], lang="en")
+    assert [" ".join(c.lines) for c in cues] == [
+        "¿Listo?",
+        "Code is highlighted, and steps walk: first (slowly).",
+    ]
+    assert cues[0].start == 1.0
+    assert cues[0].end == pytest.approx(1.0 + 2 * 0.3 + 0.2)
