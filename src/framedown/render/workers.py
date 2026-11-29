@@ -98,7 +98,7 @@ def capture_parallel(
         real = [e for e in errors if not isinstance(e, RenderCancelled)]
         raise (real or errors)[0]
     listing = tmp / "segments.txt"
-    listing.write_text("".join(f"file '{s.as_posix()}'\n" for s in segments), encoding="utf-8")
+    listing.write_text("".join(f"file {_concat_quote(s)}\n" for s in segments), encoding="utf-8")
     args = ["-f", "concat", "-safe", "0", "-i", str(listing)]
     args += video_output_args(target, fps=fps, width=width, height=height, quality=quality)
     try:
@@ -108,6 +108,11 @@ def capture_parallel(
         raise
     if progress:
         progress(ProgressEvent(stage="encode", frame=frames, frames=frames))
+
+
+def _concat_quote(path: Path) -> str:
+    """Quote a path for ffmpeg's concat demuxer (single quotes; ``'`` becomes ``'\\''``)."""
+    return "'" + path.as_posix().replace("'", "'\\''") + "'"
 
 
 class _Flag(threading.Event):

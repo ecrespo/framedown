@@ -6,12 +6,12 @@ import threading
 from pathlib import Path
 
 import pytest
-from framedown.render.workers import shards
 from hypothesis import given
 from hypothesis import strategies as st
 from tests.helpers.media import ffprobe
 
 import framedown
+from framedown.render.workers import shards
 from framedown.spec import RenderCancelled
 
 DOC = (
@@ -66,3 +66,9 @@ def test_cancel_stops_every_worker(tmp_path: Path) -> None:
     with pytest.raises(RenderCancelled):
         framedown.render(video, output=tmp_path / "c.mp4", workers=3, progress=on_progress, cancel=cancel)
     assert list(tmp_path.iterdir()) == []
+
+
+def test_concat_paths_are_quoted() -> None:
+    from framedown.render.workers import _concat_quote
+
+    assert _concat_quote(Path("/tmp/it's/seg.mkv")) == "'/tmp/it'\\''s/seg.mkv'"
