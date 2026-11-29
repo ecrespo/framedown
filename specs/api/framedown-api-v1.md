@@ -208,7 +208,8 @@ Diagnostic = {"code": "FD-E004", "severity": "error|warning|info", "message": "�
 | `render` | `{path, output?: str, quality?: "draft"\|"final"="final", lang?: str, mode?: "files"\|"tracks", workers?: int}` | `{job_id: str, status: "queued"}` |
 | `render_status` | `{job_id}` | RenderJob (data model §2.8) |
 | `cancel_render` | `{job_id}` | RenderJob |
-| `translate` | `{path, to: str[]}` | `{updated: [{lang, path, filled: int, kept_human: int}]}` |
+| `translate` | `{path, to: str[]}` | `{updated: [{lang, path, pending: [{id, kind, source}]}]}` — the agent translates `pending` |
+| `apply_translations` | `{path, lang, entries: [{id, text}]}` | `{lang, path, filled: int, kept_human: int, unknown: str[]}` |
 | `list_layouts` | `{}` | `{layouts: [{name, description, phase}]}` |
 | `list_themes` | `{}` | `{themes: [{name, description}]}` |
 | `list_voices` | `{lang?: str, engine?: str}` | `{voices: [{id, lang, engine, gender?}]}` |
@@ -370,6 +371,7 @@ confinement and §A.5 script stripping.
 ## Change history
 | Date | Version | Change |
 | --- | --- | --- |
+| 2026-11-28 | 1.5 | MCP `translate` returns pending entries; `apply_translations` (delta 2026-11-mcp-agent-translation) |
 | 2026-11-28 | 1.4 | `TTSEngine.priority` (delta 2026-11-kokoro-plugin) |
 | 2026-11-28 | 1.3 | Error codes FD-E600…E603 for runtime failures (delta 2026-11-runtime-error-codes) |
 | 2026-11-28 | 1.2 | Layout protocol: `css()` and the `video` argument of `animations()` (pre-release correction, matches the implementation) |

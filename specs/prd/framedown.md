@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | Status | Approved (owner pre-approval, 2026-11-28) |
-| Version | 1.3 |
+| Version | 1.4 |
 | Owner | framedown maintainers |
 | Constitution | `specs/constitution.md` v1.1 |
 | Related | `specs/api/framedown-api-v1.md`, `specs/technical/framedown-architecture.md`, `specs/data-model/framedown-schema.md` |
@@ -65,7 +65,7 @@ verification loop (validate → plan → check → snapshot → render).
 | 2 · Agents | 0.2 | MCP server (tools, resources, prompts, background render), English agent skill + `skills install`, `plan` and `check` lint, HyperFrames and standalone HTML exporters, `init`, `list` |
 | 2b · Container | 0.2.x | `Dockerfile` and `docker-compose.yml` for the MCP server (streamable HTTP, project volume, non-root, healthcheck) |
 | 3 · Audio | 0.3 | TTS plugin protocol, built-in deterministic `tone` engine, `framedown-kokoro` plugin package, `duration: auto`, music with ducking, captions (SRT/VTT, burned), whisper alignment (optional) |
-| 4 · Multilingual | 0.4 | `i18n/<lang>.yaml`, `translate` (translator plugins, MCP sampling), voices per language, `sync: longest`, `files` and `tracks` output modes |
+| 4 · Multilingual | 0.4 | `i18n/<lang>.yaml`, `translate` (translator plugins; MCP: the agent translates), voices per language, `sync: longest`, `files` and `tracks` output modes |
 | 5 · Quality | 0.5 | BeginFrame deterministic capture on Linux, parallel workers, live preview server, Docker image |
 | 6 · 1.0 | 1.0 | Marp import, Marp export, Mermaid diagrams, animated code steps, embedded video, Ken Burns, layouts `line`/`donut`/`mermaid`/`quote`/`split`, plugin docs |
 
@@ -220,7 +220,7 @@ outcome. Exact grammars, defaults and error codes are normative in the API spec.
 | REQ-I18N-003 | MUST | 4 | WHEN rendering language *L* ≠ source, THE SYSTEM SHALL use the `i18n/<L>.yaml` texts on screen and in narration, the `voices[L]` voice, and the source text for entries that are still empty (with warning `FD-W401`). |
 | REQ-I18N-004 | MUST | 4 | WHEN `--mode files` is used, THE SYSTEM SHALL write one video per language named `<stem>.<lang>.<ext>`; WHEN `--mode tracks` is used, THE SYSTEM SHALL write one MP4 or MKV containing all languages. |
 | REQ-I18N-005 | MUST | 4 | IF `--mode tracks` is requested for more than one language while `sync` is not `longest`, THEN THE SYSTEM SHALL fail with `FD-E401` before rendering. |
-| REQ-I18N-006 | MUST | 4 | THE SYSTEM SHALL load translators from the entry-point group `framedown.translators`, ship a `command` translator (a configured external process speaking JSON on stdin/stdout), and, through MCP, translate with client sampling without API keys. |
+| REQ-I18N-006 | MUST | 4 | THE SYSTEM SHALL load translators from the entry-point group `framedown.translators` and ship a `command` translator (a configured external process speaking JSON on stdin/stdout); through MCP, the connected agent translates without API keys (REQ-MCP-007). |
 
 ### 6.11 CHK — Lint
 
@@ -254,13 +254,13 @@ outcome. Exact grammars, defaults and error codes are normative in the API spec.
 
 | ID | Pri | Ph | Acceptance criterion |
 | --- | --- | --- | --- |
-| REQ-MCP-001 | MUST | 2 | THE SYSTEM SHALL expose the tools `validate, plan, check, snapshot, render, render_status, cancel_render, translate, list_layouts, list_themes, list_voices, tts_preview, export, init`, with input and output JSON schemas as in API §C. |
+| REQ-MCP-001 | MUST | 2 | THE SYSTEM SHALL expose the tools `validate, plan, check, snapshot, render, render_status, cancel_render, translate, apply_translations, list_layouts, list_themes, list_voices, tts_preview, export, init`, with input and output JSON schemas as in API §C. |
 | REQ-MCP-002 | MUST | 2 | WHEN `render` is called, THE SYSTEM SHALL return a `job_id` within 1 s, run the render in the background, send progress notifications when the client supplies a progress token, and report `queued → running → done/failed/cancelled` through `render_status`. |
 | REQ-MCP-003 | MUST | 2 | WHEN `cancel_render` is called on a running job, THE SYSTEM SHALL move it to `cancelled` within 2 s (REQ-RND-009). |
 | REQ-MCP-004 | MUST | 2 | THE SYSTEM SHALL expose the resources `framedown://spec`, `framedown://layouts/{name}`, `framedown://themes/{name}`, `framedown://examples/{name}` and the prompts `video_from_topic`, `video_from_document`, `video_from_marp`. |
 | REQ-MCP-005 | MUST | 2 | IF a tool receives a path that resolves outside the project root, THEN THE SYSTEM SHALL return a tool error with code `FD-E500` and SHALL NOT read or write the path. |
 | REQ-MCP-006 | MUST | 2 | THE SYSTEM SHALL serve MCP over stdio (`framedown mcp`) and streamable HTTP (`framedown mcp --http --port P`). |
-| REQ-MCP-007 | MUST | 4 | WHEN `translate` is called through MCP, THE SYSTEM SHALL obtain translations through client sampling and write them as machine entries. |
+| REQ-MCP-007 | MUST | 4 | WHEN `translate` is called through MCP, THE SYSTEM SHALL sync the catalogs and return each language's pending entries `{id, kind, source}`; WHEN `apply_translations` is called, THE SYSTEM SHALL write the given texts as machine entries, never modifying entries protected by REQ-I18N-002. |
 | REQ-MCP-008 | MUST | 2 | THE SYSTEM's `plan`, `snapshot` and `render` tools SHALL accept a `lang` argument. |
 | REQ-CTR-001 | MUST | 2b | THE SYSTEM SHALL ship a `Dockerfile` whose image contains `framedown[mcp]`, the Chromium headless shell and ffmpeg, runs as a non-root user, and by default starts `framedown mcp --http --host 0.0.0.0 --port 8000 --root /work`. |
 | REQ-CTR-002 | MUST | 2b | THE SYSTEM SHALL ship a `docker-compose.yml` with a service `framedown-mcp` that builds that image, publishes port 8000 on `127.0.0.1` only, mounts a host project directory at `/work`, and declares a healthcheck. |
@@ -362,6 +362,7 @@ Observability: structured log records (JSON with `--log-json`) carrying `event`,
 
 | Date | Version | Change |
 | --- | --- | --- |
+| 2026-11-28 | 1.4 | Delta `changes/2026-11-mcp-agent-translation` folded: MCP sampling (deprecated, SEP-2577) replaced by agent translation + `apply_translations`. |
 | 2026-11-28 | 1.3 | Delta `changes/2026-11-kokoro-plugin` folded: Kokoro moves to the separate `framedown-kokoro` package; `voice` extra removed; REQ-AUD-008. |
 | 2026-11-28 | 1.2 | Delta `changes/2026-11-mcp-container` folded: Phase 2b, REQ-CTR-001…005. |
 | 2026-11-28 | 1.1 | Delta `changes/2026-11-cli-tui` folded: rich core dep, `tui` extra, REQ-CLI-012/013. |
