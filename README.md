@@ -16,7 +16,7 @@ Write Markdown, render video. Marp-style scenes become MP4/WebM/GIF with animati
 | 3 | Audio: TTS plugins (`tone` built in, `framedown-kokoro` package), `duration: auto`, music with ducking, SRT/VTT and burned captions | ✅ done |
 | 4 | Multilingual: `i18n/<lang>.yaml` catalogs, translator plugins, `translate`, per-language files or audio/subtitle tracks, `sync: longest` | ✅ done |
 | 5 | Quality: deterministic BeginFrame capture, parallel workers, live preview, `framedown tui`, pinned Docker image | ✅ done |
-| 6 | Marp import/export, Mermaid, code steps, embedded video, extra layouts | 🚧 in progress (T-601 code steps) |
+| 6 | Marp import/export, Mermaid, code steps, embedded video, extra layouts | 🚧 in progress (T-601…T-609 done; gate next) |
 
 ## Requirements
 
