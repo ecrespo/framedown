@@ -29,6 +29,14 @@ def test_code_is_not_counted() -> None:
 
 
 @pytest.mark.req("REQ-CHK-003")
+def test_mermaid_counts_only_its_labels() -> None:
+    chain = "\n".join(f"  N{i}[Step] --> N{i + 1}[Step]" for i in range(5))
+    assert _codes(f"<!-- layout: mermaid -->\n# Flow\n```mermaid\ngraph LR\n{chain}\n```\n") == []
+    many = "\n".join(f"  N{i}[one two three] -->|go| N{i + 1}[four five six]" for i in range(3))
+    assert _codes(f"# Flow\n```mermaid\ngraph LR\n{many}\n```\n") == [("FD-W102", "s1", 1)]
+
+
+@pytest.mark.req("REQ-CHK-003")
 def test_narration_rate() -> None:
     narration = " ".join(["palabra"] * 11)
     text = f"<!-- duration: 4 -->\n# A\n> [!SAY] {narration}\n"
