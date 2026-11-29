@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | Status | Approved (owner pre-approval, 2026-11-28) |
-| Version | 1.2 |
+| Version | 1.3 |
 | Owner | framedown maintainers |
 | Constitution | `specs/constitution.md` v1.1 |
 | Related | `specs/api/framedown-api-v1.md`, `specs/technical/framedown-architecture.md`, `specs/data-model/framedown-schema.md` |
@@ -64,7 +64,7 @@ verification loop (validate → plan → check → snapshot → render).
 | 1 · Core | 0.1 | Format parser, 6 layouts (`title`, `list`, `stat`, `bars`, `code`, `media`), `midnight` theme, WAAPI runtime, screenshot render, MP4/WebM/GIF encode, CLI `validate`/`render`/`snapshot`/`plan`/`schema`/`install`/`doctor` |
 | 2 · Agents | 0.2 | MCP server (tools, resources, prompts, background render), English agent skill + `skills install`, `plan` and `check` lint, HyperFrames and standalone HTML exporters, `init`, `list` |
 | 2b · Container | 0.2.x | `Dockerfile` and `docker-compose.yml` for the MCP server (streamable HTTP, project volume, non-root, healthcheck) |
-| 3 · Audio | 0.3 | TTS plugin protocol, built-in deterministic `tone` engine, Kokoro engine, `duration: auto`, music with ducking, captions (SRT/VTT, burned), whisper alignment (optional) |
+| 3 · Audio | 0.3 | TTS plugin protocol, built-in deterministic `tone` engine, `framedown-kokoro` plugin package, `duration: auto`, music with ducking, captions (SRT/VTT, burned), whisper alignment (optional) |
 | 4 · Multilingual | 0.4 | `i18n/<lang>.yaml`, `translate` (translator plugins, MCP sampling), voices per language, `sync: longest`, `files` and `tracks` output modes |
 | 5 · Quality | 0.5 | BeginFrame deterministic capture on Linux, parallel workers, live preview server, Docker image |
 | 6 · 1.0 | 1.0 | Marp import, Marp export, Mermaid diagrams, animated code steps, embedded video, Ken Burns, layouts `line`/`donut`/`mermaid`/`quote`/`split`, plugin docs |
@@ -195,11 +195,12 @@ outcome. Exact grammars, defaults and error codes are normative in the API spec.
 | --- | --- | --- | --- |
 | REQ-AUD-001 | MUST | 3 | THE SYSTEM SHALL load TTS engines from the entry-point group `framedown.tts`, each implementing the `TTSEngine` protocol (API §D.4). |
 | REQ-AUD-002 | MUST | 3 | THE SYSTEM SHALL ship an offline deterministic engine `tone` that returns identical WAV bytes and word timings for identical input. |
-| REQ-AUD-003 | MUST | 3 | WHERE the `voice` extra is installed, THE SYSTEM SHALL provide the `kokoro` engine and select it as the default engine `auto`; IF narration is present, `auto` is selected and no engine is installed, THEN THE SYSTEM SHALL exit with code 3 suggesting `pip install "framedown[voice]"` or `--tts tone`. |
+| REQ-AUD-003 | MUST | 3 | WHEN `tts` is `auto`, THE SYSTEM SHALL use the installed non-`tone` engine with the highest `priority` (the separate package `framedown-kokoro` provides `kokoro`); IF narration is present, `auto` is selected and no such engine is installed, THEN THE SYSTEM SHALL exit with code 3 suggesting `pip install framedown-kokoro` or `--tts tone`. |
 | REQ-AUD-004 | MUST | 3 | THE SYSTEM SHALL place each scene's narration so it starts 0.3 s after the scene start (±1 audio sample at 48 kHz). |
 | REQ-AUD-005 | MUST | 3 | WHEN `music` is set, THE SYSTEM SHALL loop or trim it to the video duration, apply the configured volume (default 0.25), fade it out over the last 1.0 s, and reduce it by ≥ 6 dB while narration is present. |
 | REQ-AUD-006 | MUST | 3 | THE SYSTEM SHALL cache synthesized speech under `.framedown/cache/tts/` keyed by SHA-256 of (engine, voice, lang, text, engine version), and SHALL NOT call the engine again for a cached key. |
 | REQ-AUD-007 | SHOULD | 3 | WHEN `tts_preview` (MCP) or `framedown voices preview` runs, THE SYSTEM SHALL write a WAV of the given text and return its duration in seconds. |
+| REQ-AUD-008 | MUST | 3 | THE SYSTEM's repository SHALL contain the `framedown-kokoro` plugin as a separate distribution (own `pyproject.toml`, entry point `framedown.tts`), and `framedown`'s own dependency closure (all extras) SHALL pass the license gate. |
 
 ### 6.9 CAP — Captions
 
@@ -296,7 +297,7 @@ outcome. Exact grammars, defaults and error codes are normative in the API spec.
 | ID | Pri | Ph | Acceptance criterion |
 | --- | --- | --- | --- |
 | REQ-PKG-001 | MUST | 0 | WHEN the wheel built by `uv build` is installed into a clean virtualenv, THE SYSTEM SHALL provide the console script `framedown`, and `framedown --version` SHALL exit 0. |
-| REQ-PKG-002 | MUST | 0 | THE SYSTEM SHALL declare core dependencies markdown-it-py, mdit-py-plugins, pydantic, jinja2, typer, rich, playwright, pyyaml, pygments and the extras `mcp`, `voice`, `captions`, `ffmpeg`, `preview`, `tui`, `all`. |
+| REQ-PKG-002 | MUST | 0 | THE SYSTEM SHALL declare core dependencies markdown-it-py, mdit-py-plugins, pydantic, jinja2, typer, rich, playwright, pyyaml, pygments and the extras `mcp`, `captions`, `ffmpeg`, `preview`, `tui`, `all`. |
 | REQ-PKG-003 | MUST | 0 | THE SYSTEM SHALL declare the entry-point groups `framedown.layouts`, `framedown.themes`, `framedown.tts`, `framedown.translators`, `framedown.adapters`. |
 | REQ-PKG-004 | MUST | 0 | THE SYSTEM's CI SHALL fail when a resolved dependency (core or extra) has a license outside the allow-list (Apache-2.0, MIT, BSD, ISC, PSF, MPL-2.0, OFL, Unlicense, Zlib, HPND). |
 | REQ-PKG-005 | MUST | 5 | THE SYSTEM SHALL ship a `Dockerfile` with pinned Chromium headless shell, ffmpeg and fonts, whose image renders the reference fixture with `docker run`. |
@@ -327,7 +328,7 @@ Observability: structured log records (JSON with `--log-json`) carrying `event`,
 ## 8. Constraints and dependencies
 
 - **Technical:** Python ≥ 3.14, Chromium headless shell from Playwright, ffmpeg ≥ 6 (CI uses the distribution package).
-- **Licensing:** all dependencies OSI-licensed and Apache-compatible; Kokoro weights are Apache-2.0; bundled fonts are Inter and Fira Code (OFL-1.1).
+- **Licensing:** all dependencies OSI-licensed and Apache-compatible; Kokoro weights are Apache-2.0 (Kokoro itself lives in the separate `framedown-kokoro` package because its dependencies include GPL espeak-ng and NVIDIA wheels); bundled fonts are Inter and Fira Code (OFL-1.1).
 - **External:** Playwright browser download (`framedown install`) and Kokoro model download on first use. Both are outside the render path; the render itself is offline.
 
 ## 9. User stories
@@ -361,6 +362,7 @@ Observability: structured log records (JSON with `--log-json`) carrying `event`,
 
 | Date | Version | Change |
 | --- | --- | --- |
+| 2026-11-28 | 1.3 | Delta `changes/2026-11-kokoro-plugin` folded: Kokoro moves to the separate `framedown-kokoro` package; `voice` extra removed; REQ-AUD-008. |
 | 2026-11-28 | 1.2 | Delta `changes/2026-11-mcp-container` folded: Phase 2b, REQ-CTR-001…005. |
 | 2026-11-28 | 1.1 | Delta `changes/2026-11-cli-tui` folded: rich core dep, `tui` extra, REQ-CLI-012/013. |
 | 2026-11-28 | 1.0 | Initial PRD from the approved proposal; owner-approved additions: style overrides (REQ-FMT-016), Python 3.14. |

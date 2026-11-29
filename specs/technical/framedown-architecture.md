@@ -146,11 +146,15 @@ fetches a pinned headless shell, and CDP sessions are still reachable for BeginF
 stdin with no intermediate files.
 **Consequence:** we validate the binary's presence (`doctor`, exit 3) and parse stderr on failure.
 
-### ADR-004 Kokoro as the default TTS
-**Decision:** Kokoro (Apache-2.0 code and weights) is the default engine when the `voice`
-extra is installed; the built-in `tone` engine covers offline tests and drafts.
-**Why:** good multilingual quality, local, permissive. Piper (GPL) can only be an external plugin.
-**Consequence:** heavy torch dependency, optional; Kokoro tests are marked `engines`.
+### ADR-004 Kokoro as the recommended TTS, in a separate package
+**Decision:** Kokoro (Apache-2.0 code and weights) is the recommended engine and ships as the
+separate distribution `framedown-kokoro` (`plugins/framedown-kokoro/`); framedown ships only the
+TTS protocol and the deterministic `tone` engine. `auto` picks the highest-`priority` installed engine.
+**Why:** good multilingual quality, local; but its dependency closure includes espeak-ng
+(GPL-3.0, via `espeakng-loader`) and NVIDIA proprietary wheels (via `torch`), which Art. 3 keeps
+out of framedown. Piper (GPL) likewise can only be an external plugin.
+**Consequence:** framedown stays GPL-free; users opt in with `pip install framedown-kokoro`.
+Kokoro tests are marked `engines`. (Delta `changes/2026-11-kokoro-plugin`.)
 
 ### ADR-005 Apache-2.0
 **Decision:** Apache-2.0 with `NOTICE`.

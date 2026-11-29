@@ -313,6 +313,7 @@ class TTSEngine(Protocol):
     name: str
     version: str
     cloud: bool
+    priority: int            # used by `tts: auto` (highest installed wins; default 0)
     def voices(self, lang: str | None = None) -> list[Voice]: ...
     def synthesize(self, text: str, *, voice: str | None, lang: str) -> Speech: ...
 # Speech(wav: bytes 48 kHz mono PCM16, duration: float, words: list[WordTiming] | None)
@@ -369,6 +370,7 @@ confinement and §A.5 script stripping.
 ## Change history
 | Date | Version | Change |
 | --- | --- | --- |
+| 2026-11-28 | 1.4 | `TTSEngine.priority` (delta 2026-11-kokoro-plugin) |
 | 2026-11-28 | 1.3 | Error codes FD-E600…E603 for runtime failures (delta 2026-11-runtime-error-codes) |
 | 2026-11-28 | 1.2 | Layout protocol: `css()` and the `video` argument of `animations()` (pre-release correction, matches the implementation) |
 | 2026-11-28 | 1.1 | `tui` command, Rich output (delta 2026-11-cli-tui) |
