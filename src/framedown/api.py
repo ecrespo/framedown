@@ -175,13 +175,24 @@ def _prepare(
     return config, timeline
 
 
+def engine_name(video: Video, config: Config, tts: str | None) -> str:
+    """``--tts`` > front-matter ``tts`` > ``[tts] engine`` in framedown.toml > ``auto``."""
+    if tts:
+        return tts
+    if video.tts != "auto":
+        return video.tts
+    return config.tts.engine
+
+
 def _narration(
     video: Video, config: Config, lang: str, tts: str | None, allow_cloud: bool
 ) -> dict[str, NarrationAudio]:
     """Synthesize (or reuse cached) narration for ``lang``; no engine is needed without narration."""
     if not has_narration(video, lang):
         return {}
-    engine = select_engine(tts or config.tts.engine, allow_cloud=allow_cloud or config.security.allow_cloud)
+    engine = select_engine(
+        engine_name(video, config, tts), allow_cloud=allow_cloud or config.security.allow_cloud
+    )
     return synthesize_narration(video, lang=lang, engine=engine, cache_dir=config.root / CACHE_DIR)
 
 
