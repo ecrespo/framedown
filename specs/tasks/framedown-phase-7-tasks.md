@@ -59,6 +59,8 @@
 | 2026-11-29 | Examples | owner feedback "los ejemplos 2 en adelante los veo cortos": showcase, water cycle and Marp deck lengthened (e505c8d) |
 | 2026-11-29 | T-706 | lengthened renders showed re-wrapped 42-character burned captions and code ligatures (`<!--` as an arrow): fixed with tests first (8df3c2e) |
 | 2026-11-29 | T-703 | owner request: the tour shows the skill with Claude Code and Claude Desktop (two scenes, Spanish catalog regenerated); REQ-DOC-004 updated |
-| 2026-11-29 | Security | review of phase 7 (Analyze): confined mkdir, Mermaid parsed after validate, constant importer directive, generated assets, skill build writes only under skills/; Bandit, Gitleaks, pip-audit clean |
+| 2026-11-29 | T-708 | owner approval to release: delta 2026-11-release-0.1.0 (PRD v1.6, REQ-PKG-007); red 51b7188 → green 03e186c; separate publish environments red → green b0f6fff |
+| 2026-11-29 | Gate | slow/e2e 22/22 (perf 95.8 s after A7-12); fast suite green; traceability --phase 7 OK |
+| 2026-11-29 | Security | review of phase 7 (Analyze): confined mkdir, Mermaid parsed after validate, constant importer directive, generated assets, skill build writes only under skills/; release publishes through OIDC Trusted Publishing only (no tokens), one environment per PyPI project, tag checked against both versions; Bandit, Gitleaks, pip-audit clean |
 | 2026-11-29 | Gate | fast suite 516 passed; slow/e2e (`(slow or e2e) and not docker`) 21 passed + phase 6 Marp test fixed and re-run; `tools/traceability.py --phase 7` OK (133 MUST); `specs/SHIPPED_PHASE` = 7 |
 | 2026-11-29 | Videos | the four examples rendered with Kokoro into `examples/*/out/` (git-ignored) |

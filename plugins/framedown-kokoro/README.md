@@ -25,5 +25,13 @@ ln -sfn "$(python -c 'import espeakng_loader; print(espeakng_loader.get_data_pat
 export ESPEAK_DATA_PATH=~/.espeak-ng-data
 ```
 
+**Troubleshooting — `Can't find model 'en_core_web_sm'`** (English): Kokoro's English
+phonemizer needs this spaCy model and tries to download it with `pip`, which virtualenvs made by
+uv don't have. Install it once yourself:
+
+```bash
+uv pip install "en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl"
+```
+
 **Licensing:** read [`NOTICE`](NOTICE) — this package pulls GPL-3.0 espeak-ng and, with default
 torch wheels on Linux, proprietary NVIDIA libraries. That is why it is not part of framedown.

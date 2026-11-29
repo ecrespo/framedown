@@ -2,13 +2,13 @@
 
 Write Markdown, render video. Marp-style scenes become MP4/WebM/GIF with animation, TTS narration and multilingual subtitles. Python, with an MCP server and agent skill.
 
-> **Status:** pre-release, not yet on PyPI. Phases 0–6 (render pipeline, agents, MCP server and its container, audio, multilingual,
-> quality, rich content) are done; phase 7 (user guide and example videos) is in progress. The table below says what each one
-> added. Specs live in [`specs/`](specs/) and are the source of truth.
+> **Status:** 0.1.0, the first public release (`pip install framedown`; see the [changelog](CHANGELOG.md)). All phases (0–7: render pipeline, agents, MCP server and its container, audio,
+> multilingual, quality, rich content, user guide and examples) are done; the table below says what each one added. Specs
+> live in [`specs/`](specs/) and are the source of truth.
 
 **New here?** Read the [user guide](docs/guide.md) — install, write, check, render, narration,
 captions and languages, step by step — and browse the [examples](examples/), starting with a
-narrated tour of framedown made by framedown.
+narrated tour of framedown made by framedown. AI agents: see [`skills/`](skills/).
 
 ## Implementation status
 
@@ -22,7 +22,7 @@ narrated tour of framedown made by framedown.
 | 4 | Multilingual: `i18n/<lang>.yaml` catalogs, translator plugins, `translate`, per-language files or audio/subtitle tracks, `sync: longest` | ✅ done |
 | 5 | Quality: deterministic BeginFrame capture, parallel workers, live preview, `framedown tui`, pinned Docker image | ✅ done |
 | 6 | Content: code steps, Mermaid flowcharts, `line`/`donut`/`mermaid`/`quote`/`split` layouts, embedded video clips, Ken Burns, Marp import/export, plugin guide | ✅ done |
-| 7 | Docs: user guide (`docs/guide.md`) and example videos (`examples/`) | 🚧 in progress (T-701 guide, T-702 examples index, T-703 tour, T-704 showcase and multilingual, T-705 Marp deck done) |
+| 7 | Docs: user guide (`docs/guide.md`), example videos (`examples/`), agent skills for Claude Code, Claude Desktop and other agents (`skills/`) | ✅ done |
 
 ## Requirements
 
@@ -242,6 +242,8 @@ Every path is confined to `--root` (`FD-E500`); tool errors start with their cod
 
 The skill teaches agents the loop *validate → plan → check → snapshot → draft render → final
 render* and the limits (≤ 12 on-screen words per scene, ~2.5 narration words/s).
+Ready-to-use variants for Claude Code, Claude Desktop (a `framedown.zip` to upload) and any
+other agent live in [`skills/`](skills/), with set-up steps for each.
 
 ## Preview, terminal UI and speed
 
@@ -321,7 +323,7 @@ uv run pre-commit install
 uv run pytest                     # fast suite (< 60 s)
 uv run pytest -m "(slow or e2e) and not docker"   # gates and performance
 uv run pytest -m docker                           # container gate (builds the image)
-uv run python tools/traceability.py --phase 6
+uv run python tools/traceability.py --phase 7
 uv run python tools/licenses.py
 ```
 
