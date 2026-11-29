@@ -2,7 +2,7 @@
 
 Write Markdown, render video. Marp-style scenes become MP4/WebM/GIF with animation, TTS narration and multilingual subtitles. Python, with an MCP server and agent skill.
 
-> **Status:** pre-release, not yet on PyPI. Phases 0–2 (render pipeline, agents and MCP) are done; the phases
+> **Status:** pre-release, not yet on PyPI. Phases 0–2b (render pipeline, agents, MCP server and its container) are done; the phases
 > below say what works today. Specs live in [`specs/`](specs/) and are the source of truth.
 
 ## Implementation status
@@ -12,7 +12,7 @@ Write Markdown, render video. Marp-style scenes become MP4/WebM/GIF with animati
 | 0 | Packaging, quality tooling, CI, license gate, traceability | ✅ done |
 | 1 | Markdown → MP4: parser, timeline, layouts, `midnight` theme, WAAPI runtime, Chromium capture, ffmpeg encode, CLI + Python API | ✅ done |
 | 2 | Agents: MCP server, agent skill, `check`, `export` (HyperFrames, HTML player), `init`, `list` | ✅ done |
-| 2b | Container: Dockerfile and docker-compose for the MCP server | 🚧 next |
+| 2b | Container: Dockerfile and docker-compose for the MCP server | ✅ done |
 | 3 | Audio: TTS narration, `duration: auto`, music with ducking, captions | planned |
 | 4 | Multilingual: translations, per-language files and tracks | planned |
 | 5 | Determinism (BeginFrame), parallel workers, live preview, Docker, `framedown tui` | planned |
@@ -158,6 +158,36 @@ Every path is confined to `--root` (`FD-E500`); tool errors start with their cod
 The skill teaches agents the loop *validate → plan → check → snapshot → draft render → final
 render* and the limits (≤ 12 on-screen words per scene, ~2.5 narration words/s).
 
+## Docker (MCP server)
+
+The image bundles `framedown[mcp]`, the Chromium headless shell and ffmpeg, and runs as a
+non-root user in `/work`.
+
+```bash
+mkdir -p work                                   # your project folder (video.md, assets/)
+FRAMEDOWN_UID=$(id -u) FRAMEDOWN_GID=$(id -g) docker compose up -d --build
+# MCP endpoint: http://127.0.0.1:8000/mcp
+claude mcp add --transport http framedown http://127.0.0.1:8000/mcp
+```
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `FRAMEDOWN_WORKDIR` | `./work` | Host folder mounted at `/work` (the server's root) |
+| `FRAMEDOWN_PORT` | `8000` | Host port, published on `127.0.0.1` only |
+| `FRAMEDOWN_UID` / `FRAMEDOWN_GID` | `1000` | Build args `UID`/`GID`: files written by the server belong to this user |
+
+The HTTP transport has **no authentication**; keep it on localhost or put an authenticating
+proxy in front of it. The service has a healthcheck (`docker compose ps` shows `healthy`).
+
+Stdio, without compose (for clients that launch the server themselves):
+
+```bash
+docker build -t framedown:local --build-arg UID=$(id -u) --build-arg GID=$(id -g) .
+docker run -i --rm -v "$PWD:/work" framedown:local framedown mcp --root /work
+```
+
+CLI commands work too: `docker run --rm -v "$PWD:/work" framedown:local framedown render video.md`.
+
 ## How it works
 
 Markdown → Pydantic model → timeline (frame-quantized) → HTML page with every scene, the theme
@@ -176,8 +206,9 @@ limits such as `max_duration`); violations exit with code 5 (`FD-E500`, `FD-E501
 uv sync --extra mcp
 uv run pre-commit install
 uv run pytest                     # fast suite (< 60 s)
-uv run pytest -m "slow or e2e"    # gate and performance tests
-uv run python tools/traceability.py --phase 2
+uv run pytest -m "(slow or e2e) and not docker"   # gates and performance
+uv run pytest -m docker                           # container gate (builds the image)
+uv run python tools/traceability.py --phase 2b
 uv run python tools/licenses.py
 ```
 

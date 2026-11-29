@@ -263,7 +263,7 @@ outcome. Exact grammars, defaults and error codes are normative in the API spec.
 | REQ-MCP-008 | MUST | 2 | THE SYSTEM's `plan`, `snapshot` and `render` tools SHALL accept a `lang` argument. |
 | REQ-CTR-001 | MUST | 2b | THE SYSTEM SHALL ship a `Dockerfile` whose image contains `framedown[mcp]`, the Chromium headless shell and ffmpeg, runs as a non-root user, and by default starts `framedown mcp --http --host 0.0.0.0 --port 8000 --root /work`. |
 | REQ-CTR-002 | MUST | 2b | THE SYSTEM SHALL ship a `docker-compose.yml` with a service `framedown-mcp` that builds that image, publishes port 8000 on `127.0.0.1` only, mounts a host project directory at `/work`, and declares a healthcheck. |
-| REQ-CTR-003 | MUST | 2b | WHEN the compose service is up, THE SYSTEM SHALL let an MCP client connected to `http://127.0.0.1:8000/mcp` validate and render a video in the mounted directory, writing the output file into that directory with the host user's ownership preserved through `UID`/`GID` build arguments. |
+| REQ-CTR-003 | MUST | 2b | WHEN the compose service is up, THE SYSTEM SHALL let an MCP client connected to `http://127.0.0.1:8000/mcp` validate and render a video in the mounted directory, writing the output file into that directory with the host user's ownership preserved through the `UID`/`GID` build arguments (compose variables `FRAMEDOWN_UID`/`FRAMEDOWN_GID`). |
 | REQ-CTR-004 | SHOULD | 2b | THE SYSTEM SHALL allow the same image to serve MCP over stdio with `docker run -i --rm -v "$PWD:/work" framedown framedown mcp --root /work`. |
 | REQ-CTR-005 | MUST | 2b | IF the container's healthcheck cannot open the MCP port, THEN THE SYSTEM SHALL report the container as unhealthy. |
 

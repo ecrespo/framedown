@@ -62,7 +62,7 @@ def _wait_health(container: str, wanted: str, timeout: float) -> str:
 
 @pytest.fixture(scope="module")
 def ids() -> dict[str, str]:
-    return {"UID": str(os.getuid()), "GID": str(os.getgid())}
+    return {"FRAMEDOWN_UID": str(os.getuid()), "FRAMEDOWN_GID": str(os.getgid())}
 
 
 @pytest.fixture(scope="module")
