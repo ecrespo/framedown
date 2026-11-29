@@ -21,6 +21,7 @@ _IMAGE_ONLY = re.compile(
 )
 _ALERT = re.compile(r"^\[!SAY(?::(?P<lang>[A-Za-z]{2,3}(?:-[A-Za-z0-9]+)*))?\]\s*", re.IGNORECASE)
 _COMMENT = re.compile(r"^\s*<!--.*?-->\s*$", re.DOTALL)
+KENBURNS = {"true", "in", "out", "left", "right"}
 _STEP = re.compile(r"^(?P<a>\d+)(?:-(?P<b>\d+))?$")
 _INFO = re.compile(r"^(?P<lang>[^\s{]*)\s*(?:\{(?P<attrs>[^{}]*)\})?\s*$")
 
@@ -143,6 +144,9 @@ class _Builder:
             extra = self.common(attrs, line)
             if kind == "video":
                 self.check_video(extra.get("attrs", {}), line)
+            kenburns = extra.get("attrs", {}).get("kenburns")
+            if kenburns is not None and kenburns not in KENBURNS:
+                self.diag("FD-E013", f"invalid kenburns={kenburns!r}; expected in, out, left or right", line)
             self.add(kind=kind, line=line, src=src, alt=image["alt"], **extra)
             return
         text, attrs = split_trailing_attrs(inline.content)

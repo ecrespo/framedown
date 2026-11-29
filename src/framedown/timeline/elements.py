@@ -67,10 +67,39 @@ class _SceneScheduler:
         )
 
 
+KENBURNS_SCALE = "scale(1.15)"
+KENBURNS_MOVES: dict[str, tuple[str, str]] = {
+    "in": ("scale(1)", KENBURNS_SCALE),
+    "out": (KENBURNS_SCALE, "scale(1)"),
+    "left": (f"{KENBURNS_SCALE} translateX(5%)", f"{KENBURNS_SCALE} translateX(-5%)"),
+    "right": (f"{KENBURNS_SCALE} translateX(-5%)", f"{KENBURNS_SCALE} translateX(5%)"),
+}
+
+
+def kenburns(scene: Scene, timing: SceneTiming) -> list[AnimationSpec]:
+    """Slow zoom or pan of images with ``kenburns`` over the scene's visible span (API A.5.3)."""
+    out: list[AnimationSpec] = []
+    for element in scene.elements:
+        value = element.attrs.get("kenburns")
+        if element.kind != "image" or value is None:
+            continue
+        first, last = KENBURNS_MOVES.get("in" if value == "true" else value, KENBURNS_MOVES["in"])
+        out.append(
+            AnimationSpec(
+                target=f'[data-fd-kenburns="{element.id}"]',
+                keyframes=[{"transform": first}, {"transform": last}],
+                start=timing.start,
+                duration=timing.visible_end - timing.start,
+                easing="linear",
+            )
+        )
+    return out
+
+
 def schedule_scene(scene: Scene, timing: SceneTiming, fps: int) -> tuple[SceneTiming, list[AnimationSpec]]:
     scheduler = _SceneScheduler(scene, timing, fps)
     elements = [scheduler.element(e) for e in scene.elements if _animates(e)]
-    animations = list(scheduler.animations)
+    animations = list(scheduler.animations) + kenburns(scene, timing)
     transition = timing.transition
     if transition.duration > 0 and transition.name != "cut":
         animations.insert(

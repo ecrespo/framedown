@@ -24,7 +24,13 @@ class="{{ extra }}{% for c in e.classes %} {{ c }}{% endfor %}" data-fd-id="{{ e
 {% elif e.kind == "code" %}
 <pre {{ attrs(e, "fd-code") }} data-lang="{{ e.code.lang }}"><code>{{ highlight(e.code) }}</code></pre>
 {% elif e.kind == "image" %}
+{% if "kenburns" in e.attrs %}
+<div {{ attrs(e, "fd-kenburns") }}>
+<img class="fd-image" data-fd-kenburns="{{ e.id }}" src="{{ asset(e.src) }}" alt="{{ e.alt }}">
+</div>
+{% else %}
 <img {{ attrs(e, "fd-image") }} src="{{ asset(e.src) }}" alt="{{ e.alt }}">
+{% endif %}
 {% elif e.kind == "video" %}
 {% set frames = asset.frames(e) if asset.frames is defined else "" %}
 <img {{ attrs(e, "fd-video") }} data-fd-video="{{ e.src }}"{% if frames %} data-fd-frames="{{ frames }}"{% endif %} alt="{{ e.alt }}">
