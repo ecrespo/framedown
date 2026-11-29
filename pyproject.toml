@@ -48,6 +48,7 @@ midnight = "framedown.themes.midnight:MidnightTheme"
 tone = "framedown.tts.tone:ToneEngine"
 
 [project.entry-points."framedown.translators"]
+command = "framedown.i18n.translators:CommandTranslator"
 
 [project.entry-points."framedown.adapters"]
 

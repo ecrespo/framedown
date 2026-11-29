@@ -60,6 +60,13 @@ class RenderCancelled(FramedownError):
     code = "FD-E602"
 
 
+class TranslationError(FramedownError):
+    """A translator failed (FD-E402)."""
+
+    exit_code = 4
+    code = "FD-E402"
+
+
 class SecurityError(FramedownError):
     """A path or limit violated the security policy."""
 

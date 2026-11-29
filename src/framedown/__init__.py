@@ -25,6 +25,7 @@ from framedown.spec import (
     RenderError,
     SecurityError,
     Timeline,
+    TranslationError,
     Video,
 )
 
@@ -43,6 +44,7 @@ __all__ = [
     "RenderResult",
     "SecurityError",
     "Timeline",
+    "TranslationError",
     "Video",
     "__version__",
     "check",

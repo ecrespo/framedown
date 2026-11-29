@@ -7,6 +7,7 @@ from framedown.spec.errors import (
     RenderCancelled,
     RenderError,
     SecurityError,
+    TranslationError,
 )
 from framedown.spec.models import (
     ENTERS,
@@ -56,6 +57,7 @@ __all__ = [
     "Timeline",
     "Transition",
     "TransitionTiming",
+    "TranslationError",
     "Video",
     "WordTiming",
 ]
