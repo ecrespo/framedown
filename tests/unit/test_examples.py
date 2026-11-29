@@ -107,3 +107,36 @@ def test_tour_is_narrated_and_covers_every_topic() -> None:
 @pytest.mark.req("REQ-DOC-004")
 def test_tour_spanish_catalog_is_complete() -> None:
     assert catalog_gaps(TOUR, "es") == []
+
+
+SHOWCASE = EXAMPLES / "02-feature-showcase" / "video.md"
+TRACKS = EXAMPLES / "03-multilingual-tracks" / "video.md"
+
+
+@pytest.mark.req("REQ-DOC-006")
+def test_examples_use_every_layout_and_feature() -> None:
+    from framedown.plugins import available
+
+    layouts: set[str] = set()
+    elements = []
+    for path in example_videos():
+        video = framedown.load(path)
+        layouts |= {scene.layout for scene in framedown.plan(video).scenes}
+        elements += [e for scene in video.scenes for e in scene.elements]
+    assert set(available("framedown.layouts")) <= layouts, set(available("framedown.layouts")) - layouts
+    assert any(e.code is not None and e.code.steps for e in elements), "code steps"
+    assert any(e.kind == "mermaid" for e in elements), "Mermaid"
+    assert any("kenburns" in e.attrs for e in elements), "Ken Burns"
+
+
+@pytest.mark.req("REQ-DOC-006")
+def test_multilingual_example_renders_tracks_with_burned_captions() -> None:
+    video = framedown.load(TRACKS)
+    assert video.captions == "burn"
+    assert video.sync == "longest"
+    others = [lang for lang in video.languages if lang != video.lang]
+    assert len(others) >= 2
+    for lang in others:
+        assert catalog_gaps(TRACKS, lang) == [], lang
+    index = INDEX.read_text(encoding="utf-8")
+    assert re.search(r"framedown render examples/03-multilingual-tracks/video\.md[^`]*--mode tracks", index)
