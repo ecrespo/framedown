@@ -530,6 +530,17 @@ def _e401(video: Video) -> FormatError:
     )
 
 
+def check_render(video: Video, langs: Sequence[str] | None, mode: str) -> list[str]:
+    """Validate output languages and mode before any work (REQ-I18N-005)."""
+    languages = [check_lang(video, x) for x in (langs or [video.lang])]
+    errors = check_plugins(video)
+    if errors:
+        raise FormatError(errors)
+    if mode == "tracks" and len(languages) > 1 and video.sync != "longest":
+        raise _e401(video)
+    return languages
+
+
 def render(
     video: Video,
     *,
@@ -551,9 +562,7 @@ def render(
     ``mode="tracks"`` one file with an audio and a subtitle stream per language. Narration is
     synthesized with ``tts`` (``--tts`` > front matter ``tts`` > ``[tts] engine``); GIF has no audio.
     """
-    languages = [check_lang(video, x) for x in (langs or [lang or video.lang])]
-    if mode == "tracks" and len(languages) > 1 and video.sync != "longest":
-        raise _e401(video)
+    languages = check_render(video, langs or [lang or video.lang], mode)
     if quality == "draft":
         width, height = draft_size(video.width, video.height)
         video = Video.model_validate({**video.model_dump(), "width": width, "height": height})

@@ -13,15 +13,16 @@ from fastmcp.exceptions import ToolError
 from fastmcp.tools import ToolResult
 from fastmcp.utilities.types import Image
 from mcp.types import TextContent
-from pydantic import Field
+from pydantic import BaseModel, Field
 
 from framedown import api
 from framedown.config import Config, load_config
+from framedown.i18n.translate import apply_texts, check_targets, pending
 from framedown.jobs import JobManager
 from framedown.parse.loader import loads
 from framedown.render import ProgressEvent
 from framedown.security import confine
-from framedown.spec.errors import DependencyError, FormatError, FramedownError
+from framedown.spec.errors import FormatError, FramedownError
 from framedown.spec.models import Diagnostic, Video
 
 TOOLS = (
@@ -33,6 +34,7 @@ TOOLS = (
     "render_status",
     "cancel_render",
     "translate",
+    "apply_translations",
     "list_layouts",
     "list_themes",
     "list_voices",
@@ -50,6 +52,11 @@ SOURCE_NAME = "source.md"
 PathArg = Annotated[str | None, Field(description="Video file, relative to the project root.")]
 SourceArg = Annotated[str | None, Field(description="Video Markdown text (instead of path).")]
 LangArg = Annotated[str | None, Field(description="Output language (source language or one in `languages`).")]
+
+
+class TranslationText(BaseModel):
+    id: str
+    text: str
 
 
 def _usage(message: str) -> ToolError:
@@ -177,7 +184,9 @@ def create_server(root: Path | str = ".") -> FastMCP:
         ctx: Context,
         output: str | None = None,
         quality: Literal["draft", "final"] = "final",
-        lang: LangArg = None,
+        lang: Annotated[
+            str | list[str] | None, Field(description="Output language, or several languages.")
+        ] = None,
         mode: Literal["files", "tracks"] | None = None,
         workers: int = 1,
         tts: Annotated[str | None, Field(description="TTS engine for narration (default auto).")] = None,
@@ -186,7 +195,8 @@ def create_server(root: Path | str = ".") -> FastMCP:
         try:
             video = project.video(path)
             config = project.config()
-            api.plan(video, lang=lang)
+            langs = [lang] if isinstance(lang, str) else lang
+            api.check_render(video, langs, mode or "files")
             target = project.path(output) if output else None
         except FramedownError as exc:
             raise ToolError(exc.text) from None
@@ -199,7 +209,8 @@ def create_server(root: Path | str = ".") -> FastMCP:
             quality=quality,
             workers=workers,
             config=config,
-            lang=lang,
+            langs=langs,
+            mode=mode or "files",
             tts=tts,
         )
         return {"job_id": job.id, "status": job.status}
@@ -220,11 +231,41 @@ def create_server(root: Path | str = ".") -> FastMCP:
     @mcp.tool
     @tool_errors
     def translate(
-        path: Annotated[str, Field(description="Video file, relative to the project root.")], to: list[str]
+        path: Annotated[str, Field(description="Video file, relative to the project root.")],
+        to: Annotated[list[str], Field(description="Target languages (from the video's `languages`).")],
     ) -> dict[str, Any]:
-        """Fill i18n/<lang>.yaml translations with the configured engine."""
-        project.video(path)
-        raise DependencyError("no translation engine is installed (translation arrives in framedown 0.4)")
+        """Sync i18n/<lang>.yaml and return the entries that need a translation. Translate each
+        `source` yourself, then call apply_translations with {id, text} pairs."""
+        video = project.video(path)
+        updated = []
+        for lang in check_targets(video, to):
+            _, catalog_file, todo = pending(video, lang)
+            updated.append(
+                {
+                    "lang": lang,
+                    "path": project.rel(catalog_file),
+                    "pending": [{"id": s.id, "kind": s.kind, "source": s.text} for s in todo],
+                }
+            )
+        return {"updated": updated}
+
+    @mcp.tool
+    @tool_errors
+    def apply_translations(
+        path: Annotated[str, Field(description="Video file, relative to the project root.")],
+        lang: Annotated[str, Field(description="Target language.")],
+        entries: Annotated[list[TranslationText], Field(description="Translated texts by entry id.")],
+    ) -> dict[str, Any]:
+        """Write translations as machine entries; entries marked human or edited by hand are kept."""
+        video = project.video(path)
+        update = apply_texts(video, lang, {e.id: e.text for e in entries})
+        return {
+            "lang": update.lang,
+            "path": project.rel(update.path),
+            "filled": update.filled,
+            "kept_human": update.kept_human,
+            "unknown": update.unknown,
+        }
 
     @mcp.tool
     @tool_errors

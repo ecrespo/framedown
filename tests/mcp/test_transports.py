@@ -26,7 +26,7 @@ def test_stdio(project: Path) -> None:
         command=sys.executable, args=["-m", "framedown", "mcp", "--root", str(project)]
     )
     count, result = run(_exercise(Client(transport)))
-    assert count == 14
+    assert count == 15
     assert result["valid"] is True
 
 
@@ -55,7 +55,7 @@ def test_streamable_http(project: Path) -> None:
     finally:
         proc.terminate()
         proc.wait(10)
-    assert count == 14
+    assert count == 15
     assert result["scenes"] == 2
 
 

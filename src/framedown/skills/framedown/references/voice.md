@@ -37,3 +37,19 @@ Front matter `voice:` sets the source-language voice, `voices: {es: …}` the ot
 - Captions: `<output>.<lang>.srt` and `.vtt` are written next to the video; `captions: burn`
   draws them into the frames, `captions: off` disables them. `FD-W302` flags cues faster than
   17 characters per second — shorten the narration or lengthen the scene.
+
+## Other languages
+
+List output languages in the front matter (`languages: [es, en]`, `voices: {en: …}`). Texts for
+each language live in `i18n/<lang>.yaml`:
+
+1. `translate(path, to=["en"])` returns, per language, the `pending` entries `{id, kind, source}`.
+2. Translate each `source` yourself — keep the meaning short enough for the scene, keep inline
+   Markdown markers (`*`, `**`, backticks) — and call
+   `apply_translations(path, lang="en", entries=[{id, text}, …])`.
+3. Entries with `origin: human`, or edited by hand, are never overwritten.
+
+Render with `render(path, lang=["es", "en"])` (one file per language: `video.es.mp4`, …) or
+`mode="tracks"` for one MP4 with an audio and subtitle track per language — that needs
+`sync: longest`, which gives every language the longest scene durations (`FD-E401` otherwise).
+Missing entries fall back to the source text (`FD-W401`).
