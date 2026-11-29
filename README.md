@@ -17,6 +17,7 @@ Write Markdown, render video. Marp-style scenes become MP4/WebM/GIF with animati
 | 4 | Multilingual: `i18n/<lang>.yaml` catalogs, translator plugins, `translate`, per-language files or audio/subtitle tracks, `sync: longest` | ✅ done |
 | 5 | Quality: deterministic BeginFrame capture, parallel workers, live preview, `framedown tui`, pinned Docker image | ✅ done |
 | 6 | Content: code steps, Mermaid flowcharts, `line`/`donut`/`mermaid`/`quote`/`split` layouts, embedded video clips, Ken Burns, Marp import/export, plugin guide | ✅ done |
+| 7 | Docs: user guide (`docs/guide.md`) and example videos (`examples/`) | 🚧 in progress |
 
 ## Requirements
 

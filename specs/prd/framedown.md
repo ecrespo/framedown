@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | Status | Approved (owner pre-approval, 2026-11-28) |
-| Version | 1.4 |
+| Version | 1.5 |
 | Owner | framedown maintainers |
 | Constitution | `specs/constitution.md` v1.1 |
 | Related | `specs/api/framedown-api-v1.md`, `specs/technical/framedown-architecture.md`, `specs/data-model/framedown-schema.md` |
@@ -68,6 +68,7 @@ verification loop (validate → plan → check → snapshot → render).
 | 4 · Multilingual | 0.4 | `i18n/<lang>.yaml`, `translate` (translator plugins; MCP: the agent translates), voices per language, `sync: longest`, `files` and `tracks` output modes |
 | 5 · Quality | 0.5 | BeginFrame deterministic capture on Linux, parallel workers, live preview server, Docker image |
 | 6 · 1.0 | 1.0 | Marp import, Marp export, Mermaid diagrams, animated code steps, embedded video, Ken Burns, layouts `line`/`donut`/`mermaid`/`quote`/`split`, plugin docs |
+| 7 · Docs | 1.0 | User guide (`docs/guide.md`), example projects under `examples/` (framedown tour, feature showcase, multilingual tracks, Marp deck), README links |
 
 ### 5.2 Out of scope
 - A graphical timeline editor or WYSIWYG authoring.
@@ -312,6 +313,17 @@ outcome. Exact grammars, defaults and error codes are normative in the API spec.
 | REQ-SEC-003 | MUST | 3 | IF a TTS or translator plugin declares `cloud = True` and `allow_cloud` is not enabled in `framedown.toml` or with `--allow-cloud`, THEN THE SYSTEM SHALL refuse to use it with `FD-E502`. |
 | REQ-SEC-004 | MUST | 1 | WHILE `allow_scripts` is false (default), THE SYSTEM SHALL remove `<script>` elements and `on*=` attributes from raw HTML in scenes and emit warning `FD-W105`. |
 
+### 6.19 DOC — User guide and examples
+
+| ID | Pri | Ph | Acceptance criterion |
+| --- | --- | --- | --- |
+| REQ-DOC-001 | MUST | 7 | THE SYSTEM SHALL ship `docs/guide.md` with sections on installing, writing a video, checking it, rendering, narration and captions, several languages, Marp, and the examples; every `framedown <command>` the guide cites SHALL be a CLI command, and every `--option` cited with it SHALL be an option of that command. |
+| REQ-DOC-002 | MUST | 7 | Every fenced `markdown` block in `docs/guide.md` that starts with front matter containing `framedown:` SHALL pass `validate` with no errors. |
+| REQ-DOC-003 | MUST | 7 | THE SYSTEM SHALL ship `examples/<id>/` projects whose `video.md` passes `validate` and `check` with no errors and references only files inside its own directory, and `examples/README.md` SHALL list every example with the command that renders it. |
+| REQ-DOC-004 | MUST | 7 | `examples/01-framedown-tour/video.md` SHALL be a narrated video about using framedown with scenes on installing, writing the `.md`, validating and snapshotting, rendering, captions and languages; its `i18n/es.yaml` SHALL have a current, non-empty text for every translatable element; WHEN it is rendered with `--lang en,es --tts tone`, THE SYSTEM SHALL write one MP4, one SRT and one VTT per language. |
+| REQ-DOC-005 | MUST | 7 | `examples/04-marp-deck/deck.md` SHALL be a Marp deck that `framedown import marp` converts into a file that passes `validate`, and `README.md` SHALL link to `docs/guide.md` and `examples/`. |
+| REQ-DOC-006 | SHOULD | 7 | THE SYSTEM's examples SHALL together use every built-in layout, code steps, a Mermaid diagram, Ken Burns, burned captions and the `tracks` output mode. |
+
 ## 7. Non-functional requirements
 
 | ID | Pri | Ph | Criterion |
@@ -362,6 +374,7 @@ Observability: structured log records (JSON with `--log-json`) carrying `event`,
 
 | Date | Version | Change |
 | --- | --- | --- |
+| 2026-11-29 | 1.5 | Delta `changes/2026-11-guide-examples` folded: Phase 7 · Docs, REQ-DOC-001…006. |
 | 2026-11-28 | 1.4 | Delta `changes/2026-11-mcp-agent-translation` folded: MCP sampling (deprecated, SEP-2577) replaced by agent translation + `apply_translations`. |
 | 2026-11-28 | 1.3 | Delta `changes/2026-11-kokoro-plugin` folded: Kokoro moves to the separate `framedown-kokoro` package; `voice` extra removed; REQ-AUD-008. |
 | 2026-11-28 | 1.2 | Delta `changes/2026-11-mcp-container` folded: Phase 2b, REQ-CTR-001…005. |
