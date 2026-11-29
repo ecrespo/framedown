@@ -177,6 +177,8 @@ def render(
     workers: Annotated[int, typer.Option(min=1, help="Parallel browser workers.")] = 1,
     fps: Annotated[int | None, typer.Option(min=1, max=120, help="Override the frame rate.")] = None,
     size: Annotated[str | None, typer.Option(help="Override the size (16:9, 9:16, 1:1, WxH).")] = None,
+    lang: Annotated[str | None, typer.Option(help="Output language(s), comma-separated.")] = None,
+    mode: Annotated[str, typer.Option(help="files (one video per language) or tracks (one file).")] = "files",
     tts: Annotated[str | None, typer.Option(help="TTS engine for narration (auto, tone, kokoro, …).")] = None,
     allow_cloud: Annotated[bool, typer.Option(help="Allow cloud TTS/translation engines.")] = False,
     as_json: JsonFlag = False,
@@ -184,6 +186,9 @@ def render(
     """Render the video to a file."""
     if quality not in {"draft", "final"}:
         raise typer.BadParameter("expected draft or final", param_hint="--quality")
+    if mode not in {"files", "tracks"}:
+        raise typer.BadParameter("expected files or tracks", param_hint="--mode")
+    langs = _langs(lang) if lang else None
     video = _overrides(_load(file), fps, size)
     console = _err_console()
 
@@ -194,6 +199,8 @@ def render(
                 output=output,
                 quality=quality,  # type: ignore[arg-type]
                 workers=workers,
+                langs=langs,
+                mode=mode,  # type: ignore[arg-type]
                 tts=tts,
                 allow_cloud=allow_cloud,
             )
@@ -210,6 +217,8 @@ def render(
                 quality=quality,  # type: ignore[arg-type]
                 workers=workers,
                 progress=on_progress,
+                langs=langs,
+                mode=mode,  # type: ignore[arg-type]
                 tts=tts,
                 allow_cloud=allow_cloud,
             )

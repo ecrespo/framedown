@@ -24,7 +24,7 @@ from framedown.plugins import available, get, get_layout, get_theme
 from framedown.render import BrowserSession, ProgressCallback, ProgressEvent, capture_frames, in_thread
 from framedown.render.snapshot import resolve_times, take_snapshots
 from framedown.security import check_limits, confine
-from framedown.spec.errors import FormatError, FramedownError
+from framedown.spec.errors import FormatError, FramedownError, RenderError
 from framedown.spec.models import CaptionCue, Diagnostic, Timeline, Video
 from framedown.timeline import build_timeline
 from framedown.tts import select_engine
@@ -146,14 +146,18 @@ def check_lang(video: Video, lang: str | None) -> str:
 
 
 def plan(
-    video: Video, *, lang: str | None = None, narration: Mapping[str, NarrationAudio] | None = None
+    video: Video,
+    *,
+    lang: str | None = None,
+    narration: Mapping[str, NarrationAudio] | None = None,
+    durations: Mapping[str, float] | None = None,
 ) -> Timeline:
     """Timeline of ``video``; with ``narration`` audio, ``duration: auto`` scenes fit their speech."""
     output_lang = check_lang(video, lang)
     errors = check_plugins(video)
     if errors:
         raise FormatError(errors)
-    timeline, _ = build_timeline(video, narration=narration, lang=output_lang)
+    timeline, _ = build_timeline(video, narration=narration, lang=output_lang, durations=durations)
     return timeline
 
 
@@ -361,12 +365,179 @@ def snapshot(
         )
 
 
+@dataclass
+class _Language:
+    """Everything one output language needs before frames are captured."""
+
+    lang: str
+    video: Video
+    narration: dict[str, NarrationAudio]
+    diagnostics: list[Diagnostic]
+    timeline: Timeline | None = None
+    cues: list[CaptionCue] = field(default_factory=list)
+
+
+def _languages(
+    video: Video,
+    langs: Sequence[str],
+    config: Config,
+    *,
+    tts: str | None,
+    allow_cloud: bool,
+    progress: ProgressCallback | None,
+) -> list[_Language]:
+    """Localize, synthesize and time every language; apply ``sync: longest`` (REQ-TL-007)."""
+    prepared: list[_Language] = []
+    for lang in langs:
+        local, diagnostics = localize(video, lang)
+        if progress and has_narration(local, lang):
+            progress(ProgressEvent(stage="audio", frame=0, frames=0, message=lang))
+        narration, found = fill_timings(local, _narration(local, config, lang, tts, allow_cloud), lang)
+        prepared.append(_Language(lang, local, narration, diagnostics + found))
+    for item in prepared:
+        item.timeline = plan(item.video, lang=item.lang, narration=item.narration)
+    if video.sync == "longest" and len(prepared) > 1:
+        durations = {
+            scene.id: max(_scene_duration(item, scene.id) for item in prepared) for scene in video.scenes
+        }
+        for item in prepared:
+            item.timeline = plan(item.video, lang=item.lang, narration=item.narration, durations=durations)
+    for item in prepared:
+        check_limits(_timeline(item), config)
+        item.cues = build_cues(_timeline(item).audio, lang=item.lang) if video.captions != "off" else []
+        item.diagnostics += cue_findings(item.cues)
+    return prepared
+
+
+def _timeline(item: _Language) -> Timeline:
+    if item.timeline is None:  # pragma: no cover - always planned first
+        raise RenderError(f"internal: language {item.lang} was not planned")
+    return item.timeline
+
+
+def _scene_duration(item: _Language, scene_id: str) -> float:
+    return next(s.duration for s in _timeline(item).scenes if s.id == scene_id)
+
+
+def plan_languages(
+    video: Video,
+    langs: Sequence[str],
+    *,
+    tts: str | None = None,
+    allow_cloud: bool = False,
+    config: Config | None = None,
+) -> dict[str, Timeline]:
+    """Timelines of several languages, with narration and ``sync: longest`` applied."""
+    config = config or load_config(_base_dir(video))
+    for lang in langs:
+        check_lang(video, lang)
+    items = _languages(video, langs, config, tts=tts, allow_cloud=allow_cloud, progress=None)
+    return {item.lang: item.timeline for item in items if item.timeline is not None}
+
+
+def _capture(
+    video: Video,
+    timeline: Timeline,
+    config: Config,
+    target: Path,
+    tmp: Path,
+    *,
+    cues: Sequence[CaptionCue],
+    quality: Quality,
+    progress: ProgressCallback | None,
+    cancel: threading.Event | None,
+) -> None:
+    if progress:
+        progress(ProgressEvent(stage="compile", frame=0, frames=timeline.frames))
+    html = _build(video, timeline, config, tmp, cues)
+
+    def work() -> None:
+        with (
+            BrowserSession(video.width, video.height) as session,
+            FrameEncoder(
+                target, fps=video.fps, width=video.width, height=video.height, quality=quality
+            ) as encoder,
+        ):
+            page = session.open(html)
+            capture_frames(
+                page,
+                range(timeline.frames),
+                fps=video.fps,
+                write=encoder.write,
+                progress=progress,
+                cancel=cancel,
+            )
+            if progress:
+                progress(ProgressEvent(stage="encode", frame=timeline.frames, frames=timeline.frames))
+
+    in_thread(work)
+
+
+def _soundtrack(item: _Language, config: Config, output: Path) -> Path:
+    timeline = _timeline(item)
+    music = item.video.music
+    return mix_audio(
+        timeline.audio,
+        duration=timeline.duration,
+        output=output,
+        music=music,
+        music_path=_resolver(item.video, config)(music.src) if music else None,
+    )
+
+
+def _render_file(
+    item: _Language,
+    config: Config,
+    target: Path,
+    captions_base: Path,
+    *,
+    quality: Quality,
+    progress: ProgressCallback | None,
+    cancel: threading.Event | None,
+) -> list[Path]:
+    timeline = _timeline(item)
+    with_audio = bool(timeline.audio or item.video.music) and target.suffix.lower() != ".gif"
+    with tempfile.TemporaryDirectory(prefix="framedown-") as tmp:
+        silent = Path(tmp) / f"video{target.suffix}" if with_audio else target
+        _capture(
+            item.video,
+            timeline,
+            config,
+            silent,
+            Path(tmp),
+            cues=item.cues,
+            quality=quality,
+            progress=progress,
+            cancel=cancel,
+        )
+        if with_audio:
+            soundtrack = _soundtrack(item, config, Path(tmp) / "audio.wav")
+            mux_audio(silent, soundtrack, target, duration=timeline.duration)
+    captions = write_captions(item.cues, captions_base, lang=item.lang) if item.cues else []
+    return [target, *captions]
+
+
+def _e401(video: Video) -> FormatError:
+    return FormatError(
+        [
+            Diagnostic(
+                code="FD-E401",
+                severity="error",
+                message="mode tracks with several languages requires `sync: longest` in the front matter",
+                file=video.source_path,
+            )
+        ]
+    )
+
+
 def render(
     video: Video,
     *,
     output: Path | None = None,
     quality: Quality = "final",
     workers: int = 1,
+    langs: Sequence[str] | None = None,
+    mode: Literal["files", "tracks"] = "files",
     progress: ProgressCallback | None = None,
     cancel: threading.Event | None = None,
     config: Config | None = None,
@@ -374,70 +545,57 @@ def render(
     tts: str | None = None,
     allow_cloud: bool = False,
 ) -> RenderResult:
-    """Render ``video`` to a file (MP4 by default) and return the written paths.
+    """Render ``video`` and return the written paths (video files, then their subtitles).
 
-    Narration is synthesized with ``tts`` (default: ``[tts] engine`` in framedown.toml, ``auto``)
-    and mixed with the music into one audio stream; GIF output has no audio.
+    ``langs`` renders several languages: ``mode="files"`` writes ``<stem>.<lang>.<ext>`` each;
+    ``mode="tracks"`` one file with an audio and a subtitle stream per language. Narration is
+    synthesized with ``tts`` (``--tts`` > front matter ``tts`` > ``[tts] engine``); GIF has no audio.
     """
+    languages = [check_lang(video, x) for x in (langs or [lang or video.lang])]
+    if mode == "tracks" and len(languages) > 1 and video.sync != "longest":
+        raise _e401(video)
     if quality == "draft":
         width, height = draft_size(video.width, video.height)
         video = Video.model_validate({**video.model_dump(), "width": width, "height": height})
     config = config or load_config(_base_dir(video))
-    output_lang = check_lang(video, lang)
-    video, localized = localize(video, output_lang)
-    if progress and has_narration(video, output_lang):
-        progress(ProgressEvent(stage="audio", frame=0, frames=0))
-    narration, diagnostics = fill_timings(
-        video, _narration(video, config, output_lang, tts, allow_cloud), output_lang
-    )
-    diagnostics = localized + diagnostics
-    config, timeline = _prepare(video, config, output_lang, narration)
-    cues = build_cues(timeline.audio, lang=output_lang) if video.captions != "off" else []
-    diagnostics += cue_findings(cues)
-    base = _base_dir(video)
-    target = confine(output or Path(f"{_stem(video)}.mp4"), config.root, base=base)
-    with_audio = bool(timeline.audio or video.music) and target.suffix.lower() != ".gif"
-    with tempfile.TemporaryDirectory(prefix="framedown-") as tmp:
-        if progress:
-            progress(ProgressEvent(stage="compile", frame=0, frames=timeline.frames))
-        html = _build(video, timeline, config, Path(tmp), cues)
-        silent = Path(tmp) / f"video{target.suffix}" if with_audio else target
-
-        def work() -> None:
-            with (
-                BrowserSession(video.width, video.height) as session,
-                FrameEncoder(
-                    silent, fps=video.fps, width=video.width, height=video.height, quality=quality
-                ) as encoder,
-            ):
-                page = session.open(html)
-                capture_frames(
-                    page,
-                    range(timeline.frames),
-                    fps=video.fps,
-                    write=encoder.write,
-                    progress=progress,
-                    cancel=cancel,
-                )
-                if progress:
-                    progress(ProgressEvent(stage="encode", frame=timeline.frames, frames=timeline.frames))
-
-        in_thread(work)
-        if with_audio:
-            music_path = _resolver(video, config)(video.music.src) if video.music else None
-            soundtrack = mix_audio(
-                timeline.audio,
-                duration=timeline.duration,
-                output=Path(tmp) / "audio.wav",
-                music=video.music,
-                music_path=music_path,
+    target = confine(output or Path(f"{_stem(video)}.mp4"), config.root, base=_base_dir(video))
+    items = _languages(video, languages, config, tts=tts, allow_cloud=allow_cloud, progress=progress)
+    outputs: list[Path] = []
+    if mode == "tracks" and len(items) > 1:
+        outputs = _render_tracks(items, config, target, quality=quality, progress=progress, cancel=cancel)
+    elif len(items) == 1:
+        outputs = _render_file(
+            items[0], config, target, target, quality=quality, progress=progress, cancel=cancel
+        )
+    else:
+        for item in items:
+            path = target.with_name(f"{target.stem}.{item.lang}{target.suffix}")
+            outputs += _render_file(
+                item, config, path, target, quality=quality, progress=progress, cancel=cancel
             )
-            mux_audio(silent, soundtrack, target, duration=timeline.duration)
-    outputs = [target, *(write_captions(cues, target, lang=output_lang) if cues else [])]
+    timelines = [item.timeline for item in items if item.timeline is not None]
     if progress:
-        progress(ProgressEvent(stage="done", frame=timeline.frames, frames=timeline.frames))
+        frames = timelines[-1].frames
+        progress(ProgressEvent(stage="done", frame=frames, frames=frames))
     return RenderResult(
-        outputs=outputs, duration=timeline.duration, frames=timeline.frames, diagnostics=diagnostics
+        outputs=outputs,
+        duration=max(t.duration for t in timelines),
+        frames=max(t.frames for t in timelines),
+        diagnostics=[d for item in items for d in item.diagnostics],
+    )
+
+
+def _render_tracks(
+    items: list[_Language],
+    config: Config,
+    target: Path,
+    *,
+    quality: Quality,
+    progress: ProgressCallback | None,
+    cancel: threading.Event | None,
+) -> list[Path]:
+    raise FormatError(
+        [Diagnostic(code="FD-E013", severity="error", message="mode tracks is not available yet")]
     )
 
 
