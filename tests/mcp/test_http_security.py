@@ -3,10 +3,10 @@
 from pathlib import Path
 
 import pytest
-from framedown.mcp.security import local_only
 from starlette.testclient import TestClient
 
 from framedown.mcp import create_server
+from framedown.mcp.security import local_only
 
 INIT = {
     "jsonrpc": "2.0",
@@ -49,3 +49,11 @@ def test_explicit_host_is_allowed(project: Path) -> None:
             client.post("/mcp", json=INIT, headers={**HEADERS, "Host": "mcp.internal:8000"}).status_code
             == 200
         )
+
+
+def test_extra_hosts_for_bind_addresses() -> None:
+    from framedown.mcp.security import extra_hosts
+
+    assert extra_hosts("127.0.0.1") == []
+    assert extra_hosts("0.0.0.0") == []  # noqa: S104 - container bind; clients still use localhost
+    assert extra_hosts("mcp.internal") == ["mcp.internal"]

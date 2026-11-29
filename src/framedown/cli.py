@@ -428,7 +428,12 @@ def mcp(
             raise DependencyError('the MCP server needs the extra: pip install "framedown[mcp]"') from None
         server = create_server(root)
         if http:
-            server.run(transport="http", host=host, port=port, show_banner=False)
+            from framedown.mcp.security import extra_hosts, local_only  # noqa: PLC0415
+
+            extra = extra_hosts(host)
+            server.run(
+                transport="http", host=host, port=port, show_banner=False, middleware=local_only(extra)
+            )
         else:
             server.run(transport="stdio", show_banner=False)
 
