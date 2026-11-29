@@ -1,0 +1,87 @@
+"""Audio mix (narration + music with ducking) and mux into the video (technical design §3.6)."""
+
+from collections.abc import Sequence
+from pathlib import Path
+
+from framedown.encode.ffmpeg import run_ffmpeg
+from framedown.spec.models import Clip, Music
+from framedown.tts.base import SAMPLE_RATE
+
+FORMAT = f"aresample={SAMPLE_RATE},aformat=sample_fmts=fltp:channel_layouts=mono"
+DUCK = "sidechaincompress=threshold=0.02:ratio=8:attack=20:release=300"
+
+
+def _samples(seconds: float) -> int:
+    return round(seconds * SAMPLE_RATE)
+
+
+def mix_graph(clips: Sequence[Clip], music: Music | None, duration: float) -> str:
+    """ffmpeg ``-filter_complex`` graph: inputs are the clips in order, then the looped music."""
+    total = _samples(duration)
+    end = f"apad=whole_len={total},atrim=end_sample={total}"
+    parts: list[str] = []
+    for i, clip in enumerate(clips):
+        parts.append(f"[{i}:a]{FORMAT},adelay=delays={_samples(clip.start)}S:all=1[n{i}]")
+    narration = ""
+    if clips:
+        labels = "".join(f"[n{i}]" for i in range(len(clips)))
+        parts.append(f"{labels}amix=inputs={len(clips)}:normalize=0:duration=longest,{end}[narr]")
+        narration = "[narr]"
+    if music is None:
+        parts.append(f"{narration}anull[out]" if clips else f"anullsrc=r={SAMPLE_RATE}:cl=mono,{end}[out]")
+        return ";".join(parts)
+    fade = min(music.fade_out, duration)
+    parts.append(
+        f"[{len(clips)}:a]{FORMAT},atrim=end_sample={total},{end},volume={music.volume:g},"
+        f"afade=t=out:st={duration - fade:.6f}:d={fade:.6f}[mus]"
+    )
+    if not clips:
+        parts.append("[mus]anull[out]")
+        return ";".join(parts)
+    parts.append("[narr]asplit=2[voice][key]")
+    parts.append(f"[mus][key]{DUCK}[ducked]")
+    parts.append(f"[voice][ducked]amix=inputs=2:normalize=0:duration=first,{end}[out]")
+    return ";".join(parts)
+
+
+def mix_audio(
+    clips: Sequence[Clip],
+    *,
+    duration: float,
+    output: Path,
+    music: Music | None = None,
+    music_path: Path | None = None,
+) -> Path:
+    """Write the full soundtrack as a 48 kHz mono PCM16 WAV of exactly ``duration`` seconds."""
+    args: list[str] = []
+    for clip in clips:
+        args += ["-i", clip.src]
+    if music is not None:
+        if music_path is None:
+            raise ValueError("music_path is required with music")
+        args += ["-stream_loop", "-1", "-i", str(music_path)]
+    args += ["-filter_complex", mix_graph(clips, music, duration), "-map", "[out]"]
+    args += ["-c:a", "pcm_s16le", "-ar", str(SAMPLE_RATE), "-ac", "1", str(output)]
+    run_ffmpeg(args)
+    return output
+
+
+def audio_codec_args(output: Path) -> list[str]:
+    if output.suffix.lower() == ".webm":
+        return ["-c:a", "libopus", "-b:a", "128k", "-ar", str(SAMPLE_RATE)]
+    return ["-c:a", "aac", "-b:a", "192k", "-ar", str(SAMPLE_RATE)]
+
+
+def mux_audio(video: Path, audio: Path, output: Path, *, duration: float) -> Path:
+    """Copy the video stream and add one encoded audio stream trimmed to ``duration``."""
+    args = ["-i", str(video), "-i", str(audio), "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy"]
+    args += audio_codec_args(output)
+    if output.suffix.lower() in {".mp4", ".mov"}:
+        args += ["-movflags", "+faststart"]
+    args += ["-t", f"{duration:.6f}", str(output)]
+    try:
+        run_ffmpeg(args)
+    except BaseException:
+        output.unlink(missing_ok=True)
+        raise
+    return output

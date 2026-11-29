@@ -2,12 +2,14 @@
 
 import tempfile
 import threading
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from importlib.resources import files
 from pathlib import Path
 from typing import Any, Literal
 
+from framedown.audio.mix import mix_audio, mux_audio
+from framedown.audio.narration import CACHE_DIR, NarrationAudio, has_narration, synthesize_narration
 from framedown.check import overflow_findings, static_findings
 from framedown.compile import compile_html, write_build
 from framedown.config import Config, load_config
@@ -21,6 +23,7 @@ from framedown.security import check_limits, confine
 from framedown.spec.errors import FormatError
 from framedown.spec.models import Diagnostic, Timeline, Video
 from framedown.timeline import build_timeline
+from framedown.tts import select_engine
 
 Quality = Literal["draft", "final"]
 
@@ -123,13 +126,16 @@ def check_lang(video: Video, lang: str | None) -> str:
     return lang
 
 
-def plan(video: Video, *, lang: str | None = None) -> Timeline:
+def plan(
+    video: Video, *, lang: str | None = None, narration: Mapping[str, NarrationAudio] | None = None
+) -> Timeline:
+    """Timeline of ``video``; with ``narration`` audio, ``duration: auto`` scenes fit their speech."""
     output_lang = check_lang(video, lang)
     errors = check_plugins(video)
     if errors:
         raise FormatError(errors)
-    timeline, _ = build_timeline(video)
-    return timeline.model_copy(update={"lang": output_lang})
+    timeline, _ = build_timeline(video, narration=narration, lang=output_lang)
+    return timeline
 
 
 def plan_json(timeline: Timeline) -> dict[str, Any]:
@@ -141,11 +147,26 @@ def draft_size(width: int, height: int) -> tuple[int, int]:
     return max(16, width // 4 * 2), max(16, height // 4 * 2)
 
 
-def _prepare(video: Video, config: Config | None, lang: str | None = None) -> tuple[Config, Timeline]:
+def _prepare(
+    video: Video,
+    config: Config | None,
+    lang: str | None = None,
+    narration: Mapping[str, NarrationAudio] | None = None,
+) -> tuple[Config, Timeline]:
     config = config or load_config(_base_dir(video))
-    timeline = plan(video, lang=lang)
+    timeline = plan(video, lang=lang, narration=narration)
     check_limits(timeline, config)
     return config, timeline
+
+
+def _narration(
+    video: Video, config: Config, lang: str, tts: str | None, allow_cloud: bool
+) -> dict[str, NarrationAudio]:
+    """Synthesize (or reuse cached) narration for ``lang``; no engine is needed without narration."""
+    if not has_narration(video, lang):
+        return {}
+    engine = select_engine(tts or config.tts.engine, allow_cloud=allow_cloud or config.security.allow_cloud)
+    return synthesize_narration(video, lang=lang, engine=engine, cache_dir=config.root / CACHE_DIR)
 
 
 def _resolver(video: Video, config: Config) -> Callable[[str], Path]:
@@ -278,24 +299,37 @@ def render(
     cancel: threading.Event | None = None,
     config: Config | None = None,
     lang: str | None = None,
+    tts: str | None = None,
+    allow_cloud: bool = False,
 ) -> RenderResult:
-    """Render ``video`` to a file (MP4 by default) and return the written paths."""
+    """Render ``video`` to a file (MP4 by default) and return the written paths.
+
+    Narration is synthesized with ``tts`` (default: ``[tts] engine`` in framedown.toml, ``auto``)
+    and mixed with the music into one audio stream; GIF output has no audio.
+    """
     if quality == "draft":
         width, height = draft_size(video.width, video.height)
         video = Video.model_validate({**video.model_dump(), "width": width, "height": height})
-    config, timeline = _prepare(video, config, lang)
+    config = config or load_config(_base_dir(video))
+    output_lang = check_lang(video, lang)
+    if progress and has_narration(video, output_lang):
+        progress(ProgressEvent(stage="audio", frame=0, frames=0))
+    narration = _narration(video, config, output_lang, tts, allow_cloud)
+    config, timeline = _prepare(video, config, output_lang, narration)
     base = _base_dir(video)
     target = confine(output or Path(f"{_stem(video)}.mp4"), config.root, base=base)
+    with_audio = bool(timeline.audio or video.music) and target.suffix.lower() != ".gif"
     with tempfile.TemporaryDirectory(prefix="framedown-") as tmp:
         if progress:
             progress(ProgressEvent(stage="compile", frame=0, frames=timeline.frames))
         html = _build(video, timeline, config, Path(tmp))
+        silent = Path(tmp) / f"video{target.suffix}" if with_audio else target
 
         def work() -> None:
             with (
                 BrowserSession(video.width, video.height) as session,
                 FrameEncoder(
-                    target, fps=video.fps, width=video.width, height=video.height, quality=quality
+                    silent, fps=video.fps, width=video.width, height=video.height, quality=quality
                 ) as encoder,
             ):
                 page = session.open(html)
@@ -311,6 +345,16 @@ def render(
                     progress(ProgressEvent(stage="encode", frame=timeline.frames, frames=timeline.frames))
 
         in_thread(work)
+        if with_audio:
+            music_path = _resolver(video, config)(video.music.src) if video.music else None
+            soundtrack = mix_audio(
+                timeline.audio,
+                duration=timeline.duration,
+                output=Path(tmp) / "audio.wav",
+                music=video.music,
+                music_path=music_path,
+            )
+            mux_audio(silent, soundtrack, target, duration=timeline.duration)
     if progress:
         progress(ProgressEvent(stage="done", frame=timeline.frames, frames=timeline.frames))
     return RenderResult(outputs=[target], duration=timeline.duration, frames=timeline.frames)
