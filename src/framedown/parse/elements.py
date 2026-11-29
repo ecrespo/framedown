@@ -1,5 +1,6 @@
 """Markdown blocks of one scene → elements (REQ-PARSE-002, API §A.5)."""
 
+import math
 import re
 from dataclasses import dataclass, field
 from pathlib import PurePosixPath
@@ -139,7 +140,10 @@ class _Builder:
             attrs = parse_attr_tokens(image["attrs"]) if image["attrs"] else None
             src = image["src"]
             kind = "video" if PurePosixPath(src).suffix.lower() in VIDEO_EXTENSIONS else "image"
-            self.add(kind=kind, line=line, src=src, alt=image["alt"], **self.common(attrs, line))
+            extra = self.common(attrs, line)
+            if kind == "video":
+                self.check_video(extra.get("attrs", {}), line)
+            self.add(kind=kind, line=line, src=src, alt=image["alt"], **extra)
             return
         text, attrs = split_trailing_attrs(inline.content)
         self.add(
@@ -207,6 +211,21 @@ class _Builder:
             text=token.content,
             **extra,
         )
+
+    def check_video(self, values: dict[str, str], line: int) -> None:
+        """API A.5.4: ``start`` ≥ 0, ``duration`` > 0, ``muted``/``loop`` flags; else FD-E013."""
+        for key, positive in (("start", False), ("duration", True)):
+            if key in values:
+                try:
+                    number = float(values[key])
+                    if number < 0 or (positive and number == 0) or not math.isfinite(number):
+                        raise ValueError
+                except ValueError:
+                    bound = "> 0" if positive else "≥ 0"
+                    self.diag("FD-E013", f"invalid {key}={values[key]!r}; expected seconds {bound}", line)
+        for key in ("muted", "loop"):
+            if key in values and values[key] not in {"true", "false"}:
+                self.diag("FD-E013", f"invalid {key}={values[key]!r}; it is a flag", line)
 
     def steps(self, raw: str, source: str, line: int) -> list[tuple[int, int]]:
         """``"1-3,5"`` → ``[(1, 3), (5, 5)]``; ranges outside the block fail with FD-E007."""

@@ -151,6 +151,7 @@ def build_timeline(
     for i, scene in enumerate(video.scenes):
         scenes[i], scene_animations = schedule_scene(scene, scenes[i], fps)
         animations.extend(scene_animations)
+    audio += video_clips(video, scenes)
     timeline = Timeline(
         title=video.title,
         width=video.width,
@@ -164,3 +165,29 @@ def build_timeline(
         audio=audio,
     )
     return timeline, diagnostics
+
+
+def video_clips(video: Video, scenes: list[SceneTiming]) -> list[Clip]:
+    """Audio of unmuted video elements (API A.5.4), from their enter start to the scene's end."""
+    clips: list[Clip] = []
+    for scene, timing in zip(video.scenes, scenes, strict=True):
+        for element in scene.elements:
+            if element.kind != "video" or element.src is None or element.attrs.get("muted") == "true":
+                continue
+            enter = next((t for t in timing.elements if t.id == element.id), None)
+            start = enter.start if enter else timing.start
+            available = timing.visible_end - start
+            wanted = float(element.attrs.get("duration", available))
+            duration = min(wanted, available)
+            if duration <= 0:
+                continue
+            clips.append(
+                Clip(
+                    kind="video-audio",
+                    src=element.src,
+                    start=start,
+                    duration=duration,
+                    offset=float(element.attrs.get("start", 0)),
+                )
+            )
+    return clips

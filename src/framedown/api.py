@@ -19,6 +19,7 @@ from framedown.export import write_composition, write_player
 from framedown.i18n.apply import localize
 from framedown.i18n.translate import CatalogUpdate, translate_video
 from framedown.i18n.translators import select_translator
+from framedown.media.video import has_audio
 from framedown.parse.loader import load, loads, parse_document
 from framedown.plugins import available, get, get_layout, get_theme
 from framedown.render import BrowserSession, ProgressCallback, ProgressEvent, capture_frames, in_thread
@@ -26,7 +27,7 @@ from framedown.render.snapshot import resolve_times, take_snapshots
 from framedown.render.workers import capture_parallel
 from framedown.security import check_limits, confine
 from framedown.spec.errors import FormatError, FramedownError, RenderError
-from framedown.spec.models import CaptionCue, Diagnostic, Timeline, Video
+from framedown.spec.models import CaptionCue, Clip, Diagnostic, Timeline, Video
 from framedown.timeline import build_timeline
 from framedown.tts import select_engine
 
@@ -209,10 +210,24 @@ def _resolver(video: Video, config: Config) -> Callable[[str], Path]:
     return lambda src: confine(src, config.root, base=base)
 
 
+VIDEO_CACHE = Path(".framedown") / "cache" / "video"
+
+
+def _frames_cache(config: Config) -> Path:
+    return config.root / VIDEO_CACHE
+
+
 def _build(
     video: Video, timeline: Timeline, config: Config, out_dir: Path, captions: Sequence[CaptionCue] = ()
 ) -> Path:
-    path, _ = write_build(video, timeline, out_dir, resolve=_resolver(video, config), captions=captions)
+    path, _ = write_build(
+        video,
+        timeline,
+        out_dir,
+        resolve=_resolver(video, config),
+        captions=captions,
+        cache_dir=_frames_cache(config),
+    )
     return path
 
 
@@ -302,7 +317,9 @@ def preview_page(path: Path, *, lang: str | None = None) -> str:
     video = load(path)
     video, _ = localize(video, check_lang(video, lang))
     config, timeline = _prepare(video, None, lang)
-    return compile_html(video, timeline, resolve=_resolver(video, config)).html
+    return compile_html(
+        video, timeline, resolve=_resolver(video, config), cache_dir=_frames_cache(config)
+    ).html
 
 
 @dataclass(frozen=True)
@@ -340,11 +357,15 @@ def export(
     config, timeline = _prepare(video, config)
     target = confine(output or Path(f"{_stem(video)}-{format}"), config.root, base=_base_dir(video))
     if format == "html":
-        page = compile_html(video, timeline, resolve=_resolver(video, config)).html
+        page = compile_html(
+            video, timeline, resolve=_resolver(video, config), cache_dir=_frames_cache(config)
+        ).html
         return write_player(page, target)
     if format == "hyperframes":
         resolve = _resolver(video, config)
-        page = compile_html(video, timeline, resolve=resolve, host="hyperframes").html
+        page = compile_html(
+            video, timeline, resolve=resolve, host="hyperframes", cache_dir=_frames_cache(config)
+        ).html
         return write_composition(page, video, timeline, target, resolve)
     raise FormatError(
         [
@@ -502,12 +523,21 @@ def _capture(
 def _soundtrack(item: _Language, config: Config, output: Path) -> Path:
     timeline = _timeline(item)
     music = item.video.music
+    resolve = _resolver(item.video, config)
+    clips: list[Clip] = []
+    for clip in timeline.audio:
+        if clip.kind != "video-audio":
+            clips.append(clip)
+            continue
+        path = resolve(clip.src)
+        if has_audio(path):
+            clips.append(clip.model_copy(update={"src": str(path)}))
     return mix_audio(
-        timeline.audio,
+        clips,
         duration=timeline.duration,
         output=output,
         music=music,
-        music_path=_resolver(item.video, config)(music.src) if music else None,
+        music_path=resolve(music.src) if music else None,
     )
 
 

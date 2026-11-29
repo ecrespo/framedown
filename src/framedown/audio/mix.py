@@ -23,7 +23,8 @@ def mix_graph(clips: Sequence[Clip], music: Music | None, duration: float) -> st
     end = f"apad=whole_len={total},atrim=end_sample={total}"
     parts: list[str] = []
     for i, clip in enumerate(clips):
-        parts.append(f"[{i}:a]{FORMAT},adelay=delays={_samples(clip.start)}S:all=1[n{i}]")
+        gain = f",volume={clip.volume:g}" if clip.volume != 1 else ""
+        parts.append(f"[{i}:a]{FORMAT}{gain},adelay=delays={_samples(clip.start)}S:all=1[n{i}]")
     narration = ""
     if clips:
         labels = "".join(f"[n{i}]" for i in range(len(clips)))
@@ -57,6 +58,8 @@ def mix_audio(
     """Write the full soundtrack as a 48 kHz mono PCM16 WAV of exactly ``duration`` seconds."""
     args: list[str] = []
     for clip in clips:
+        if clip.kind == "video-audio":  # a clip's sound: seek to its offset, keep its duration
+            args += ["-ss", f"{clip.offset:.6f}", "-t", f"{clip.duration:.6f}"]
         args += ["-i", clip.src]
     if music is not None:
         if music_path is None:

@@ -26,7 +26,8 @@ class="{{ extra }}{% for c in e.classes %} {{ c }}{% endfor %}" data-fd-id="{{ e
 {% elif e.kind == "image" %}
 <img {{ attrs(e, "fd-image") }} src="{{ asset(e.src) }}" alt="{{ e.alt }}">
 {% elif e.kind == "video" %}
-<img {{ attrs(e, "fd-video") }} data-fd-video="{{ e.src }}" alt="{{ e.alt }}">
+{% set frames = asset.frames(e) if asset.frames is defined else "" %}
+<img {{ attrs(e, "fd-video") }} data-fd-video="{{ e.src }}"{% if frames %} data-fd-frames="{{ frames }}"{% endif %} alt="{{ e.alt }}">
 {% elif e.kind == "table" %}
 <table {{ attrs(e, "fd-table") }}>
   <thead><tr>{% for h in e.table.header %}<th>{{ h }}</th>{% endfor %}</tr></thead>

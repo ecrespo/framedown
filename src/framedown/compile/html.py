@@ -1,8 +1,10 @@
 """Compile a Video + Timeline into a self-contained HTML page (technical design §3.4)."""
 
 import base64
+import contextlib
 import json
 import mimetypes
+import tempfile
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from html import escape as html_escape
@@ -11,10 +13,11 @@ from typing import Any
 
 from framedown.compile.sanitize import css_value, strip_scripts
 from framedown.layouts.base import render_scene
+from framedown.media.video import extract_frames
 from framedown.plugins import get_layout, get_theme
 from framedown.runtime import runtime_source
 from framedown.spec.errors import FormatError
-from framedown.spec.models import AnimationSpec, CaptionCue, Diagnostic, Style, Timeline, Video
+from framedown.spec.models import AnimationSpec, CaptionCue, Diagnostic, Element, Style, Timeline, Video
 
 BASE_REM_DIVISOR = 54
 IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg", ".avif"}
@@ -47,9 +50,12 @@ class _Compiler:
         video: Video,
         timeline: Timeline,
         resolve: Callable[[str], Path] | None,
+        *,
         host: str | None = None,
         captions: Sequence[CaptionCue] = (),
+        cache_dir: Path | None = None,
     ) -> None:
+        self.cache_dir = cache_dir
         self.host = host
         self.captions = list(captions)
         self.video = video
@@ -79,6 +85,42 @@ class _Compiler:
             else:
                 self._cache[src] = data_url(path)
         return self._cache[src]
+
+    def frames(self, element: Element) -> str:
+        """``data-fd-frames`` JSON of a video element: its pre-extracted frames (REQ-RND-008)."""
+        src = element.src or ""
+        path = self.resolve(src)
+        if not path.is_file():
+            self.asset(src)  # records FD-E012
+            return ""
+        timing = next(
+            (t for scene in self.timeline.scenes for t in scene.elements if t.id == element.id), None
+        )
+        scene = next((s for s in self.timeline.scenes if any(t.id == element.id for t in s.elements)), None)
+        start = timing.start if timing else 0.0
+        available = (scene.visible_end - start) if scene else self.timeline.duration
+        duration = min(float(element.attrs.get("duration", available)), available)
+        fps = self.video.fps
+        with contextlib.ExitStack() as stack:
+            cache = self.cache_dir or Path(
+                stack.enter_context(tempfile.TemporaryDirectory(prefix="framedown-frames-"))
+            )
+            frames = extract_frames(
+                path,
+                start=float(element.attrs.get("start", 0)),
+                duration=max(duration, 1 / fps),
+                fps=fps,
+                width=self.video.width,
+                cache_dir=cache,
+            )
+            srcs = [data_url(f) for f in frames]
+        spec = {
+            "start": round(start, 6),
+            "fps": fps,
+            "srcs": srcs,
+            "loop": element.attrs.get("loop") == "true",
+        }
+        return json.dumps(spec, separators=(",", ":"))
 
     def font_css(self) -> str:
         faces = []
@@ -146,7 +188,7 @@ class _Compiler:
         for z, (scene, timing) in enumerate(
             zip(self.video.scenes, self.timeline.scenes, strict=True), start=1
         ):
-            inner = render_scene(scene, self.video, self.theme, asset=self.asset)
+            inner = render_scene(scene, self.video, self.theme, asset=_Assets(self))
             inner, removed = strip_scripts(inner)
             for _ in range(removed):
                 self.diagnostics.append(
@@ -229,6 +271,19 @@ class _Compiler:
         return CompileResult(html=html, diagnostics=self.diagnostics)
 
 
+class _Assets:
+    """Template helper: ``asset(src)`` → data URL; ``asset.frames(element)`` → video frame JSON."""
+
+    def __init__(self, compiler: _Compiler) -> None:
+        self._compiler = compiler
+
+    def __call__(self, src: str) -> str:
+        return self._compiler.asset(src)
+
+    def frames(self, element: Element) -> str:
+        return self._compiler.frames(element)
+
+
 def compile_html(
     video: Video,
     timeline: Timeline,
@@ -236,11 +291,13 @@ def compile_html(
     resolve: Callable[[str], Path] | None = None,
     host: str | None = None,
     captions: Sequence[CaptionCue] = (),
+    cache_dir: Path | None = None,
 ) -> CompileResult:
     """Build the page. ``resolve`` maps a media reference to a file path (security hook);
     ``host`` names an external player that owns scene visibility (``"hyperframes"``);
-    ``captions`` are drawn in ``[data-fd-captions]`` when the video sets ``captions: burn``."""
-    return _Compiler(video, timeline, resolve, host, captions).build()
+    ``captions`` are drawn in ``[data-fd-captions]`` when the video sets ``captions: burn``;
+    ``cache_dir`` keeps extracted video frames between builds."""
+    return _Compiler(video, timeline, resolve, host=host, captions=captions, cache_dir=cache_dir).build()
 
 
 def write_build(video: Video, timeline: Timeline, out_dir: Path, **kwargs: Any) -> tuple[Path, CompileResult]:
