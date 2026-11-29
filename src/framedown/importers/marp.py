@@ -6,7 +6,8 @@
 - Directive comments: ``_class``, ``_transition``, ``_backgroundColor``, ``_backgroundImage``,
   ``_color`` become one framedown scene directive; the same keys without ``_`` also carry on to
   the following slides, as in Marp.
-- Any other HTML comment is a presenter note and becomes ``> [!SAY]`` narration.
+- Any other HTML comment is a presenter note and becomes ``> [!SAY]`` narration; a slide with
+  notes gets ``duration: auto``.
 - Image keywords (``bg``, ``fit``, ``w:300`` …) are removed from the alt text.
 Fenced code blocks are copied verbatim.
 """
@@ -162,6 +163,8 @@ def _convert_slide(lines: list[str], carried: dict[str, str]) -> list[str]:
         out.append(_IMAGE.sub(_image, line) if fence is None else line)
         i += 1
     directive = {**carried, **local}
+    if notes:  # the notes become narration: let the scene last as long as it (REQ-EXP-005)
+        directive["duration"] = "auto"
     while out and not out[0].strip():
         out.pop(0)
     while out and not out[-1].strip():
