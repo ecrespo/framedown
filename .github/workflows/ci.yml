@@ -93,7 +93,11 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v7
-      # no system ffmpeg on these runners: use the bundled binary of the `ffmpeg` extra
-      - run: uv sync --locked --extra mcp --extra preview --extra tui --extra ffmpeg
+      # the runtime tests compare frames with ffmpeg and ffprobe, which these runners lack
+      - if: runner.os == 'macOS'
+        run: brew install ffmpeg
+      - if: runner.os == 'Windows'
+        run: choco install ffmpeg -y --no-progress
+      - run: uv sync --locked --extra mcp --extra preview --extra tui
       - run: uv run playwright install chromium --only-shell
       - run: uv run pytest tests/runtime -m "not e2e"
