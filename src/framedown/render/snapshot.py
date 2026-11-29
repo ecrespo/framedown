@@ -3,7 +3,7 @@
 import re
 from pathlib import Path
 
-from framedown.render.session import BrowserSession, seek
+from framedown.render.session import BrowserSession, grab_png, seek
 from framedown.render.threads import in_thread
 from framedown.spec.errors import FormatError
 from framedown.spec.models import Diagnostic, Timeline
@@ -62,7 +62,7 @@ def take_snapshots(
             for t in times:
                 seek(page, t)
                 path = out_dir / f"{stem}-{_label(t)}.png"
-                path.write_bytes(page.screenshot(type="png", animations="allow", caret="hide", scale="css"))
+                path.write_bytes(grab_png(page))
                 paths.append(path)
         return paths
 

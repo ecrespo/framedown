@@ -466,6 +466,7 @@ def _capture(
                 write=encoder.write,
                 progress=progress,
                 cancel=cancel,
+                grab=session.grabber(page),
             )
             if progress:
                 progress(ProgressEvent(stage="encode", frame=timeline.frames, frames=timeline.frames))
