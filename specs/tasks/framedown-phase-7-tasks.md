@@ -50,6 +50,10 @@
 | 2026-11-29 | T-705 | red 83662dc → green bf19a13; REQ-EXP-005 added to the delta: imported slides with notes get `duration: auto` (594921b → fdf0bd5; phase 6 gate adjusted 340f48d) |
 | 2026-11-29 | T-706 | red 0649ce4 (render did not create the output folder) → fix 954aedd; 3 passed in 5 min |
 | 2026-11-29 | T-706 | rendered examples showed two bugs: media/Ken Burns images covered 60 % of the frame (db489a1 → 3cc856c) and punctuation tokens spaced in captions (4fb35ca → 7e7e309) |
-| 2026-11-29 | Security | review of phase 7 (Analyze): confined mkdir, Mermaid parsed after validate, constant importer directive, generated assets; Bandit, Gitleaks, pip-audit clean |
+| 2026-11-29 | T-707 | owner request (skills for Claude Code, Claude Desktop + zip, general): delta amended with REQ-SKL-005…007; red 7718194 → green dc83efe |
+| 2026-11-29 | Examples | owner feedback "los ejemplos 2 en adelante los veo cortos": showcase, water cycle and Marp deck lengthened (e505c8d) |
+| 2026-11-29 | T-706 | lengthened renders showed re-wrapped 42-character burned captions and code ligatures (`<!--` as an arrow): fixed with tests first (8df3c2e) |
+| 2026-11-29 | T-703 | owner request: the tour shows the skill with Claude Code and Claude Desktop (two scenes, Spanish catalog regenerated); REQ-DOC-004 updated |
+| 2026-11-29 | Security | review of phase 7 (Analyze): confined mkdir, Mermaid parsed after validate, constant importer directive, generated assets, skill build writes only under skills/; Bandit, Gitleaks, pip-audit clean |
 | 2026-11-29 | Gate | fast suite 516 passed; slow/e2e (`(slow or e2e) and not docker`) 21 passed + phase 6 Marp test fixed and re-run; `tools/traceability.py --phase 7` OK (133 MUST); `specs/SHIPPED_PHASE` = 7 |
 | 2026-11-29 | Videos | the four examples rendered with Kokoro into `examples/*/out/` (git-ignored) |

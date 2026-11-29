@@ -16,7 +16,7 @@ captions: on
 ## A video made with framedown
 # Markdown in, video out
 
-> [!SAY] This video was written in Markdown and rendered by framedown. In the next two minutes you will see how to make one yourself.
+> [!SAY] This video was written in Markdown and rendered by framedown. In the next few minutes you will see how to make one yourself, and how an AI agent can make one for you.
 
 ---
 
@@ -91,7 +91,29 @@ framedown translate video.md --to es
 framedown render video.md --lang en,es
 ```
 
-> [!SAY] Finally, add more languages. Translate fills a catalog that you can edit by hand. Render then writes one video and one set of subtitles per language. This tour exists in English and Spanish.
+> [!SAY] Then add more languages. Translate fills a catalog that you can edit by hand. Render then writes one video and one set of subtitles per language. This tour exists in English and Spanish.
+
+---
+
+<!-- layout: code, duration: auto, transition: slide 0.8 -->
+## Step 7 · Claude Code
+```bash
+framedown skills install
+claude mcp add framedown -- framedown mcp --root .
+claude "Make a one-minute video about our release"
+```
+
+> [!SAY] You can also let an AI agent do all of this. Install the framedown skill, and Claude Code learns the format and the review loop. Then just ask for a video. The agent writes the Markdown, validates it, looks at the snapshots and renders, following the same steps you just saw.
+
+---
+
+<!-- layout: list, duration: auto, transition: wipe 0.8 -->
+## Step 8 · Claude Desktop
+- Upload `framedown.zip`
+- Connect the server
+- Ask for video
+
+> [!SAY] In Claude Desktop, upload the skill as a zip file from the skills folder, and connect the framedown server. Then ask for the video in plain words. Claude shows you the frames it checked, and tells you where the finished video is.
 
 ---
 
@@ -99,4 +121,4 @@ framedown render video.md --lang en,es
 ## Your turn
 # Read docs/guide.md
 
-> [!SAY] Now it is your turn. The user guide and the examples folder have everything you need. Happy rendering!
+> [!SAY] Now it is your turn, by hand or with an agent. The user guide, the examples and the skills folder have everything you need. Happy rendering!

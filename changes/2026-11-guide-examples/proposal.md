@@ -50,6 +50,12 @@ how each host works: Claude Code (shell + optional MCP, installed under `~/.clau
 bundled in the package by `tools/build_skills.py`, which also builds the zip; `--check` and
 tests keep them in sync (REQ-SKL-005…007).
 
+## Amendment (2026-11-29, owner request): the tour shows the agent skills
+"En el ejemplo 01-framedown-tour incorpora el uso del skill usando un agente de IA, por ejemplo
+Claude Code o Claude Desktop." The tour gains two scenes: installing the skill and asking Claude
+Code for a video, and uploading `framedown.zip` plus connecting the server in Claude Desktop
+(REQ-DOC-004 updated).
+
 ## Out of scope
 No change to the Markdown format, CLI options, MCP, Python API or plugin protocols, other than the
 importer amendment above; no format bump. Rendered videos are build outputs; they are not committed (`.gitignore`).
