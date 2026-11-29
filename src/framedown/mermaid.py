@@ -16,7 +16,7 @@ EdgeKind = Literal["arrow", "line", "dotted", "thick"]
 
 FONT = 28.0
 PAD = 24.0
-RANK_GAP = 90.0
+RANK_GAP = 120.0
 NODE_GAP = 44.0
 MARGIN = 16.0
 UNSUPPORTED = {"subgraph", "end", "classdef", "class", "style", "linkstyle", "click", "direction"}

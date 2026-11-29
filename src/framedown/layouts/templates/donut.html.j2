@@ -1,0 +1,19 @@
+{% import "_macros.html.j2" as m %}
+<div class="fd-layout fd-layout-chart fd-layout-donut" data-layout="donut">
+  {{ m.kicker_headline(kicker, headline) }}
+  {% for e in body %}
+  {% if e.kind == "table" %}
+  <div {{ m.attrs(e, "fd-chart fd-donut") }}>
+    <svg viewBox="{{ view }}" preserveAspectRatio="xMidYMid meet" role="img" xmlns="http://www.w3.org/2000/svg">
+      <circle class="fd-donut-track" cx="450" cy="450" r="300"/>
+      {% for a in arcs %}
+      <path class="fd-stroke fd-arc" data-fd-arc="{{ e.id }}-a{{ loop.index }}" d="{{ a.path }}" pathLength="1" style="stroke: {{ a.color }}"/>
+      {% endfor %}
+    </svg>
+    <ul class="fd-legend fd-donut-legend">
+      {% for a in arcs %}<li><i style="background: {{ a.color }}"></i><span>{{ a.label }}</span><b>{{ a.percent }}</b></li>{% endfor %}
+    </ul>
+  </div>
+  {% else %}{{ m.element(e, asset, highlight) }}{% endif %}
+  {% endfor %}
+</div>

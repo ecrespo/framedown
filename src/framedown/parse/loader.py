@@ -70,7 +70,7 @@ class _Loader:
                 self.error("FD-E009", f"duplicate element id {element.id!r}", element.line, scene_id)
                 element_ids[element.id] = 0
         if layout in CHART_LAYOUTS:
-            self.check_chart(extraction.elements, scene_id, raw.line + first)
+            self.check_chart(extraction.elements, scene_id, raw.line + first, every=layout == "line")
         return {
             "id": scene_id,
             "index": index,
@@ -86,18 +86,20 @@ class _Loader:
             "extra": extra,
         }
 
-    def check_chart(self, elements: list[Any], scene_id: str, line: int) -> None:
+    def check_chart(self, elements: list[Any], scene_id: str, line: int, *, every: bool = False) -> None:
         tables = [e for e in elements if e.kind == "table" and e.table is not None]
         if not tables:
             self.error("FD-E013", "chart layouts need a two-column table", line, scene_id)
             return
         table = tables[0].table
         for row, row_line in zip(table.rows, table.row_lines, strict=True):
-            value = row[1] if len(row) > 1 else ""
-            try:
-                parse_number(value)
-            except ValueError:
-                self.error("FD-E006", f"chart value {value!r} is not a number", row_line, scene_id)
+            cells = row[1:4] if every else row[1:2]
+            for value in cells or [""]:
+                try:
+                    parse_number(value)
+                except ValueError:
+                    self.error("FD-E006", f"chart value {value!r} is not a number", row_line, scene_id)
+                    break
 
 
 def parse_document(text: str, *, file: str | None = None, base_dir: Path | None = None) -> ParseResult:

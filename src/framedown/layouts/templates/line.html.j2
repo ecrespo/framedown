@@ -1,0 +1,20 @@
+{% import "_macros.html.j2" as m %}
+<div class="fd-layout fd-layout-chart fd-layout-line" data-layout="line">
+  {{ m.kicker_headline(kicker, headline) }}
+  {% for e in body %}
+  {% if e.kind == "table" %}
+  <div {{ m.attrs(e, "fd-chart") }}>
+    <svg viewBox="{{ view }}" preserveAspectRatio="xMidYMid meet" role="img" xmlns="http://www.w3.org/2000/svg">
+      <line class="fd-axis" x1="110" y1="760" x2="1550" y2="760"/>
+      {% for s in series %}
+      <path class="fd-stroke" data-fd-line="{{ e.id }}-s{{ loop.index }}" d="{{ s.path }}" pathLength="1" style="stroke: {{ s.color }}"/>
+      {% endfor %}
+      {% for l in labels %}<text class="fd-axis-label" x="{{ l.x }}" y="{{ l.y }}">{{ l.text }}</text>{% endfor %}
+    </svg>
+    {% if series | length > 1 %}
+    <div class="fd-legend">{% for s in series %}<span><i style="background: {{ s.color }}"></i>{{ s.name }}</span>{% endfor %}</div>
+    {% endif %}
+  </div>
+  {% else %}{{ m.element(e, asset, highlight) }}{% endif %}
+  {% endfor %}
+</div>

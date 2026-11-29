@@ -41,6 +41,8 @@ bars = "framedown.layouts.builtin:BarsLayout"
 code = "framedown.layouts.builtin:CodeLayout"
 media = "framedown.layouts.builtin:MediaLayout"
 mermaid = "framedown.layouts.builtin:MermaidLayout"
+line = "framedown.layouts.charts:LineLayout"
+donut = "framedown.layouts.charts:DonutLayout"
 
 [project.entry-points."framedown.themes"]
 midnight = "framedown.themes.midnight:MidnightTheme"
