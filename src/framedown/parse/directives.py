@@ -108,7 +108,7 @@ def split_pairs(content: str) -> list[str]:
     return [p for p in (part.strip() for part in parts) if p]
 
 
-def _unquote(value: str) -> str:
+def unquote(value: str) -> str:
     value = value.strip()
     if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
         return value[1:-1]
@@ -124,7 +124,7 @@ class DirectiveResult:
     consumed: int = 0
 
 
-def _comment_text(lines: list[str]) -> tuple[str, int] | None:
+def comment_text(lines: list[str]) -> tuple[str, int] | None:
     if not lines or not lines[0].lstrip().startswith("<!--"):
         return None
     collected: list[str] = []
@@ -139,7 +139,7 @@ def _comment_text(lines: list[str]) -> tuple[str, int] | None:
 
 def parse_directives(lines: list[str], *, first_line: int, file: str | None) -> DirectiveResult | None:
     """Parse a directive comment starting at ``lines[0]``; None if it is not one."""
-    found = _comment_text(lines)
+    found = comment_text(lines)
     if found is None:
         return None
     inner, consumed = found
@@ -159,7 +159,7 @@ def parse_directives(lines: list[str], *, first_line: int, file: str | None) -> 
         if not match:
             diag("FD-E014", f"malformed directive {pair!r}; expected 'key: value'")
             continue
-        key, value = match[1], _unquote(match[2])
+        key, value = match[1], unquote(match[2])
         try:
             if key.startswith("_"):
                 diag("FD-W106", f"Marp directive {key!r} ignored; use `framedown import marp`")

@@ -255,12 +255,15 @@ def snapshot(
 class ExportFormat(StrEnum):
     hyperframes = "hyperframes"
     html = "html"
+    marp = "marp"
 
 
 @app.command()
 def export(
     file: ExistingFile,
-    fmt: Annotated[ExportFormat, typer.Option("--format", help="hyperframes or html.")] = ExportFormat.html,
+    fmt: Annotated[
+        ExportFormat, typer.Option("--format", help="hyperframes, html or marp.")
+    ] = ExportFormat.html,
     output: Annotated[Path | None, typer.Option("-o", "--output", help="Output directory.")] = None,
 ) -> None:
     """Export a HyperFrames composition or a standalone HTML player."""

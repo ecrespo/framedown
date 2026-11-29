@@ -16,6 +16,7 @@ from framedown.compile import compile_html, write_build
 from framedown.config import Config, load_config
 from framedown.encode import FrameEncoder
 from framedown.export import write_composition, write_player
+from framedown.export.marp import write_marp
 from framedown.i18n.apply import localize
 from framedown.i18n.translate import CatalogUpdate, translate_video
 from framedown.i18n.translators import select_translator
@@ -368,12 +369,21 @@ def export(
             video, timeline, resolve=resolve, host="hyperframes", cache_dir=_frames_cache(config)
         ).html
         return write_composition(page, video, timeline, target, resolve)
-    raise FormatError(
-        [
-            Diagnostic(
-                code="FD-E013", severity="error", message=f"export format {format!r} is not available yet"
+    if format == "marp":
+        if not video.source_path:
+            raise FormatError(
+                [
+                    Diagnostic(
+                        code="FD-E013",
+                        severity="error",
+                        message="Marp export needs a video loaded from a file",
+                    )
+                ]
             )
-        ]
+        source = Path(video.source_path).read_text(encoding="utf-8")
+        return write_marp(source, target, lang=video.lang)
+    raise FormatError(
+        [Diagnostic(code="FD-E013", severity="error", message=f"unknown export format {format!r}")]
     )
 
 

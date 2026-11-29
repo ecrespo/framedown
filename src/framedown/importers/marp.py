@@ -39,7 +39,7 @@ IMAGE_KEYWORDS = re.compile(
     r"|opacity|saturate|grayscale|invert|hue-rotate|drop-shadow)(:\S+)?)$",
     re.I,
 )
-_FENCE = re.compile(r"^\s*(```+|~~~+)")
+FENCE = re.compile(r"^\s*(```+|~~~+)")
 _SEPARATOR = re.compile(r"^---\s*$")
 _IMAGE = re.compile(r"!\[([^\]]*)\]\(([^)\s]+)\)")
 _DIRECTIVE_LINE = re.compile(r"^\s*(?P<local>_?)(?P<key>[A-Za-z]+)\s*:\s*(?P<value>.*?)\s*$")
@@ -80,11 +80,11 @@ def _convert_front(marp: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
-def _slides(body: str) -> list[list[str]]:
+def split_slides(body: str) -> list[list[str]]:
     slides: list[list[str]] = [[]]
     fence: str | None = None
     for line in body.split("\n"):
-        marker = _FENCE.match(line)
+        marker = FENCE.match(line)
         if marker and (fence is None or marker[1].startswith(fence)):
             fence = None if fence else marker[1][:3]
         if fence is None and not marker and _SEPARATOR.match(line):
@@ -130,7 +130,7 @@ def _convert_slide(lines: list[str], carried: dict[str, str]) -> list[str]:
     i = 0
     while i < len(lines):
         line = lines[i]
-        marker = _FENCE.match(line)
+        marker = FENCE.match(line)
         if marker and (fence is None or marker[1].startswith(fence)):
             fence = None if fence else marker[1][:3]
             out.append(line)
@@ -176,7 +176,7 @@ def marp_to_framedown(text: str) -> str:
     marp, body = _front_matter(text.replace("\r\n", "\n"))
     front = _convert_front(marp)
     carried: dict[str, str] = {}
-    slides = [_convert_slide(lines, carried) for lines in _slides(body)]
+    slides = [_convert_slide(lines, carried) for lines in split_slides(body)]
     slides = [s for s in slides if any(line.strip() for line in s)]
     parts = []
     if front:
