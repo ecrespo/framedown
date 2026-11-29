@@ -1,10 +1,10 @@
 """T-602 — Mermaid flowchart subset (REQ-FMT-014, API A.5.1)."""
 
 import pytest
-from framedown.mermaid import MermaidError, layout, parse, svg
 from hypothesis import given
 from hypothesis import strategies as st
 
+from framedown.mermaid import MermaidError, layout, parse, svg
 from framedown.parse.elements import extract_elements
 
 SRC = """graph LR
@@ -102,3 +102,12 @@ def test_any_small_graph_lays_out(edges: list[tuple[int, int]]) -> None:
     assert all(n.width > 0 and n.height > 0 for n in placed.nodes)
     assert placed.width > 0
     assert placed.height > 0
+
+
+@pytest.mark.req("REQ-SEC-001")
+def test_size_limits() -> None:
+    many = "graph TD\n" + "\n".join(f"N{i} --> N{i + 1}" for i in range(150))
+    with pytest.raises(MermaidError, match="nodes"):
+        parse(many)
+    with pytest.raises(MermaidError, match="characters"):
+        parse("graph TD\nA[" + "x" * 20_000 + "]")

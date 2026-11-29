@@ -67,3 +67,10 @@ def test_non_numeric_line_value_fails() -> None:
 
 def test_plan_reports_layouts() -> None:
     assert [s.layout for s in plan(loads(DONUT)).scenes] == ["donut"]
+
+
+@pytest.mark.req("REQ-LAY-008")
+@pytest.mark.parametrize("value", ["nan", "inf", "-inf"])
+def test_non_finite_values_fail(value: str) -> None:
+    bad = DONUT.replace("| 30 |", f"| {value} |")
+    assert [d.code for d in parse_document(bad).diagnostics if d.severity == "error"] == ["FD-E006"]
