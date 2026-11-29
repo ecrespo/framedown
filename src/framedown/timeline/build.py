@@ -58,6 +58,8 @@ def _scene_seconds(
         return auto_duration(narration[scene.id].duration, video.fps)
     if scene.duration == "auto":
         fallback = video.duration if isinstance(video.duration, float) else 5.0
+        if scene.narration:  # speech not synthesized yet (validate, check, plan): not a mistake
+            return fallback
         diagnostics.append(
             Diagnostic(
                 code="FD-W202",
