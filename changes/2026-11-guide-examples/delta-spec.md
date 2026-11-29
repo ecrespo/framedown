@@ -15,5 +15,10 @@
 | REQ-DOC-005 | MUST | 7 | `examples/04-marp-deck/deck.md` SHALL be a Marp deck that `framedown import marp` converts into a file that passes `validate`, and `README.md` SHALL link to `docs/guide.md` and `examples/`. |
 | REQ-DOC-006 | SHOULD | 7 | THE SYSTEM's examples SHALL together use every built-in layout, code steps, a Mermaid diagram, Ken Burns, burned captions and the `tracks` output mode. |
 
+## ADDED — PRD §6.15 EXP (found while writing the Marp example)
+| ID | Pri | Ph | Acceptance criterion |
+| --- | --- | --- | --- |
+| REQ-EXP-005 | SHOULD | 7 | WHEN `import marp` converts a slide that has presenter notes, THE SYSTEM SHALL give its scene `duration: auto`, so the scene lasts as long as the narration made from the notes. |
+
 ## PRD change history
-| 2026-11-29 | 1.5 | Delta `changes/2026-11-guide-examples` folded: Phase 7 · Docs, REQ-DOC-001…006. |
+| 2026-11-29 | 1.5 | Delta `changes/2026-11-guide-examples` folded: Phase 7 · Docs, REQ-DOC-001…006, REQ-EXP-005. |

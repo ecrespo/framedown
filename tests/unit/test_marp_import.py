@@ -83,3 +83,9 @@ def test_unknown_marp_theme_is_dropped_but_framedown_theme_kept() -> None:
     assert "theme" not in _converted()
     kept = marp_to_framedown("---\nmarp: true\ntheme: midnight\n---\n# A\n")
     assert yaml.safe_load(kept.split("---\n")[1]) == {"theme": "midnight"}
+
+
+@pytest.mark.req("REQ-EXP-005")
+def test_slides_with_notes_last_as_long_as_their_narration() -> None:
+    video = framedown.loads(_converted())
+    assert [scene.duration for scene in video.scenes] == ["auto", "auto", 5.0, 5.0]

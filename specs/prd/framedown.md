@@ -286,6 +286,7 @@ outcome. Exact grammars, defaults and error codes are normative in the API spec.
 | REQ-EXP-002 | MUST | 2 | WHEN `export --format html` runs, THE SYSTEM SHALL write a standalone `index.html` that plays the video in a browser with play/pause and a scrubber, using the same `seek` runtime. |
 | REQ-EXP-003 | MUST | 6 | WHEN `import marp FILE` runs, THE SYSTEM SHALL convert a Marp deck into framedown format: `marp`/`paginate` keys dropped, `_class`/`_transition`/`_backgroundColor`/`_color` local directives mapped to scene directives, presenter-note comments converted to `> [!SAY]` narration; the output SHALL pass `validate`. |
 | REQ-EXP-004 | SHOULD | 6 | WHEN `export --format marp` runs, THE SYSTEM SHALL write a Marp deck with one slide per scene and narration as presenter notes. |
+| REQ-EXP-005 | SHOULD | 7 | WHEN `import marp` converts a slide that has presenter notes, THE SYSTEM SHALL give its scene `duration: auto`, so the scene lasts as long as the narration made from the notes. |
 
 ### 6.16 PRV — Preview
 
@@ -374,7 +375,7 @@ Observability: structured log records (JSON with `--log-json`) carrying `event`,
 
 | Date | Version | Change |
 | --- | --- | --- |
-| 2026-11-29 | 1.5 | Delta `changes/2026-11-guide-examples` folded: Phase 7 · Docs, REQ-DOC-001…006. |
+| 2026-11-29 | 1.5 | Delta `changes/2026-11-guide-examples` folded: Phase 7 · Docs, REQ-DOC-001…006, REQ-EXP-005. |
 | 2026-11-28 | 1.4 | Delta `changes/2026-11-mcp-agent-translation` folded: MCP sampling (deprecated, SEP-2577) replaced by agent translation + `apply_translations`. |
 | 2026-11-28 | 1.3 | Delta `changes/2026-11-kokoro-plugin` folded: Kokoro moves to the separate `framedown-kokoro` package; `voice` extra removed; REQ-AUD-008. |
 | 2026-11-28 | 1.2 | Delta `changes/2026-11-mcp-container` folded: Phase 2b, REQ-CTR-001…005. |

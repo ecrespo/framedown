@@ -8,9 +8,9 @@
 | Delta | `changes/2026-11-guide-examples` |
 
 ## 1. Summary
-A user guide and four example projects, kept honest by tests. No production code changes:
-the deliverables are documentation and example content, so the TDD cycle is
-`test(T-7NN): … [red]` → `docs(T-7NN): … (REQ-…)`.
+A user guide and four example projects, kept honest by tests. The deliverables are mostly
+documentation and example content (`test(T-7NN): … [red]` → `docs(T-7NN): … (REQ-…)`); fixes
+to production code found while writing them use `fix(T-7NN)` after their own red test.
 
 ## 2. Deliverables
 | # | Deliverable | REQs |
@@ -19,7 +19,7 @@ the deliverables are documentation and example content, so the TDD cycle is
 | D7.2 | `examples/README.md` index; every example validates and checks clean, files stay inside its directory | DOC-003 |
 | D7.3 | `examples/01-framedown-tour/`: narrated tour of framedown, English source, Spanish catalog | DOC-004 |
 | D7.4 | `examples/02-feature-showcase/`, `examples/03-multilingual-tracks/` | DOC-006 |
-| D7.5 | `examples/04-marp-deck/deck.md`; README links | DOC-005 |
+| D7.5 | `examples/04-marp-deck/deck.md`; README links; imported slides with notes get `duration: auto` | DOC-005, EXP-005 |
 | D7.6 | Gate | all Phase 7 MUST |
 
 ## 3. Design notes

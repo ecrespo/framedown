@@ -33,9 +33,16 @@ made by framedown: it shows the result and the source at the same time.
   complete, the Marp deck imports to a valid video, and an e2e gate renders the tour in two
   languages with captions.
 
+## Amendment (2026-11-29, while writing the Marp example)
+Imported slides kept the default duration while their presenter notes became narration far
+longer than the slide (`FD-W103`), so the voice ran past its scene. `import marp` now gives a
+slide with notes `duration: auto` (REQ-EXP-005). This is a behavior change of the importer
+(Art. 8); framedown is pre-release (0.0.1), so it is recorded here and will be listed in the
+first CHANGELOG entry of the release.
+
 ## Out of scope
-No change to the Markdown format, CLI, MCP, Python API or plugin protocols (Art. 8): no version
-bump or format bump. Rendered videos are build outputs; they are not committed (`.gitignore`).
+No change to the Markdown format, CLI options, MCP, Python API or plugin protocols, other than the
+importer amendment above; no format bump. Rendered videos are build outputs; they are not committed (`.gitignore`).
 
 ## Impact
 PRD: new §6.19 DOC (REQ-DOC-001…006) and roadmap Phase 7 · Docs. New plan and tasks files for

@@ -18,7 +18,7 @@
 
 ### T-705 · Marp deck and README links
 - [ ] **What:** `examples/04-marp-deck/deck.md` imports to a valid video; README links the guide and examples.
-- **REQ:** REQ-DOC-005 · **Files:** `examples/04-marp-deck/`, `README.md`, `tests/unit/test_examples.py` · **Done:** `uv run pytest tests/unit/test_examples.py`
+- **REQ:** REQ-DOC-005, REQ-EXP-005 · **Files:** `examples/04-marp-deck/`, `README.md`, `src/framedown/importers/marp.py`, `tests/unit/test_examples.py`, `tests/unit/test_marp_import.py` · **Done:** `uv run pytest tests/unit/test_examples.py`
 
 ### T-706 · Phase 7 gate
 - [ ] **What:** e2e checks in plan §4; traceability `--phase 7`; Analyze with 0 critical.
@@ -31,6 +31,7 @@
 | REQ-DOC-003 | T-702 | `unit/test_examples.py` |
 | REQ-DOC-004 | T-703, T-706 | `unit/test_examples.py`, `e2e/test_phase7_gate.py` |
 | REQ-DOC-005 | T-705, T-706 | `unit/test_examples.py`, `e2e/test_phase7_gate.py` |
+| REQ-EXP-005 | T-705 | `unit/test_marp_import.py` |
 | REQ-DOC-006 | T-704 | `unit/test_examples.py` |
 
 ## Execution log
