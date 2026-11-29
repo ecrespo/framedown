@@ -18,6 +18,7 @@ _IMAGE_ONLY = re.compile(
 )
 _ALERT = re.compile(r"^\[!SAY(?::(?P<lang>[A-Za-z]{2,3}(?:-[A-Za-z0-9]+)*))?\]\s*", re.IGNORECASE)
 _COMMENT = re.compile(r"^\s*<!--.*?-->\s*$", re.DOTALL)
+_STEP = re.compile(r"^(?P<a>\d+)(?:-(?P<b>\d+))?$")
 _INFO = re.compile(r"^(?P<lang>[^\s{]*)\s*(?:\{(?P<attrs>[^{}]*)\})?\s*$")
 
 
@@ -189,13 +190,33 @@ class _Builder:
         lang = info["lang"] if info else token.info.strip()
         attrs = parse_attr_tokens(info["attrs"]) if info and info["attrs"] else None
         kind = "mermaid" if lang == "mermaid" else "code"
+        extra = self.common(attrs, line)
+        raw_steps = extra.get("attrs", {}).pop("steps", None)
+        steps = self.steps(raw_steps, token.content, line) if raw_steps is not None else []
         self.add(
             kind=kind,
             line=line,
-            code=CodeBlock(lang=lang, source=token.content),
+            code=CodeBlock(lang=lang, source=token.content, steps=steps),
             text=token.content,
-            **self.common(attrs, line),
+            **extra,
         )
+
+    def steps(self, raw: str, source: str, line: int) -> list[tuple[int, int]]:
+        """``"1-3,5"`` → ``[(1, 3), (5, 5)]``; ranges outside the block fail with FD-E007."""
+        count = len(source.rstrip("\n").split("\n")) if source.strip() else 0
+        out: list[tuple[int, int]] = []
+        for part in raw.split(","):
+            match = _STEP.match(part.strip())
+            if match is None:
+                self.diag("FD-E007", f"invalid code step {part.strip()!r}; expected a-b", line)
+                return []
+            first = int(match["a"])
+            last = int(match["b"]) if match["b"] else first
+            if not 1 <= first <= last <= count:
+                self.diag("FD-E007", f"code step {first}-{last} is outside the block (lines 1-{count})", line)
+                return []
+            out.append((first, last))
+        return out
 
     def table(self, tokens: list[Token], start: int, end: int) -> None:
         header: list[str] = []

@@ -46,7 +46,8 @@ def test_code_and_table() -> None:
     assert code.kind == "code"
     assert code.code is not None
     assert (code.code.lang, code.code.source) == ("python", "print(1)\nprint(2)\n")
-    assert code.attrs == {"steps": "1-2"}
+    assert code.attrs == {}
+    assert code.code.steps == [(1, 2)]  # Phase 6: parsed into steps (REQ-FMT-013)
     assert table.kind == "table"
     assert table.table is not None
     assert table.table.header == ["Escena", "Segundos"]

@@ -10,6 +10,8 @@ from framedown.spec.models import AnimationSpec, Scene, SceneTiming, Video
 BAR_DURATION = 0.8
 BAR_STAGGER = 0.1
 BAR_DELAY = 0.2
+STEP_FADE = 0.25
+STEP_DIM = 0.35
 _CSS = Path(str(files("framedown.layouts") / "templates" / "layouts.css"))
 
 
@@ -59,12 +61,53 @@ class StatLayout(BaseLayout):
     template_name = "stat.html.j2"
 
 
+def step_keyframes(steps: list[tuple[int, int]], line: int, span: float) -> list[dict[str, str | float]]:
+    """Opacity keyframes of one code line over ``span`` seconds split into equal step windows."""
+    window = span / len(steps)
+    fade = min(STEP_FADE, window / 2)
+    frames: list[dict[str, str | float]] = [{"opacity": 1.0, "offset": 0.0}]
+    previous = 1.0
+    for index, (first, last) in enumerate(steps):
+        state = 1.0 if first <= line <= last else STEP_DIM
+        start = index * window
+        frames.append({"opacity": previous, "offset": start / span})
+        frames.append({"opacity": state, "offset": (start + fade) / span})
+        previous = state
+    frames.append({"opacity": previous, "offset": 1.0})
+    return frames
+
+
 class CodeLayout(BaseLayout):
     name = "code"
-    description = "Headline and a syntax-highlighted code block."
-    blocks = "Optional `##` kicker and one fenced code block (≤ 12 lines)."
-    example = "<!-- layout: code -->\n## Example\n```python\nprint('hello')\n```\n"
+    description = (
+        'Headline and a syntax-highlighted code block; `{steps="1-3,4-6"}` highlights line ranges in turn.'
+    )
+    blocks = "Optional `##` kicker and one fenced code block (≤ 12 lines), optionally with steps."
+    example = '<!-- layout: code -->\n## Example\n```python {steps="1-1,2-2"}\nx = 1\nprint(x)\n```\n'
     template_name = "code.html.j2"
+
+    def animations(self, scene: Scene, timing: SceneTiming, video: Video) -> list[AnimationSpec]:
+        specs: list[AnimationSpec] = []
+        for element in scene.elements:
+            if element.kind != "code" or element.code is None or not element.code.steps:
+                continue
+            enter = next((t for t in timing.elements if t.id == element.id), None)
+            start = enter.end if enter else timing.start
+            span = timing.visible_end - start
+            if span <= 0:
+                continue
+            lines = len(element.code.source.rstrip("\n").split("\n"))
+            specs += [
+                AnimationSpec(
+                    target=f'[data-fd-id="{element.id}"] .fd-line[data-line="{n}"]',
+                    keyframes=step_keyframes(element.code.steps, n, span),
+                    start=start,
+                    duration=span,
+                    easing="linear",
+                )
+                for n in range(1, lines + 1)
+            ]
+        return specs
 
 
 class MediaLayout(BaseLayout):
