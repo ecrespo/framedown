@@ -11,6 +11,7 @@ MAX_LINES = 2
 MAX_SECONDS = 7.0
 MAX_CPS = 17.0
 SENTENCE_END = (".", "?", "!", "…")
+OPENING = "¿¡([{«“‘"  # straight quotes open and close: they join the previous word
 
 
 @dataclass(frozen=True)
@@ -50,13 +51,38 @@ def _cue(words: Sequence[_Word], index: int, lang: str) -> CaptionCue:
     )
 
 
+def _words(clip: Clip) -> list[_Word]:
+    """The clip's words in absolute time; punctuation-only tokens join their word.
+
+    Some engines time punctuation as separate tokens (``highlighted`` ``,``); closing marks join
+    the previous word and opening marks (``¿``, ``(``, ``«`` …) the next one.
+    """
+    words: list[_Word] = []
+    prefix: tuple[str, float] | None = None
+    for timing in clip.words:
+        text, start, end = timing.word, clip.start + timing.start, clip.start + timing.end
+        if not any(ch.isalnum() for ch in text):
+            if text and text[-1] in OPENING:
+                prefix = (prefix[0] + text if prefix else text, prefix[1] if prefix else start)
+                continue
+            if words:
+                last = words[-1]
+                words[-1] = _Word(last.text + text, last.start, max(last.end, end))
+                continue
+        if prefix:
+            text, start, prefix = prefix[0] + text, prefix[1], None
+        words.append(_Word(text, start, end))
+    if prefix:
+        words.append(_Word(prefix[0], prefix[1], prefix[1]))
+    return words
+
+
 def build_cues(clips: Sequence[Clip], *, lang: str) -> list[CaptionCue]:
     """Group each clip's words (shifted to absolute time) into cues; cues never span clips."""
     groups: list[list[_Word]] = []
     for clip in clips:
         current: list[_Word] = []
-        for timing in clip.words:
-            word = _Word(timing.word, clip.start + timing.start, clip.start + timing.end)
+        for word in _words(clip):
             if current and not _fits([*current, word]):
                 groups.append(current)
                 current = []
