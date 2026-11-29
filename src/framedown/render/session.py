@@ -15,7 +15,7 @@ from framedown.spec.errors import DependencyError, RenderCancelled, RenderError
 
 log = logging.getLogger("framedown.render")
 
-ALLOWED_SCHEMES = ("file:", "data:", "blob:", "about:")
+INLINE_SCHEMES = ("data:", "blob:", "about:")  # the page itself is the only file: URL allowed
 CHROMIUM_ARGS = [
     "--force-color-profile=srgb",
     "--font-render-hinting=none",
@@ -45,6 +45,7 @@ class BrowserSession:
         self.executable_path = executable_path or (Path(env) if env else None)
         self.args = [*CHROMIUM_ARGS, *(extra_args or [])]
         self.blocked: list[str] = []
+        self._page_url: str | None = None
         self._pw: Playwright | None = None
         self._browser: Browser | None = None
 
@@ -80,7 +81,7 @@ class BrowserSession:
 
     def _guard(self, route: Route) -> None:
         url = route.request.url
-        if url.startswith(ALLOWED_SCHEMES):
+        if url.startswith(INLINE_SCHEMES) or url == self._page_url:
             route.continue_()
             return
         self.blocked.append(url)
@@ -95,9 +96,10 @@ class BrowserSession:
             service_workers="block",
             reduced_motion="no-preference",
         )
+        self._page_url = html_path.resolve().as_uri()
         context.route("**/*", self._guard)
         page = context.new_page()
-        page.goto(html_path.resolve().as_uri(), wait_until="load")
+        page.goto(self._page_url, wait_until="load")
         page.evaluate("() => window.__fd.ready")
         return page
 
