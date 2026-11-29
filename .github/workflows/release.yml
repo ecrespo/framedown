@@ -14,7 +14,15 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v7
+      - name: Check that the tag matches both package versions
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          for f in pyproject.toml plugins/framedown-kokoro/pyproject.toml; do
+            v=$(python3 -c 'import sys, tomllib; print(tomllib.load(open(sys.argv[1], "rb"))["project"]["version"])' "$f")
+            if [ "$v" != "$tag" ]; then echo "::error::$f is $v but the tag is $GITHUB_REF_NAME"; exit 1; fi
+          done
       - run: uv build
+      - run: uv build plugins/framedown-kokoro --out-dir dist
       - uses: actions/upload-artifact@v4
         with:
           name: dist
