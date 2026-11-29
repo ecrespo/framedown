@@ -28,6 +28,8 @@ jobs:
           name: dist
           path: dist/
 
+  # One job and one GitHub environment per PyPI project, so each trusted publisher matches
+  # exactly one project (both start as pending publishers on the first release).
   publish:
     needs: build
     runs-on: ubuntu-latest
@@ -40,4 +42,18 @@ jobs:
           name: dist
           path: dist/
       - uses: astral-sh/setup-uv@v7
-      - run: uv publish --trusted-publishing always dist/*
+      - run: uv publish --trusted-publishing always dist/framedown-*
+
+  publish-kokoro:
+    needs: publish
+    runs-on: ubuntu-latest
+    environment: pypi-kokoro
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: dist
+          path: dist/
+      - uses: astral-sh/setup-uv@v7
+      - run: uv publish --trusted-publishing always dist/framedown_kokoro-*
