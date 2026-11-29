@@ -103,8 +103,9 @@ def test_marp_import_render_and_round_trip(project: Path) -> None:
     converted = framedown.import_marp(deck, force=True)
     assert [d for d in framedown.validate(converted) if d.severity == "error"] == []
     video = framedown.load(converted)
-    out = framedown.render(video, output=project / "deck.mp4", quality="draft", tts="tone").outputs[0]
-    assert int(ffprobe(out)["streams"][0]["nb_read_frames"]) == framedown.plan(video).frames
+    result = framedown.render(video, output=project / "deck.mp4", quality="draft", tts="tone")
+    # narrated slides are duration: auto (REQ-EXP-005): compare with the render's own timeline
+    assert int(ffprobe(result.outputs[0])["streams"][0]["nb_read_frames"]) == result.frames
     exported = framedown.export(video, "marp", output=project / "marp")
     again = framedown.loads(marp_to_framedown(exported.read_text(encoding="utf-8")))
     assert len(again.scenes) == len(video.scenes)
