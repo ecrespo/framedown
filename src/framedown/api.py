@@ -16,6 +16,7 @@ from framedown.compile import compile_html, write_build
 from framedown.config import Config, load_config
 from framedown.encode import FrameEncoder
 from framedown.export import write_composition, write_player
+from framedown.i18n.apply import localize
 from framedown.i18n.translate import CatalogUpdate, translate_video
 from framedown.i18n.translators import select_translator
 from framedown.parse.loader import load, loads, parse_document
@@ -349,6 +350,7 @@ def snapshot(
     config: Config | None = None,
     lang: str | None = None,
 ) -> list[Path]:
+    video, _ = localize(video, check_lang(video, lang))
     config, timeline = _prepare(video, config, lang)
     times = resolve_times(at, timeline)
     target = confine(out_dir or Path("."), config.root, base=_base_dir(video))
@@ -382,11 +384,13 @@ def render(
         video = Video.model_validate({**video.model_dump(), "width": width, "height": height})
     config = config or load_config(_base_dir(video))
     output_lang = check_lang(video, lang)
+    video, localized = localize(video, output_lang)
     if progress and has_narration(video, output_lang):
         progress(ProgressEvent(stage="audio", frame=0, frames=0))
     narration, diagnostics = fill_timings(
         video, _narration(video, config, output_lang, tts, allow_cloud), output_lang
     )
+    diagnostics = localized + diagnostics
     config, timeline = _prepare(video, config, output_lang, narration)
     cues = build_cues(timeline.audio, lang=output_lang) if video.captions != "off" else []
     diagnostics += cue_findings(cues)

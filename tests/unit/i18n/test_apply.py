@@ -3,12 +3,11 @@
 from pathlib import Path
 
 import pytest
-from framedown.i18n.apply import localize
-from tests.helpers.browser import compile_text  # noqa: F401  (keeps helper import style)
 
 import framedown
 from framedown.audio.narration import voice_for
 from framedown.i18n import load_catalog
+from framedown.i18n.apply import localize
 from framedown.i18n.translate import apply_texts
 
 DOC = """---
@@ -49,9 +48,9 @@ def test_texts_narration_and_voice(tmp_path: Path) -> None:
     assert local.scenes[1].elements[1].table.header == ["Year", "Valor"]
     assert voice_for(local, "en") == "en-voice"
     assert video.scenes[0].elements[0].text == "Hola mundo"  # the original is untouched
-    missing = {d.message.split()[3] for d in diagnostics}
     assert {d.code for d in diagnostics} == {"FD-W401"}
-    assert {"s1-e2-i1", "s1-e2-i2", "s2-e2-h2", "s2-e2-r1c1"} <= missing or len(diagnostics) == 5
+    missing = sorted(d.message.split()[4] for d in diagnostics)
+    assert missing == ["s1-e2-i1", "s1-e2-i2", "s2-e1", "s2-e2-h2", "s2-e2-r1c1"]
     items = [i.text for i in local.scenes[0].elements[1].items]
     assert items == ["Uno", "Dos"]  # empty entries fall back to the source text
 

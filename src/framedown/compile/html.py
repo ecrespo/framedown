@@ -204,7 +204,7 @@ class _Compiler:
         html = "\n".join(
             [
                 "<!doctype html>",
-                f'<html lang="{self.video.lang}">',
+                f'<html lang="{self.timeline.lang or self.video.lang}">',
                 "<head>",
                 '<meta charset="utf-8">',
                 f"<title>{title}</title>",
