@@ -21,7 +21,7 @@
 - **REQ:** REQ-DOC-005, REQ-EXP-005 · **Files:** `examples/04-marp-deck/`, `README.md`, `src/framedown/importers/marp.py`, `tests/unit/test_examples.py`, `tests/unit/test_marp_import.py` · **Done:** `uv run pytest tests/unit/test_examples.py`
 
 ### T-707 · Agent skills (Claude Code, Claude Desktop, general)
-- [ ] **What:** `skills/{claude-code,claude-desktop,general}/framedown/` with host-specific `SKILL.md`, shared references, `skills/claude-desktop/framedown.zip`, `tools/build_skills.py [--check]`, `skills/README.md`.
+- [x] 2026-11-29 **What:** `skills/{claude-code,claude-desktop,general}/framedown/` with host-specific `SKILL.md`, shared references, `skills/claude-desktop/framedown.zip`, `tools/build_skills.py [--check]`, `skills/README.md`.
 - **REQ:** REQ-SKL-005, REQ-SKL-006, REQ-SKL-007 · **Files:** `skills/`, `tools/build_skills.py`, `tests/unit/test_skill_variants.py` · **Done:** `uv run pytest tests/unit/test_skill_variants.py`
 
 ### T-706 · Phase 7 gate

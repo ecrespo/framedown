@@ -22,7 +22,7 @@ VARIANTS = ("claude-code", "claude-desktop", "general")
 ZIP = SKILLS / "claude-desktop" / "framedown.zip"
 BUILD = ROOT / "tools" / "build_skills.py"
 _SPAN = re.compile(r"`([^`\n]+)`")
-LOOP = ("validate", "plan", "check", "snapshot", "render")
+LOOP = ("validate", "plan", "check", "snapshot", "draft render", "final render")
 
 
 def _skill(variant: str) -> str:

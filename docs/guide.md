@@ -240,6 +240,10 @@ framedown mcp --root ./my-video         # stdio server for Claude Code, Claude D
 The agent follows the same loop as this guide: validate → plan → check → snapshot → draft
 render → final render.
 
+The [`skills/`](../skills/) folder has a variant of the skill for Claude Code, one for Claude
+Desktop (upload `skills/claude-desktop/framedown.zip` and connect the MCP server) and a general
+one for any agent that can run shell commands, each with its set-up steps.
+
 ## Troubleshooting
 
 | Message | Meaning and fix |

@@ -33,7 +33,7 @@ at its snapshots.
 
 - **≤ 12 on-screen words per scene** (code blocks excepted). Split a crowded scene in two.
 - **Narration ≈ 2.5 words per second** of scene duration; longer narration → longer scene or
-  `duration: auto` (from framedown 0.3).
+  `duration: auto`.
 - 3–6 s per scene; 0.4–0.9 s transitions; one idea per scene.
 - Headlines short (≤ 6 words), kickers ≤ 4 words.
 
@@ -66,7 +66,7 @@ Faster reads from memory than from disk.
 - `references/format.md` — front matter, scene directives, blocks, attributes, error codes.
 - `references/layouts.md` — layouts and what each expects.
 - `references/motion.md` — transitions, enter effects, timing.
-- `references/voice.md` — narration syntax (audio arrives in framedown 0.3).
+- `references/voice.md` — narration, voices, captions.
 - `references/review.md` — what to look for in snapshots; fixing findings.
 - `references/recipes/` — `explainer.md`, `data-story.md`, `launch.md`.
 
