@@ -1,4 +1,4 @@
-"""Built-in layouts: title, list, stat, bars, code, media (Phase 1) and mermaid (Phase 6)."""
+"""Built-in layouts: title, list, stat, bars, code, media (Phase 1) and mermaid, quote, split (Phase 6)."""
 
 from importlib.resources import files
 from pathlib import Path
@@ -226,3 +226,19 @@ class MermaidLayout(BaseLayout):
                         )
                     )
         return specs
+
+
+class QuoteLayout(BaseLayout):
+    name = "quote"
+    description = "A large quote with its attribution."
+    blocks = "One blockquote `> text` and an attribution paragraph after it (`— Name`)."
+    example = "<!-- layout: quote -->\n> Simple things should be simple.\n\n— Alan Kay\n"
+    template_name = "quote.html.j2"
+
+
+class SplitLayout(BaseLayout):
+    name = "split"
+    description = "Text on one side, a visual (image, video, code, table, Mermaid) on the other; `class: reverse` swaps."
+    blocks = "Optional `##` kicker, `#` headline, short text, and one visual block."
+    example = "<!-- layout: split -->\n# Before and after\nOne render per commit.\n\n![Chart](chart.png)\n"
+    template_name = "split.html.j2"

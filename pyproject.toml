@@ -43,6 +43,8 @@ media = "framedown.layouts.builtin:MediaLayout"
 mermaid = "framedown.layouts.builtin:MermaidLayout"
 line = "framedown.layouts.charts:LineLayout"
 donut = "framedown.layouts.charts:DonutLayout"
+quote = "framedown.layouts.builtin:QuoteLayout"
+split = "framedown.layouts.builtin:SplitLayout"
 
 [project.entry-points."framedown.themes"]
 midnight = "framedown.themes.midnight:MidnightTheme"
