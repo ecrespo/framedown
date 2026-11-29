@@ -4,9 +4,12 @@ source_lang: es
 entries:
   s1-say:
     kind: narration
-    source: El agua de la Tierra nunca se acaba. Da vueltas sin parar entre el mar, el cielo y la tierra.
-    source_hash: f397e2560b79
-    text: Earth's water never runs out. It travels round and round between the sea, the sky and the land.
+    source: El agua de la Tierra nunca se acaba. Es la misma agua desde hace miles de millones de años,
+      y da vueltas sin parar entre el mar, el cielo y la tierra. A ese viaje lo llamamos el ciclo del
+      agua.
+    source_hash: 81eaa35959f3
+    text: Earth's water never runs out. It is the same water it has had for billions of years, and it
+      travels round and round between the sea, the sky and the land. We call that journey the water cycle.
     origin: human
   s1-e1:
     kind: text
@@ -22,11 +25,13 @@ entries:
     origin: human
   s2-say:
     kind: narration
-    source: El sol evapora el agua. El vapor se enfría y forma nubes. Las nubes devuelven el agua como
-      lluvia o nieve, y los ríos la llevan de vuelta al mar.
-    source_hash: e7a34a343d3b
-    text: The sun evaporates water. The vapour cools down and forms clouds. Clouds give the water back
-      as rain or snow, and rivers carry it back to the sea.
+    source: Todo empieza con el sol, que calienta el mar y evapora el agua. El vapor sube, se enfría y
+      forma nubes. Las nubes devuelven el agua como lluvia o nieve. Y los ríos, poco a poco, la llevan
+      de vuelta al mar.
+    source_hash: 01c0038e97d3
+    text: It all starts with the sun, which warms the sea and evaporates the water. The vapour rises,
+      cools down and forms clouds. Clouds give the water back as rain or snow. And rivers, little by little,
+      carry it back to the sea.
     origin: human
   s2-e1:
     kind: text
@@ -60,30 +65,45 @@ entries:
     origin: human
   s3-say:
     kind: narration
-    source: Casi toda el agua del planeta es salada. Solo una pequeña parte es dulce, y la mayoría está
-      congelada.
-    source_hash: a90d88dde62f
-    text: Almost all of the planet's water is salty. Only a small part is fresh, and most of that is frozen.
+    source: Visto como un camino, el agua pasa del mar al vapor, del vapor a las nubes, de las nubes a
+      la lluvia, y de la lluvia a los ríos, que vuelven a desembocar en el mar.
+    source_hash: 7f6a23cae8c3
+    text: Seen as a path, water goes from the sea to vapour, from vapour to clouds, from clouds to rain,
+      and from rain to rivers, which flow back into the sea.
     origin: human
   s3-e1:
+    kind: text
+    source: El viaje
+    source_hash: 3c20ec0dc568
+    text: The journey
+    origin: human
+  s4-say:
+    kind: narration
+    source: Casi toda el agua del planeta es salada y está en los océanos. Solo una pequeña parte es dulce,
+      y la mayor parte de esa agua dulce está congelada en glaciares y casquetes polares.
+    source_hash: 93889ea6e147
+    text: Almost all of the planet's water is salty and lies in the oceans. Only a small part is fresh,
+      and most of that fresh water is frozen in glaciers and ice caps.
+    origin: human
+  s4-e1:
     kind: text
     source: Agua salada
     source_hash: 4ceb163b9909
     text: Salt water
     origin: human
-  s3-e2:
+  s4-e2:
     kind: text
     source: 97 %
     source_hash: 162e524dc661
     text: 97 %
     origin: human
-  s3-e3:
+  s4-e3:
     kind: text
     source: Casi toda el agua está en los océanos.
     source_hash: cca8c81f7bb4
     text: Almost all water is in the oceans.
     origin: human
-  s4-say:
+  s5-say:
     kind: narration
     source: Del agua dulce, casi siete partes de cada diez son hielo. Ríos y lagos guardan apenas un uno
       por ciento. Cuídala.
@@ -91,33 +111,99 @@ entries:
     text: Of the fresh water, nearly seven parts in ten are ice. Rivers and lakes hold barely one percent.
       Take care of it.
     origin: human
-  s4-e1:
+  s5-e1:
     kind: text
     source: Agua dulce
     source_hash: 5c1e3155a287
     text: Fresh water
     origin: human
-  s4-e2-h1:
+  s5-e2-h1:
     kind: text
     source: Dónde
     source_hash: 2c3dd79d28a6
     text: Where
     origin: human
-  s4-e2-r1c1:
+  s5-e2-r1c1:
     kind: text
     source: Hielo
     source_hash: c7fefe110a0e
     text: Ice
     origin: human
-  s4-e2-r2c1:
+  s5-e2-r2c1:
     kind: text
     source: Subsuelo
     source_hash: 3f5606a4c11d
     text: Underground
     origin: human
-  s4-e2-r3c1:
+  s5-e2-r3c1:
     kind: text
     source: Ríos y lagos
     source_hash: bce8aa6e28ce
     text: Rivers and lakes
+    origin: human
+  s6-say:
+    kind: narration
+    source: El viaje tiene ritmos muy distintos. Una gota pasa, de media, unos nueve días en la atmósfera
+      antes de volver a caer. En el océano, en cambio, puede quedarse miles de años.
+    source_hash: dd40a54c9908
+    text: The journey moves at very different speeds. A drop spends about nine days in the atmosphere,
+      on average, before it falls again. In the ocean, though, it can stay for thousands of years.
+    origin: human
+  s6-e1:
+    kind: text
+    source: En el aire
+    source_hash: 4b3ae98d2b69
+    text: In the air
+    origin: human
+  s6-e2:
+    kind: text
+    source: 9 días
+    source_hash: eb6affc0d0da
+    text: 9 days
+    origin: human
+  s6-e3:
+    kind: text
+    source: Una gota, en la atmósfera.
+    source_hash: 61854c4b690e
+    text: One drop, in the atmosphere.
+    origin: human
+  s7-say:
+    kind: narration
+    source: 'Leonardo da Vinci ya lo intuía hace más de quinientos años: el agua es la fuerza que mueve
+      toda la naturaleza.'
+    source_hash: 8feeafd9d8b7
+    text: 'Leonardo da Vinci sensed it more than five hundred years ago: water is the force that moves
+      all of nature.'
+    origin: human
+  s7-e1:
+    kind: text
+    source: El agua es la fuerza motriz de toda la naturaleza.
+    source_hash: 804ff40dc286
+    text: Water is the driving force of all nature.
+    origin: human
+  s7-e2:
+    kind: text
+    source: Da Vinci
+    source_hash: be292fb82e20
+    text: Da Vinci
+    origin: human
+  s8-say:
+    kind: narration
+    source: La próxima vez que llueva, piensa que esa gota quizá estuvo en un glaciar, en una nube o en
+      el mar. Cada gota cuenta. Gracias por ver este vídeo.
+    source_hash: c5acafd47fd7
+    text: Next time it rains, remember that the drop may once have been in a glacier, a cloud or the sea.
+      Every drop counts. Thank you for watching.
+    origin: human
+  s8-e1:
+    kind: text
+    source: Ciencia en un minuto
+    source_hash: 14ce047c64fe
+    text: Science in a minute
+    origin: human
+  s8-e2:
+    kind: text
+    source: Cada gota cuenta
+    source_hash: 577e8be71a9d
+    text: Every drop counts
     origin: human

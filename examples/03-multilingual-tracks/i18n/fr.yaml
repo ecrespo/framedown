@@ -4,9 +4,12 @@ source_lang: es
 entries:
   s1-say:
     kind: narration
-    source: El agua de la Tierra nunca se acaba. Da vueltas sin parar entre el mar, el cielo y la tierra.
-    source_hash: f397e2560b79
-    text: L'eau de la Terre ne s'épuise jamais. Elle circule sans cesse entre la mer, le ciel et la terre.
+    source: El agua de la Tierra nunca se acaba. Es la misma agua desde hace miles de millones de años,
+      y da vueltas sin parar entre el mar, el cielo y la tierra. A ese viaje lo llamamos el ciclo del
+      agua.
+    source_hash: 81eaa35959f3
+    text: L'eau de la Terre ne s'épuise jamais. C'est la même eau depuis des milliards d'années, et elle
+      circule sans cesse entre la mer, le ciel et la terre. Ce voyage, on l'appelle le cycle de l'eau.
     origin: human
   s1-e1:
     kind: text
@@ -22,11 +25,13 @@ entries:
     origin: human
   s2-say:
     kind: narration
-    source: El sol evapora el agua. El vapor se enfría y forma nubes. Las nubes devuelven el agua como
-      lluvia o nieve, y los ríos la llevan de vuelta al mar.
-    source_hash: e7a34a343d3b
-    text: Le soleil évapore l'eau. La vapeur se refroidit et forme des nuages. Les nuages rendent l'eau
-      sous forme de pluie ou de neige, et les rivières la ramènent à la mer.
+    source: Todo empieza con el sol, que calienta el mar y evapora el agua. El vapor sube, se enfría y
+      forma nubes. Las nubes devuelven el agua como lluvia o nieve. Y los ríos, poco a poco, la llevan
+      de vuelta al mar.
+    source_hash: 01c0038e97d3
+    text: Tout commence avec le soleil, qui chauffe la mer et évapore l'eau. La vapeur monte, se refroidit
+      et forme des nuages. Les nuages rendent l'eau sous forme de pluie ou de neige. Et les rivières,
+      peu à peu, la ramènent à la mer.
     origin: human
   s2-e1:
     kind: text
@@ -60,31 +65,45 @@ entries:
     origin: human
   s3-say:
     kind: narration
-    source: Casi toda el agua del planeta es salada. Solo una pequeña parte es dulce, y la mayoría está
-      congelada.
-    source_hash: a90d88dde62f
-    text: Presque toute l'eau de la planète est salée. Seule une petite partie est douce, et la plupart
-      est gelée.
+    source: Visto como un camino, el agua pasa del mar al vapor, del vapor a las nubes, de las nubes a
+      la lluvia, y de la lluvia a los ríos, que vuelven a desembocar en el mar.
+    source_hash: 7f6a23cae8c3
+    text: Vue comme un chemin, l'eau passe de la mer à la vapeur, de la vapeur aux nuages, des nuages
+      à la pluie, et de la pluie aux rivières, qui se jettent à nouveau dans la mer.
     origin: human
   s3-e1:
+    kind: text
+    source: El viaje
+    source_hash: 3c20ec0dc568
+    text: Le voyage
+    origin: human
+  s4-say:
+    kind: narration
+    source: Casi toda el agua del planeta es salada y está en los océanos. Solo una pequeña parte es dulce,
+      y la mayor parte de esa agua dulce está congelada en glaciares y casquetes polares.
+    source_hash: 93889ea6e147
+    text: Presque toute l'eau de la planète est salée et se trouve dans les océans. Seule une petite partie
+      est douce, et l'essentiel de cette eau douce est gelé dans les glaciers et les calottes polaires.
+    origin: human
+  s4-e1:
     kind: text
     source: Agua salada
     source_hash: 4ceb163b9909
     text: Eau salée
     origin: human
-  s3-e2:
+  s4-e2:
     kind: text
     source: 97 %
     source_hash: 162e524dc661
     text: 97 %
     origin: human
-  s3-e3:
+  s4-e3:
     kind: text
     source: Casi toda el agua está en los océanos.
     source_hash: cca8c81f7bb4
     text: Presque toute l'eau est dans les océans.
     origin: human
-  s4-say:
+  s5-say:
     kind: narration
     source: Del agua dulce, casi siete partes de cada diez son hielo. Ríos y lagos guardan apenas un uno
       por ciento. Cuídala.
@@ -92,33 +111,99 @@ entries:
     text: De l'eau douce, près de sept parts sur dix sont de la glace. Les rivières et les lacs n'en gardent
       qu'un pour cent. Prenons-en soin.
     origin: human
-  s4-e1:
+  s5-e1:
     kind: text
     source: Agua dulce
     source_hash: 5c1e3155a287
     text: Eau douce
     origin: human
-  s4-e2-h1:
+  s5-e2-h1:
     kind: text
     source: Dónde
     source_hash: 2c3dd79d28a6
     text: Où
     origin: human
-  s4-e2-r1c1:
+  s5-e2-r1c1:
     kind: text
     source: Hielo
     source_hash: c7fefe110a0e
     text: Glace
     origin: human
-  s4-e2-r2c1:
+  s5-e2-r2c1:
     kind: text
     source: Subsuelo
     source_hash: 3f5606a4c11d
     text: Sous-sol
     origin: human
-  s4-e2-r3c1:
+  s5-e2-r3c1:
     kind: text
     source: Ríos y lagos
     source_hash: bce8aa6e28ce
     text: Rivières et lacs
+    origin: human
+  s6-say:
+    kind: narration
+    source: El viaje tiene ritmos muy distintos. Una gota pasa, de media, unos nueve días en la atmósfera
+      antes de volver a caer. En el océano, en cambio, puede quedarse miles de años.
+    source_hash: dd40a54c9908
+    text: Le voyage avance à des rythmes très différents. Une goutte passe en moyenne neuf jours dans
+      l'atmosphère avant de retomber. Dans l'océan, en revanche, elle peut rester des milliers d'années.
+    origin: human
+  s6-e1:
+    kind: text
+    source: En el aire
+    source_hash: 4b3ae98d2b69
+    text: Dans l'air
+    origin: human
+  s6-e2:
+    kind: text
+    source: 9 días
+    source_hash: eb6affc0d0da
+    text: 9 jours
+    origin: human
+  s6-e3:
+    kind: text
+    source: Una gota, en la atmósfera.
+    source_hash: 61854c4b690e
+    text: Une goutte, dans l'atmosphère.
+    origin: human
+  s7-say:
+    kind: narration
+    source: 'Leonardo da Vinci ya lo intuía hace más de quinientos años: el agua es la fuerza que mueve
+      toda la naturaleza.'
+    source_hash: 8feeafd9d8b7
+    text: 'Léonard de Vinci le pressentait il y a plus de cinq cents ans : l''eau est la force qui anime
+      toute la nature.'
+    origin: human
+  s7-e1:
+    kind: text
+    source: El agua es la fuerza motriz de toda la naturaleza.
+    source_hash: 804ff40dc286
+    text: L'eau est la force motrice de toute la nature.
+    origin: human
+  s7-e2:
+    kind: text
+    source: Da Vinci
+    source_hash: be292fb82e20
+    text: Léonard de Vinci
+    origin: human
+  s8-say:
+    kind: narration
+    source: La próxima vez que llueva, piensa que esa gota quizá estuvo en un glaciar, en una nube o en
+      el mar. Cada gota cuenta. Gracias por ver este vídeo.
+    source_hash: c5acafd47fd7
+    text: La prochaine fois qu'il pleuvra, pense que cette goutte a peut-être été dans un glacier, un
+      nuage ou la mer. Chaque goutte compte. Merci d'avoir regardé.
+    origin: human
+  s8-e1:
+    kind: text
+    source: Ciencia en un minuto
+    source_hash: 14ce047c64fe
+    text: La science en une minute
+    origin: human
+  s8-e2:
+    kind: text
+    source: Cada gota cuenta
+    source_hash: 577e8be71a9d
+    text: Chaque goutte compte
     origin: human

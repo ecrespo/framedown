@@ -13,7 +13,7 @@ title: From slides to video
 A Marp deck, imported by framedown
 
 <!--
-You already have slides. framedown turns this Marp deck into a narrated video, and these presenter notes become the voice.
+You already have slides. framedown turns this Marp deck into a narrated video, and the presenter notes you wrote for yourself become the voice. In the next minute you will see how the import works and what carries over.
 -->
 
 ---
@@ -26,7 +26,7 @@ You already have slides. framedown turns this Marp deck into a narrated video, a
 - Easy to share
 
 <!--
-A video works when you cannot be in the room. It tells the same story every time, and anyone can watch it whenever they like.
+A video works when you cannot be in the room. It tells the same story every time, it never forgets a slide, and anyone can watch it whenever they like, as often as they like.
 -->
 
 ---
@@ -40,7 +40,51 @@ A video works when you cannot be in the room. It tells the same story every time
 - Notes become narration
 
 <!--
-The import keeps your headings, lists, code and tables. Local directives such as background colors carry over, and presenter notes turn into narration.
+The import keeps your headings, lists, code and tables exactly as you wrote them. Local directives such as this dark green background carry over, and every presenter note turns into narration.
+-->
+
+---
+
+## Notes become narration
+
+```markdown
+# Quarterly review
+
+<!--
+Welcome everyone. This quarter went well.
+-->
+```
+
+<!--
+Here is how it works. Any HTML comment that is not a Marp directive is a presenter note. framedown reads it aloud, and the slide lasts exactly as long as the note takes to say.
+-->
+
+---
+
+<!-- _transition: wipe -->
+## Directives map
+
+```text
+_class            →  class
+_transition       →  transition
+_backgroundColor  →  bg
+_color            →  color
+```
+
+<!--
+Marp directives map to framedown directives. Class, transition, background color and text color are kept, so the video looks like your deck. Marp-only settings, such as page numbers, headers and footers, are left out.
+-->
+
+---
+
+## Tips
+
+- Short slides
+- Full sentences in notes
+- Snapshot before rendering
+
+<!--
+A few tips. Keep the slides short and put the full sentences in the notes, because people listen while they look. And take a snapshot before rendering, to check every slide in a second.
 -->
 
 ---
@@ -53,7 +97,7 @@ framedown render video.md
 ```
 
 <!--
-It takes two commands. Import the deck, then render the video it writes.
+It takes two commands. Import the deck, which writes and validates a framedown file, then render that file into a video with narration and subtitles.
 -->
 
 ---
@@ -62,5 +106,5 @@ It takes two commands. Import the deck, then render the video it writes.
 # Thank you
 
 <!--
-That is all. Try it with your own deck.
+That is all. Try it with your own deck, and your slides will start talking.
 -->
