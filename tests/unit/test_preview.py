@@ -93,10 +93,11 @@ def test_cli_has_preview() -> None:
     from typer.testing import CliRunner
 
     from framedown import cli
+    from tests.helpers.cli_docs import plain
 
     result = CliRunner().invoke(cli.app, ["preview", "--help"])
     assert result.exit_code == 0
-    assert "--port" in result.stdout
+    assert "--port" in plain(result.stdout)
 
 
 @pytest.mark.req("REQ-PRV-001", "REQ-SEC-001")

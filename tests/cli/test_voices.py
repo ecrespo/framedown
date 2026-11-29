@@ -8,6 +8,7 @@ import pytest
 from typer.testing import CliRunner
 
 from framedown import cli
+from tests.helpers.cli_docs import plain
 
 runner = CliRunner()
 NARRATED = "---\nsize: 320x180\nfps: 10\n---\n<!-- duration: auto -->\n# A\n\n> [!SAY] Hello there.\n"
@@ -45,5 +46,5 @@ def test_render_narration_without_engine_exits_3(tmp_path: Path) -> None:
 
 def test_render_accepts_tts_and_allow_cloud_options() -> None:
     result = runner.invoke(cli.app, ["render", "--help"])
-    assert "--tts" in result.stdout
-    assert "--allow-cloud" in result.stdout
+    assert "--tts" in plain(result.stdout)
+    assert "--allow-cloud" in plain(result.stdout)

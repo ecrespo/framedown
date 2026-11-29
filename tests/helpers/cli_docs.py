@@ -8,6 +8,14 @@ import typer.main
 
 from framedown import cli
 
+_ANSI = re.compile(r"\x1b\[[0-9;]*m")
+
+
+def plain(text: str) -> str:
+    """Help text without ANSI styles (typer forces colors when GITHUB_ACTIONS is set)."""
+    return _ANSI.sub("", text)
+
+
 FENCE = re.compile(r"^```(\w*)[^\n]*\n(.*?)^```", re.S | re.M)
 _INLINE = re.compile(r"`(framedown [^`]+)`")
 

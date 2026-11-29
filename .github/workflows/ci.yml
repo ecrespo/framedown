@@ -16,6 +16,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # gitleaks scans every commit of the pull request
       - uses: astral-sh/setup-uv@v7
       - run: uv sync --locked --extra mcp --extra preview --extra tui
       - run: |
@@ -91,6 +93,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v7
-      - run: uv sync --locked --extra mcp --extra preview --extra tui
+      # no system ffmpeg on these runners: use the bundled binary of the `ffmpeg` extra
+      - run: uv sync --locked --extra mcp --extra preview --extra tui --extra ffmpeg
       - run: uv run playwright install chromium --only-shell
       - run: uv run pytest tests/runtime -m "not e2e"
