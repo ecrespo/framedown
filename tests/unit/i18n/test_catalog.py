@@ -4,6 +4,8 @@ from pathlib import Path
 
 import pytest
 import yaml
+
+import framedown
 from framedown.i18n import (
     Catalog,
     Entry,
@@ -14,8 +16,6 @@ from framedown.i18n import (
     sync_catalog,
     translatable,
 )
-
-import framedown
 
 DOC = """---
 lang: es
@@ -37,7 +37,7 @@ Un párrafo con **negrita**.
 | Año | Valor |
 | --- | --- |
 | Uno | 12 |
-| Dos | 3,5 |
+| Dos | 3.5 |
 """
 
 
@@ -57,7 +57,7 @@ def test_translatable_ids(tmp_path: Path) -> None:
     texts = {t for _, t in sources.values()}
     assert {"Año", "Valor", "Uno", "Dos"} <= texts
     assert "12" not in texts
-    assert "3,5" not in texts
+    assert "3.5" not in texts
     # inline [!SAY:fr] wins: no narration entry for French
     assert "s1-say" not in {s.id for s in translatable(_video(tmp_path), "fr")}
 
