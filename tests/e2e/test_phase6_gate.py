@@ -103,7 +103,7 @@ def test_marp_import_render_and_round_trip(project: Path) -> None:
     converted = framedown.import_marp(deck, force=True)
     assert [d for d in framedown.validate(converted) if d.severity == "error"] == []
     video = framedown.load(converted)
-    out = framedown.render(video, output=project / "deck.mp4", quality="draft").outputs[0]
+    out = framedown.render(video, output=project / "deck.mp4", quality="draft", tts="tone").outputs[0]
     assert int(ffprobe(out)["streams"][0]["nb_read_frames"]) == framedown.plan(video).frames
     exported = framedown.export(video, "marp", output=project / "marp")
     again = framedown.loads(marp_to_framedown(exported.read_text(encoding="utf-8")))
