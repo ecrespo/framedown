@@ -54,6 +54,19 @@ def test_release_builds_both_packages_and_checks_the_tag() -> None:
     assert "GITHUB_REF_NAME" in build, "the tag must be compared with both package versions"
 
 
+@pytest.mark.req("REQ-PKG-006")
+def test_each_package_publishes_from_its_own_environment() -> None:
+    """One PyPI trusted publisher per project: distinct environments keep the OIDC claims apart."""
+    jobs = _load("release.yml")["jobs"]
+    targets = {job["environment"]: _run_steps(job) for job in jobs.values() if "environment" in job}
+    assert set(targets) == {"pypi", "pypi-kokoro"}
+    assert "dist/framedown-*" in targets["pypi"]
+    assert "dist/framedown_kokoro-*" in targets["pypi-kokoro"]
+    for job in jobs.values():
+        if "environment" in job:
+            assert job["permissions"]["id-token"] == "write"
+
+
 @pytest.mark.req("REQ-CTR-001", "REQ-CTR-002")
 def test_ci_builds_and_gates_the_container() -> None:
     jobs = _load("ci.yml")["jobs"]
