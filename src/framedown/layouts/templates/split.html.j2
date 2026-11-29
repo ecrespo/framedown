@@ -1,0 +1,13 @@
+{% import "_macros.html.j2" as m %}
+{% set visual_kinds = ["image", "video", "code", "table", "mermaid"] %}
+{% set visuals = body | selectattr("kind", "in", visual_kinds) | list %}
+{% set texts = body | rejectattr("kind", "in", visual_kinds) | list %}
+<div class="fd-layout fd-layout-split" data-layout="split">
+  <div class="fd-split-text">
+    {{ m.kicker_headline(kicker, headline) }}
+    {% for e in texts %}{{ m.element(e, asset, highlight) }}{% endfor %}
+  </div>
+  <div class="fd-split-visual">
+    {% for e in visuals %}{{ m.element(e, asset, highlight) }}{% endfor %}
+  </div>
+</div>

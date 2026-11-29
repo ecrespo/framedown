@@ -1,0 +1,59 @@
+name: Release
+
+# Runs only when a maintainer pushes a version tag (explicit human approval required).
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+      - name: Check that the tag matches both package versions
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          for f in pyproject.toml plugins/framedown-kokoro/pyproject.toml; do
+            v=$(python3 -c 'import sys, tomllib; print(tomllib.load(open(sys.argv[1], "rb"))["project"]["version"])' "$f")
+            if [ "$v" != "$tag" ]; then echo "::error::$f is $v but the tag is $GITHUB_REF_NAME"; exit 1; fi
+          done
+      - run: uv build
+      - run: uv build plugins/framedown-kokoro --out-dir dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  # One job and one GitHub environment per PyPI project, so each trusted publisher matches
+  # exactly one project (both start as pending publishers on the first release).
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: dist
+          path: dist/
+      - uses: astral-sh/setup-uv@v7
+      - run: uv publish --trusted-publishing always dist/framedown-*
+
+  publish-kokoro:
+    needs: publish
+    runs-on: ubuntu-latest
+    environment: pypi-kokoro
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: dist
+          path: dist/
+      - uses: astral-sh/setup-uv@v7
+      - run: uv publish --trusted-publishing always dist/framedown_kokoro-*

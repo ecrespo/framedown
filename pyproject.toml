@@ -1,0 +1,132 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "framedown"
+version = "0.1.0"
+description = "Write Markdown, render video."
+readme = "README.md"
+requires-python = ">=3.14"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+dependencies = [
+    "markdown-it-py>=4.0",
+    "mdit-py-plugins>=0.5",
+    "pydantic>=2.12",
+    "jinja2>=3.1.6",
+    "typer>=0.20",
+    "rich>=14.0",
+    "playwright>=1.55",
+    "pyyaml>=6.0.3",
+    "pygments>=2.19",
+]
+
+[project.optional-dependencies]
+mcp = ["fastmcp>=4.2,<5"]
+captions = ["faster-whisper>=1.2"]
+ffmpeg = ["imageio-ffmpeg>=0.6"]
+preview = ["starlette>=0.48", "uvicorn>=0.38", "watchfiles>=1.1"]
+tui = ["textual>=6.0"]
+all = ["framedown[mcp,captions,ffmpeg,preview,tui]"]
+
+[project.scripts]
+framedown = "framedown.cli:app"
+
+[project.entry-points."framedown.layouts"]
+title = "framedown.layouts.builtin:TitleLayout"
+list = "framedown.layouts.builtin:ListLayout"
+stat = "framedown.layouts.builtin:StatLayout"
+bars = "framedown.layouts.builtin:BarsLayout"
+code = "framedown.layouts.builtin:CodeLayout"
+media = "framedown.layouts.builtin:MediaLayout"
+mermaid = "framedown.layouts.builtin:MermaidLayout"
+line = "framedown.layouts.charts:LineLayout"
+donut = "framedown.layouts.charts:DonutLayout"
+quote = "framedown.layouts.builtin:QuoteLayout"
+split = "framedown.layouts.builtin:SplitLayout"
+
+[project.entry-points."framedown.themes"]
+midnight = "framedown.themes.midnight:MidnightTheme"
+
+[project.entry-points."framedown.tts"]
+tone = "framedown.tts.tone:ToneEngine"
+
+[project.entry-points."framedown.translators"]
+command = "framedown.i18n.translators:CommandTranslator"
+
+[project.entry-points."framedown.adapters"]
+
+[tool.hatch.build.targets.sdist]
+exclude = ["plugins", "work", ".framedown", "docs/videos", "examples/*/assets"]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.4",
+    "pytest-cov>=7.0",
+    "hypothesis>=6.140",
+    "syrupy>=4.9",
+    "numpy>=2.3",
+    "ruff>=0.14",
+    "mypy>=1.18",
+    "bandit>=1.8",
+    "pre-commit>=4.3",
+    "types-PyYAML>=6.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra --strict-markers --import-mode=importlib -m 'not slow and not e2e and not engines and not docker'"
+markers = [
+    "req(id): requirement id(s) verified by the test (traceability)",
+    "slow: browser- or ffmpeg-heavy test",
+    "e2e: phase gate scenario",
+    "engines: requires a real TTS/STT/translation engine",
+    "docker: builds and runs the container image (needs Docker and network)",
+]
+
+[tool.ruff]
+line-length = 110
+target-version = "py314"
+src = ["src", "tests", "tools"]
+extend-exclude = ["specs", "changes", "*.md"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF", "PL", "PT"]
+ignore = ["E501", "PLR0913", "PLR2004", "PLR0911", "PLR0912", "PLR0915", "S603", "S607", "RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.isort]
+# Explicit, so import order does not depend on which directories exist on the machine.
+known-first-party = ["framedown", "framedown_kokoro", "tests"]
+
+[tool.ruff.lint.per-file-ignores]
+"plugins/*/tests/**" = ["S101"]
+"tests/**" = ["S101", "S108", "PLC0415", "S310", "PLR0917"]
+"tools/**" = ["T201"]
+"src/framedown/cli.py" = ["PLR0917"]
+"src/framedown/mcp/server.py" = ["PLR0917"]
+
+[tool.mypy]
+plugins = ["pydantic.mypy"]
+python_version = "3.14"
+files = ["src"]
+warn_unused_ignores = true
+warn_redundant_casts = true
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["framedown.spec.*", "framedown.parse.*", "framedown.timeline.*", "framedown.compile.*", "framedown.i18n.*"]
+strict = true
+
+[tool.bandit]
+exclude_dirs = ["tests", ".venv"]
+skips = ["B404", "B603", "B607"]
+
+[tool.coverage.run]
+source = ["framedown"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true

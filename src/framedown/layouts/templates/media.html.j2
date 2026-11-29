@@ -1,0 +1,10 @@
+{% import "_macros.html.j2" as m %}
+{% set media = body | selectattr("kind", "in", ["image", "video"]) | list %}
+{% set rest = body | rejectattr("kind", "in", ["image", "video"]) | list %}
+<div class="fd-layout fd-layout-media" data-layout="media">
+  {% for e in media %}{{ m.element(e, asset, highlight) }}{% endfor %}
+  <div class="fd-media-caption">
+    {{ m.kicker_headline(kicker, headline) }}
+    {% for e in rest %}{{ m.element(e, asset, highlight) }}{% endfor %}
+  </div>
+</div>

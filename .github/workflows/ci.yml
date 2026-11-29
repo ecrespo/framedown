@@ -1,0 +1,103 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  UV_PYTHON: "3.14"
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # gitleaks scans every commit of the pull request
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync --locked --extra mcp --extra preview --extra tui
+      - run: |
+          uv run ruff check .
+          uv run ruff format --check .
+          uv run bandit -q -c pyproject.toml -r src
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  types:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync --locked --extra mcp --extra preview --extra tui
+      - run: uv run mypy
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: uv sync --locked --extra mcp --extra preview --extra tui
+      - run: uv run playwright install --with-deps chromium --only-shell
+      - run: uv run pytest --cov --cov-report=xml
+
+  licenses:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync --locked --all-extras --no-dev
+      - run: uv run --no-sync python tools/licenses.py
+
+  traceability:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync --locked --extra mcp --extra preview --extra tui
+      - run: uv run python tools/traceability.py --phase "$(cat specs/SHIPPED_PHASE)"
+
+  slow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: uv sync --locked --extra mcp --extra preview --extra tui
+      - run: uv run playwright install --with-deps chromium --only-shell
+      - run: uv run pytest -m "(slow or e2e) and not docker"
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: uv sync --locked --extra mcp --extra preview --extra tui
+      - run: uv run pytest -m docker
+
+  smoke-cross-os:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+      # the runtime tests compare frames with ffmpeg and ffprobe, which these runners lack
+      - if: runner.os == 'macOS'
+        run: brew install ffmpeg
+      - if: runner.os == 'Windows'
+        run: choco install ffmpeg -y --no-progress
+      - run: uv sync --locked --extra mcp --extra preview --extra tui
+      - run: uv run playwright install chromium --only-shell
+      - run: uv run pytest tests/runtime -m "not e2e"

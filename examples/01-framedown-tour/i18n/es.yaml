@@ -1,0 +1,226 @@
+# framedown translation catalog — edit `text`; set origin: human to protect an entry
+lang: es
+source_lang: en
+entries:
+  s1-say:
+    kind: narration
+    source: This video was written in Markdown and rendered by framedown. In the next few minutes you
+      will see how to make one yourself, and how an AI agent can make one for you.
+    source_hash: 72ead52c2c23
+    text: Este vídeo se escribió en Markdown y lo renderizó framedown. En los próximos minutos verás cómo
+      hacer uno tú mismo, y cómo un agente de IA puede hacerlo por ti.
+    origin: human
+    machine_hash: null
+  s1-e1:
+    kind: text
+    source: A video made with framedown
+    source_hash: 2a368eba08c1
+    text: Un vídeo hecho con framedown
+    origin: human
+    machine_hash: null
+  s1-e2:
+    kind: text
+    source: Markdown in, video out
+    source_hash: a6ddf18533d8
+    text: Entra Markdown, sale vídeo
+    origin: human
+    machine_hash: null
+  s2-say:
+    kind: narration
+    source: First, install the package. Then download the headless browser it renders with, and run doctor
+      to check that the browser, ffmpeg and the fonts are ready.
+    source_hash: 85e4222e1400
+    text: Primero, instala el paquete. Después descarga el navegador sin interfaz con el que renderiza,
+      y ejecuta doctor para comprobar que el navegador, ffmpeg y las fuentes están listos.
+    origin: human
+    machine_hash: null
+  s2-e1:
+    kind: text
+    source: Step 1 · Install
+    source_hash: a9d0ba4dd034
+    text: Paso 1 · Instalar
+    origin: human
+    machine_hash: null
+  s3-say:
+    kind: narration
+    source: Next, write a Markdown file. The front matter sets the size and the theme. Every scene starts
+      with three dashes, and a comment chooses its layout.
+    source_hash: 3f95e8f43cf0
+    text: Luego, escribe un archivo Markdown. La cabecera fija el tamaño y el tema. Cada escena empieza
+      con tres guiones, y un comentario elige su diseño.
+    origin: human
+    machine_hash: null
+  s3-e1:
+    kind: text
+    source: Step 2 · Write
+    source_hash: ef4e993fc07b
+    text: Paso 2 · Escribir
+    origin: human
+    machine_hash: null
+  s4-say:
+    kind: narration
+    source: Before rendering, check your work. Validate points at every error with its line number. Plan
+      prints the timeline. Snapshot saves single frames, so you can look at any moment without rendering
+      the whole video.
+    source_hash: 72760bff3335
+    text: Antes de renderizar, revisa tu trabajo. Validate señala cada error con su número de línea. Plan
+      muestra la línea de tiempo. Snapshot guarda fotogramas sueltos, así puedes ver cualquier momento
+      sin renderizar todo el vídeo.
+    origin: human
+    machine_hash: null
+  s4-e1:
+    kind: text
+    source: Step 3 · Check
+    source_hash: a50f68164561
+    text: Paso 3 · Revisar
+    origin: human
+    machine_hash: null
+  s4-e2-i1:
+    kind: text
+    source: validate · errors
+    source_hash: aebc7b80a35d
+    text: validate · errores
+    origin: human
+    machine_hash: null
+  s4-e2-i2:
+    kind: text
+    source: plan · timeline
+    source_hash: 96fc14027047
+    text: plan · línea de tiempo
+    origin: human
+    machine_hash: null
+  s4-e2-i3:
+    kind: text
+    source: snapshot · frames
+    source_hash: d8c19bccbb63
+    text: snapshot · fotogramas
+    origin: human
+    machine_hash: null
+  s5-say:
+    kind: narration
+    source: Then render. framedown captures every frame of your scenes in a headless browser, and encodes
+      the result with ffmpeg. The same file always gives the same video.
+    source_hash: afb109890c0d
+    text: Después, renderiza. framedown captura cada fotograma de tus escenas en un navegador sin interfaz
+      y codifica el resultado con ffmpeg. El mismo archivo siempre da el mismo vídeo.
+    origin: human
+    machine_hash: null
+  s5-e1:
+    kind: text
+    source: Step 4 · Render
+    source_hash: 431e4305498c
+    text: Paso 4 · Renderizar
+    origin: human
+    machine_hash: null
+  s6-say:
+    kind: narration
+    source: Narration comes from say blocks, like the one you are hearing now. Use the tone engine for
+      quick drafts, or install Kokoro for real voices. Subtitle files are written next to the video.
+    source_hash: a1aa92b9ce78
+    text: La narración sale de los bloques say, como el que estás oyendo ahora. Usa el motor tone para
+      borradores rápidos, o instala Kokoro para voces reales. Los subtítulos se escriben junto al vídeo.
+    origin: human
+    machine_hash: null
+  s6-e1:
+    kind: text
+    source: Step 5 · Narration and captions
+    source_hash: 61c91c1beb78
+    text: Paso 5 · Narración y subtítulos
+    origin: human
+    machine_hash: null
+  s7-say:
+    kind: narration
+    source: Then add more languages. Translate fills a catalog that you can edit by hand. Render then
+      writes one video and one set of subtitles per language. This tour exists in English and Spanish.
+    source_hash: 4bd8dcf603c9
+    text: Luego añade más idiomas. Translate rellena un catálogo que puedes editar a mano. Render escribe
+      entonces un vídeo y unos subtítulos por idioma. Este recorrido existe en inglés y en español.
+    origin: human
+    machine_hash: null
+  s7-e1:
+    kind: text
+    source: Step 6 · Languages
+    source_hash: e20e9cd9588c
+    text: Paso 6 · Idiomas
+    origin: human
+    machine_hash: null
+  s8-say:
+    kind: narration
+    source: You can also let an AI agent do all of this. Install the framedown skill, and Claude Code
+      learns the format and the review loop. Then just ask for a video. The agent writes the Markdown,
+      validates it, looks at the snapshots and renders, following the same steps you just saw.
+    source_hash: 1cb84b4482ec
+    text: También puedes dejar que un agente de IA haga todo esto. Instala el skill de framedown, y Claude
+      Code aprende el formato y el ciclo de revisión. Después solo pide un vídeo. El agente escribe el
+      Markdown, lo valida, mira las capturas y renderiza, siguiendo los mismos pasos que acabas de ver.
+    origin: human
+    machine_hash: null
+  s8-e1:
+    kind: text
+    source: Step 7 · Claude Code
+    source_hash: cd0389a92ae3
+    text: Paso 7 · Claude Code
+    origin: human
+    machine_hash: null
+  s9-say:
+    kind: narration
+    source: In Claude Desktop, upload the skill as a zip file from the skills folder, and connect the
+      framedown server. Then ask for the video in plain words. Claude shows you the frames it checked,
+      and tells you where the finished video is.
+    source_hash: 0fe6a61ba47e
+    text: En Claude Desktop, sube el skill como archivo zip desde la carpeta skills, y conecta el servidor
+      de framedown. Después pide el vídeo con tus propias palabras. Claude te enseña los fotogramas que
+      revisó y te dice dónde está el vídeo terminado.
+    origin: human
+    machine_hash: null
+  s9-e1:
+    kind: text
+    source: Step 8 · Claude Desktop
+    source_hash: 3abe7992b4e5
+    text: Paso 8 · Claude Desktop
+    origin: human
+    machine_hash: null
+  s9-e2-i1:
+    kind: text
+    source: Upload framedown.zip
+    source_hash: 28f81c4dda62
+    text: Sube framedown.zip
+    origin: human
+    machine_hash: null
+  s9-e2-i2:
+    kind: text
+    source: Connect the server
+    source_hash: a479dacfd96e
+    text: Conecta el servidor
+    origin: human
+    machine_hash: null
+  s9-e2-i3:
+    kind: text
+    source: Ask for video
+    source_hash: 6fd185aca185
+    text: Pide el vídeo
+    origin: human
+    machine_hash: null
+  s10-say:
+    kind: narration
+    source: Now it is your turn, by hand or with an agent. The user guide, the examples and the skills
+      folder have everything you need. Happy rendering!
+    source_hash: 548960bf7818
+    text: Ahora te toca a ti, a mano o con un agente. La guía de usuario, los ejemplos y la carpeta skills
+      tienen todo lo que necesitas. ¡Feliz renderizado!
+    origin: human
+    machine_hash: null
+  s10-e1:
+    kind: text
+    source: Your turn
+    source_hash: f2d1457382e5
+    text: Tu turno
+    origin: human
+    machine_hash: null
+  s10-e2:
+    kind: text
+    source: Read docs/guide.md
+    source_hash: 0f596978c267
+    text: Lee docs/guide.md
+    origin: human
+    machine_hash: null

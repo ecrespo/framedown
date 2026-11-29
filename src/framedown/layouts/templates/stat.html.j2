@@ -1,0 +1,5 @@
+{% import "_macros.html.j2" as m %}
+<div class="fd-layout fd-layout-stat" data-layout="stat">
+  {{ m.kicker_headline(kicker, headline) }}
+  {% for e in body %}{{ m.element(e, asset, highlight) }}{% endfor %}
+</div>

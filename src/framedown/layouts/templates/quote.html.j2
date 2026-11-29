@@ -1,0 +1,11 @@
+{% import "_macros.html.j2" as m %}
+{% set quotes = body | selectattr("role", "equalto", "quote") | list %}
+{% set rest = body | rejectattr("role", "equalto", "quote") | list %}
+<div class="fd-layout fd-layout-quote" data-layout="quote">
+  {{ m.kicker_headline(kicker, headline) }}
+  {% for e in quotes %}{{ m.element(e, asset, highlight) }}{% endfor %}
+  {% for e in rest %}
+  {% if e.kind == "paragraph" and loop.first %}<p {{ m.attrs(e, "fd-attribution") }}>{{ e.html | safe_html }}</p>
+  {% else %}{{ m.element(e, asset, highlight) }}{% endif %}
+  {% endfor %}
+</div>

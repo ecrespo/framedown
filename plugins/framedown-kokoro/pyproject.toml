@@ -1,0 +1,16 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "framedown-kokoro"
+version = "0.1.0"
+description = "Kokoro text-to-speech engine for framedown."
+readme = "README.md"
+requires-python = ">=3.14"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+dependencies = ["framedown>=0.1.0", "kokoro>=0.9.4", "numpy>=2.3"]
+
+[project.entry-points."framedown.tts"]
+kokoro = "framedown_kokoro:KokoroEngine"

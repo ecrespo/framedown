@@ -1,0 +1,17 @@
+{% import "_macros.html.j2" as m %}
+<div class="fd-layout fd-layout-bars" data-layout="bars">
+  {{ m.kicker_headline(kicker, headline) }}
+  {% for e in body %}
+  {% if e.kind == "table" %}
+  <div {{ m.attrs(e, "fd-bars") }}>
+    {% for row in rows %}
+    <div class="fd-bar-row">
+      <span class="fd-bar-label">{{ row.label }}</span>
+      <div class="fd-bar-track"><div class="fd-bar-fill" data-fd-bar="{{ e.id }}-b{{ loop.index }}" style="--fd-bar: {{ row.ratio }}"></div></div>
+      <span class="fd-bar-value">{{ row.value }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}{{ m.element(e, asset, highlight) }}{% endif %}
+  {% endfor %}
+</div>
