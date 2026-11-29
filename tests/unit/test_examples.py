@@ -167,3 +167,20 @@ def test_readme_links_the_guide_and_the_examples() -> None:
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert "](docs/guide.md)" in readme
     assert "](examples/)" in readme
+
+
+VIDEOS = ROOT / "docs" / "videos"
+RAW = "https://raw.githubusercontent.com/ecrespo/framedown/main/docs/videos/"
+BLOB = "https://github.com/ecrespo/framedown/blob/main/docs/videos/"
+RENDERED = ("tour.en", "tour.es", "showcase", "water", "deck")
+
+
+@pytest.mark.req("REQ-DOC-005")
+def test_readme_shows_every_example_video() -> None:
+    """Absolute links: the README is also the PyPI page, where relative links break."""
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    for name in RENDERED:
+        assert (VIDEOS / f"{name}.mp4").is_file(), f"docs/videos/{name}.mp4 is missing"
+        assert (VIDEOS / f"{name}.jpg").is_file(), f"docs/videos/{name}.jpg is missing"
+        assert f"({BLOB}{name}.mp4)" in readme, f"README does not link {name}.mp4"
+        assert f"({RAW}{name}.jpg)" in readme, f"README does not show the {name}.jpg cover"
