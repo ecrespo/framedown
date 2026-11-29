@@ -68,12 +68,13 @@ dev = [
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
-addopts = "-ra --strict-markers --import-mode=importlib -m 'not slow and not e2e and not engines'"
+addopts = "-ra --strict-markers --import-mode=importlib -m 'not slow and not e2e and not engines and not docker'"
 markers = [
     "req(id): requirement id(s) verified by the test (traceability)",
     "slow: browser- or ffmpeg-heavy test",
     "e2e: phase gate scenario",
     "engines: requires a real TTS/STT/translation engine",
+    "docker: builds and runs the container image (needs Docker and network)",
 ]
 
 [tool.ruff]
