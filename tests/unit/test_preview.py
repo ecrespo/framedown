@@ -13,6 +13,7 @@ pytest.importorskip("starlette")
 pytest.importorskip("uvicorn")
 
 import uvicorn
+
 from framedown.preview.server import create_app
 
 DOC = "---\nsize: 320x180\nfps: 10\n---\n# Hello preview\n"
@@ -96,3 +97,13 @@ def test_cli_has_preview() -> None:
     result = CliRunner().invoke(cli.app, ["preview", "--help"])
     assert result.exit_code == 0
     assert "--port" in result.stdout
+
+
+@pytest.mark.req("REQ-PRV-001", "REQ-SEC-001")
+def test_foreign_host_header_is_rejected(server: tuple[str, Path]) -> None:
+    """DNS rebinding: a page on evil.example resolving to 127.0.0.1 must not read the preview."""
+    url, _ = server
+    request = urllib.request.Request(url + "/", headers={"Host": "evil.example:8765"})
+    with pytest.raises(urllib.error.HTTPError) as info:
+        urllib.request.urlopen(request, timeout=10)
+    assert info.value.code == 400
