@@ -74,3 +74,12 @@ def test_compose_healthcheck() -> None:
     assert "8000" in command
     assert check["interval"]
     assert check["retries"] >= 3
+
+
+@pytest.mark.req("REQ-PKG-005")
+def test_base_image_is_pinned_by_digest() -> None:
+    lines = [line for line in _dockerfile().splitlines() if line.startswith("FROM ")]
+    assert len(lines) == 2
+    digests = {re.search(r"@sha256:([0-9a-f]{64})", line).group(1) for line in lines}  # type: ignore[union-attr]
+    assert len(digests) == 1  # builder and runtime share one pinned base
+    assert all("python:3.14-slim-trixie@" in line for line in lines)
