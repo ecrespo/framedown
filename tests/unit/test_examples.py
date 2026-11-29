@@ -71,6 +71,9 @@ TOUR_TOPICS = (
     ("render",),
     ("caption", "subtitle"),
     ("language",),
+    ("skill",),
+    ("claude code",),
+    ("claude desktop",),
 )
 
 
