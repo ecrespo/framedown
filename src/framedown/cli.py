@@ -366,6 +366,26 @@ def tui(file: ExistingFile) -> None:
     FramedownApp(file).run()
 
 
+import_app = typer.Typer(help="Convert other formats to framedown.", no_args_is_help=True)
+app.add_typer(import_app, name="import")
+
+
+@import_app.command("marp")
+def import_marp(
+    file: ExistingFile,
+    output: Annotated[
+        Path | None, typer.Option("-o", "--output", help="Output .md (default <stem>.framedown.md).")
+    ] = None,
+    force: Annotated[bool, typer.Option(help="Replace an existing output file.")] = False,
+) -> None:
+    """Convert a Marp deck: directives to scene directives, presenter notes to narration."""
+    try:
+        path = api.import_marp(file, output=output, force=force)
+    except FramedownError as err:
+        raise _fail(err) from None
+    typer.echo(str(path))
+
+
 voices_app = typer.Typer(help="Audition TTS voices.", no_args_is_help=True)
 app.add_typer(voices_app, name="voices")
 

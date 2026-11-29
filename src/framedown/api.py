@@ -19,6 +19,7 @@ from framedown.export import write_composition, write_player
 from framedown.i18n.apply import localize
 from framedown.i18n.translate import CatalogUpdate, translate_video
 from framedown.i18n.translators import select_translator
+from framedown.importers.marp import marp_to_framedown
 from framedown.media.video import has_audio
 from framedown.parse.loader import load, loads, parse_document
 from framedown.plugins import available, get, get_layout, get_theme
@@ -374,6 +375,31 @@ def export(
             )
         ]
     )
+
+
+def import_marp(
+    source: str | Path, *, output: str | Path | None = None, force: bool = False, config: Config | None = None
+) -> Path:
+    """Convert a Marp deck to framedown Markdown, validate it and write it (REQ-EXP-003)."""
+    path = Path(source)
+    config = config or load_config(path.parent)
+    text = marp_to_framedown(path.read_text(encoding="utf-8"))
+    default = path.with_name(f"{path.stem}.framedown.md")
+    target = confine(Path(output) if output else default, config.root, base=path.parent)
+    errors = [d for d in validate(target, text=text) if d.severity == "error"]
+    if errors:
+        raise FormatError(errors)
+    if target.exists() and not force:
+        raise FormatError(
+            [
+                Diagnostic(
+                    code="FD-E013", severity="error", message=f"{target} exists; use --force to replace it"
+                )
+            ]
+        )
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(text, encoding="utf-8")
+    return target
 
 
 def snapshot(

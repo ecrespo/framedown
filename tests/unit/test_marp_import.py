@@ -5,11 +5,11 @@ from pathlib import Path
 
 import pytest
 import yaml
-from framedown.importers.marp import marp_to_framedown
 from typer.testing import CliRunner
 
 import framedown
 from framedown import cli
+from framedown.importers.marp import marp_to_framedown
 
 FIXTURE = Path(__file__).parents[1] / "fixtures" / "marp_deck.md"
 
@@ -45,7 +45,7 @@ def test_local_directives_and_notes() -> None:
 
 @pytest.mark.req("REQ-EXP-003")
 def test_output_validates_without_marp_warnings() -> None:
-    result = framedown.api.validate_text(_converted())
+    result = framedown.api.validate("deck.md", text=_converted())
     assert [d.code for d in result if d.code in {"FD-W106", "FD-W100"} or d.severity == "error"] == []
 
 
