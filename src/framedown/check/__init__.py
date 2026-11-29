@@ -3,6 +3,7 @@
 import re
 from pathlib import Path
 
+from framedown import mermaid
 from framedown.spec.models import Diagnostic, Element, Scene, Timeline, Video
 
 MAX_WORDS = 12
@@ -18,6 +19,12 @@ def count_words(text: str) -> int:
 def _visible_text(element: Element) -> str:
     if element.kind == "code":
         return ""
+    if element.kind == "mermaid":  # only the labels are drawn, not the diagram source
+        try:
+            graph = mermaid.parse(element.text)
+        except mermaid.MermaidError:  # reported by validate (FD-E008)
+            return ""
+        return " ".join([n.text for n in graph.nodes] + [e.label for e in graph.edges])
     if element.items:
         return " ".join(item.text for item in element.items)
     return element.text
