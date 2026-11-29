@@ -11,6 +11,8 @@ from html import escape
 from pathlib import Path
 
 from starlette.applications import Starlette
+from starlette.middleware import Middleware
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.requests import Request
 from starlette.responses import HTMLResponse, Response, StreamingResponse
 from starlette.routing import Route
@@ -65,7 +67,11 @@ class _Hub:
             queue.put_nowait(event)
 
 
-def create_app(source: Path, *, lang: str | None = None) -> Starlette:
+LOCAL_HOSTS = ["127.0.0.1", "localhost", "[::1]", "::1"]
+
+
+def create_app(source: Path, *, lang: str | None = None, hosts: list[str] | None = None) -> Starlette:
+    """``hosts``: accepted ``Host`` header names (default: loopback only, against DNS rebinding)."""
     source = source.resolve()
     hub = _Hub()
 
@@ -114,10 +120,15 @@ def create_app(source: Path, *, lang: str | None = None) -> Starlette:
             with contextlib.suppress(asyncio.CancelledError):
                 await task
 
-    return Starlette(routes=[Route("/", index), Route("/events", events)], lifespan=lifespan)
+    return Starlette(
+        routes=[Route("/", index), Route("/events", events)],
+        middleware=[Middleware(TrustedHostMiddleware, allowed_hosts=[*LOCAL_HOSTS, *(hosts or [])])],
+        lifespan=lifespan,
+    )
 
 
 def serve(source: Path, *, host: str = "127.0.0.1", port: int = 8765, lang: str | None = None) -> None:
     import uvicorn  # noqa: PLC0415
 
-    uvicorn.run(create_app(source, lang=lang), host=host, port=port, log_level="warning")
+    extra = [] if host in LOCAL_HOSTS else [host]
+    uvicorn.run(create_app(source, lang=lang, hosts=extra), host=host, port=port, log_level="warning")
