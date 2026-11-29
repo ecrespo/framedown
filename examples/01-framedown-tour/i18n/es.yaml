@@ -1,0 +1,148 @@
+# framedown translation catalog — edit `text`; set origin: human to protect an entry
+lang: es
+source_lang: en
+entries:
+  s1-say:
+    kind: narration
+    source: This video was written in Markdown and rendered by framedown. In the next two minutes you
+      will see how to make one yourself.
+    source_hash: 2b229ec7d988
+    text: Este vídeo se escribió en Markdown y lo renderizó framedown. En los próximos dos minutos verás
+      cómo hacer uno tú mismo.
+    origin: human
+  s1-e1:
+    kind: text
+    source: A video made with framedown
+    source_hash: 2a368eba08c1
+    text: Un vídeo hecho con framedown
+    origin: human
+  s1-e2:
+    kind: text
+    source: Markdown in, video out
+    source_hash: a6ddf18533d8
+    text: Entra Markdown, sale vídeo
+    origin: human
+  s2-say:
+    kind: narration
+    source: First, install the package. Then download the headless browser it renders with, and run doctor
+      to check that the browser, ffmpeg and the fonts are ready.
+    source_hash: 85e4222e1400
+    text: Primero, instala el paquete. Después descarga el navegador sin interfaz con el que renderiza,
+      y ejecuta doctor para comprobar que el navegador, ffmpeg y las fuentes están listos.
+    origin: human
+  s2-e1:
+    kind: text
+    source: Step 1 · Install
+    source_hash: a9d0ba4dd034
+    text: Paso 1 · Instalar
+    origin: human
+  s3-say:
+    kind: narration
+    source: Next, write a Markdown file. The front matter sets the size and the theme. Every scene starts
+      with three dashes, and a comment chooses its layout.
+    source_hash: 3f95e8f43cf0
+    text: Luego, escribe un archivo Markdown. La cabecera fija el tamaño y el tema. Cada escena empieza
+      con tres guiones, y un comentario elige su diseño.
+    origin: human
+  s3-e1:
+    kind: text
+    source: Step 2 · Write
+    source_hash: ef4e993fc07b
+    text: Paso 2 · Escribir
+    origin: human
+  s4-say:
+    kind: narration
+    source: Before rendering, check your work. Validate points at every error with its line number. Plan
+      prints the timeline. Snapshot saves single frames, so you can look at any moment without rendering
+      the whole video.
+    source_hash: 72760bff3335
+    text: Antes de renderizar, revisa tu trabajo. Validate señala cada error con su número de línea. Plan
+      muestra la línea de tiempo. Snapshot guarda fotogramas sueltos, así puedes ver cualquier momento
+      sin renderizar todo el vídeo.
+    origin: human
+  s4-e1:
+    kind: text
+    source: Step 3 · Check
+    source_hash: a50f68164561
+    text: Paso 3 · Revisar
+    origin: human
+  s4-e2-i1:
+    kind: text
+    source: validate · errors
+    source_hash: aebc7b80a35d
+    text: validate · errores
+    origin: human
+  s4-e2-i2:
+    kind: text
+    source: plan · timeline
+    source_hash: 96fc14027047
+    text: plan · línea de tiempo
+    origin: human
+  s4-e2-i3:
+    kind: text
+    source: snapshot · frames
+    source_hash: d8c19bccbb63
+    text: snapshot · fotogramas
+    origin: human
+  s5-say:
+    kind: narration
+    source: Then render. framedown captures every frame of your scenes in a headless browser, and encodes
+      the result with ffmpeg. The same file always gives the same video.
+    source_hash: afb109890c0d
+    text: Después, renderiza. framedown captura cada fotograma de tus escenas en un navegador sin interfaz
+      y codifica el resultado con ffmpeg. El mismo archivo siempre da el mismo vídeo.
+    origin: human
+  s5-e1:
+    kind: text
+    source: Step 4 · Render
+    source_hash: 431e4305498c
+    text: Paso 4 · Renderizar
+    origin: human
+  s6-say:
+    kind: narration
+    source: Narration comes from say blocks, like the one you are hearing now. Use the tone engine for
+      quick drafts, or install Kokoro for real voices. Subtitle files are written next to the video.
+    source_hash: a1aa92b9ce78
+    text: La narración sale de los bloques say, como el que estás oyendo ahora. Usa el motor tone para
+      borradores rápidos, o instala Kokoro para voces reales. Los subtítulos se escriben junto al vídeo.
+    origin: human
+  s6-e1:
+    kind: text
+    source: Step 5 · Narration and captions
+    source_hash: 61c91c1beb78
+    text: Paso 5 · Narración y subtítulos
+    origin: human
+  s7-say:
+    kind: narration
+    source: Finally, add more languages. Translate fills a catalog that you can edit by hand. Render then
+      writes one video and one set of subtitles per language. This tour exists in English and Spanish.
+    source_hash: b63237692bbc
+    text: Por último, añade más idiomas. Translate rellena un catálogo que puedes editar a mano. Render
+      escribe entonces un vídeo y unos subtítulos por idioma. Este recorrido existe en inglés y en español.
+    origin: human
+  s7-e1:
+    kind: text
+    source: Step 6 · Languages
+    source_hash: e20e9cd9588c
+    text: Paso 6 · Idiomas
+    origin: human
+  s8-say:
+    kind: narration
+    source: Now it is your turn. The user guide and the examples folder have everything you need. Happy
+      rendering!
+    source_hash: 49f879702f7e
+    text: Ahora te toca a ti. La guía de usuario y la carpeta de ejemplos tienen todo lo que necesitas.
+      ¡Feliz renderizado!
+    origin: human
+  s8-e1:
+    kind: text
+    source: Your turn
+    source_hash: f2d1457382e5
+    text: Tu turno
+    origin: human
+  s8-e2:
+    kind: text
+    source: Read docs/guide.md
+    source_hash: 0f596978c267
+    text: Lee docs/guide.md
+    origin: human

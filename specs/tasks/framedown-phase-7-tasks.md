@@ -9,7 +9,7 @@
 - **REQ:** REQ-DOC-003 · **Files:** `examples/README.md`, `tests/unit/test_examples.py` · **Done:** `uv run pytest tests/unit/test_examples.py`
 
 ### T-703 · framedown tour
-- [ ] **What:** `examples/01-framedown-tour/` narrated tour (install, write, validate/snapshot, render, captions, languages), `i18n/es.yaml` complete.
+- [x] 2026-11-29 **What:** `examples/01-framedown-tour/` narrated tour (install, write, validate/snapshot, render, captions, languages), `i18n/es.yaml` complete.
 - **REQ:** REQ-DOC-004 · **Files:** `examples/01-framedown-tour/`, `tests/unit/test_examples.py` · **Done:** `uv run pytest tests/unit/test_examples.py`
 
 ### T-704 · Feature showcase and multilingual tracks
