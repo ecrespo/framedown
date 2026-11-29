@@ -2,8 +2,8 @@
 
 Write Markdown, render video. Marp-style scenes become MP4/WebM/GIF with animation, TTS narration and multilingual subtitles. Python, with an MCP server and agent skill.
 
-> **Status:** pre-release, not yet on PyPI. Phases 0–4 (render pipeline, agents, MCP server and its container, audio, multilingual) are done and
-> Phase 5 is in progress; the table below says what works today. Specs live in [`specs/`](specs/) and are the source of truth.
+> **Status:** pre-release, not yet on PyPI. Phases 0–5 (render pipeline, agents, MCP server and its container, audio, multilingual, quality) are
+> done; the table below says what works today. Specs live in [`specs/`](specs/) and are the source of truth.
 
 ## Implementation status
 
@@ -15,7 +15,7 @@ Write Markdown, render video. Marp-style scenes become MP4/WebM/GIF with animati
 | 2b | Container: Dockerfile and docker-compose for the MCP server | ✅ done |
 | 3 | Audio: TTS plugins (`tone` built in, `framedown-kokoro` package), `duration: auto`, music with ducking, SRT/VTT and burned captions | ✅ done |
 | 4 | Multilingual: `i18n/<lang>.yaml` catalogs, translator plugins, `translate`, per-language files or audio/subtitle tracks, `sync: longest` | ✅ done |
-| 5 | Quality: deterministic BeginFrame capture, parallel workers, live preview, `framedown tui`, pinned Docker image | 🚧 in progress (plan done; BeginFrame capture in progress) |
+| 5 | Quality: deterministic BeginFrame capture, parallel workers, live preview, `framedown tui`, pinned Docker image | ✅ done |
 | 6 | Marp import/export, Mermaid, code steps, embedded video, extra layouts | planned |
 
 ## Requirements
@@ -101,9 +101,11 @@ The JSON Schema of the model: `framedown schema`.
 | --- | --- |
 | `validate FILE [--json]` | Parse and report diagnostics; exit 1 on errors |
 | `plan FILE [--json]` | Timeline table or plan JSON |
-| `render FILE [-o OUT] [--quality draft\|final] [--fps N] [--size S] [--lang L[,L…]] [--mode files\|tracks] [--tts ENGINE] [--allow-cloud] [--json]` | Render `.mp4`, `.mkv`, `.webm` or `.gif` (+ SRT/VTT when narrated) |
+| `render FILE [-o OUT] [--quality draft\|final] [--fps N] [--size S] [--lang L[,L…]] [--mode files\|tracks] [--tts ENGINE] [--allow-cloud] [--workers N] [--json]` | Render `.mp4`, `.mkv`, `.webm` or `.gif` (+ SRT/VTT when narrated) |
 | `translate FILE --to L[,L…] [--engine E] [--json]` | Fill `i18n/<lang>.yaml` with machine translations |
 | `snapshot FILE --at T[,T…] [--out-dir D] [--lang L]` | PNG frames at seconds or aliases `sN`, `sN.mid`, `sN.in`, `sN.end` |
+| `preview FILE [--port P] [--host H] [--lang L]` | Live preview with a scrubber; reloads on save (extra `framedown[preview]`) |
+| `tui FILE` | Terminal UI: scenes, diagnostics, validate / snapshot / render (extra `framedown[tui]`) |
 | `schema [--out FILE]` | JSON Schema of the video model |
 | `install` | Install the Chromium headless shell |
 | `doctor [--json]` | Check Chromium, ffmpeg and fonts |
@@ -199,7 +201,7 @@ framedown render video.md --lang es,en --mode tracks # one MP4: audio + subtitle
 ## Agents: MCP server and skill
 
 ```bash
-uv sync --extra mcp
+uv sync --extra mcp --extra preview --extra tui
 framedown mcp --root ./my-video                 # stdio (for Claude Code, Claude Desktop, …)
 framedown mcp --http --port 8000 --root ./my-video   # streamable HTTP on 127.0.0.1:8000/mcp
 framedown skills install                        # ~/.claude/skills/framedown
@@ -221,10 +223,32 @@ Every path is confined to `--root` (`FD-E500`); tool errors start with their cod
 The skill teaches agents the loop *validate → plan → check → snapshot → draft render → final
 render* and the limits (≤ 12 on-screen words per scene, ~2.5 narration words/s).
 
+## Preview, terminal UI and speed
+
+```bash
+uv sync --extra preview --extra tui
+uv run framedown preview video.md        # http://127.0.0.1:8765/ — reloads within a second of each save
+uv run framedown tui video.md            # v validate · s snapshot the selected scene · r render · q quit
+uv run framedown render video.md --workers 4
+```
+
+- **Preview** serves only `/` (the player) and `/events` (server-sent `reload`), with media
+  embedded, so it never serves files from disk. It answers loopback `Host` headers only; bind to
+  another interface with `--host` only on a network you trust (there is no authentication).
+- **Deterministic frames.** On Linux every frame is captured with Chromium's BeginFrame
+  control (`HeadlessExperimental.beginFrame`): two renders of the same file give byte-identical
+  PNGs. Elsewhere, or if the probe fails, framedown falls back to screenshots.
+  `FRAMEDOWN_CAPTURE=beginframe|screenshot` forces a method.
+- **Workers.** `--workers N` (also the MCP `render` tool) splits the frames into N contiguous
+  shards, each in its own Chromium, writes lossless segments and encodes them once: the output
+  has exactly the frames of a single-worker render. On the 840-frame reference demo, 4 workers
+  take 44 % of the single-worker time.
+
 ## Docker (MCP server)
 
 The image bundles `framedown[mcp]`, the Chromium headless shell and ffmpeg, and runs as a
-non-root user in `/work`.
+non-root user in `/work`. The base image is pinned by digest and Chromium by the locked
+Playwright version, so builds are reproducible.
 
 ```bash
 mkdir -p work                                   # your project folder (video.md, assets/)
@@ -240,7 +264,8 @@ claude mcp add --transport http framedown http://127.0.0.1:8000/mcp
 | `FRAMEDOWN_UID` / `FRAMEDOWN_GID` | `1000` | Build args `UID`/`GID`: files written by the server belong to this user |
 
 The HTTP transport has **no authentication**; keep it on localhost or put an authenticating
-proxy in front of it. The service has a healthcheck (`docker compose ps` shows `healthy`).
+proxy in front of it. It rejects requests whose `Host` or `Origin` is not loopback (or the
+`--host` name), so web pages cannot reach it through DNS rebinding. The service has a healthcheck (`docker compose ps` shows `healthy`).
 
 Stdio, without compose (for clients that launch the server themselves):
 
@@ -255,13 +280,16 @@ CLI commands work too: `docker run --rm -v "$PWD:/work" framedown:local framedow
 
 Markdown → Pydantic model → timeline (frame-quantized) → HTML page with every scene, the theme
 fonts embedded and a small runtime (`window.__fd.seek(t)`) over **paused Web Animations** →
-headless Chromium seeks each frame and screenshots it → ffmpeg encodes. The runtime never reads
+headless Chromium seeks each frame and captures it (BeginFrame on Linux, optionally in parallel
+workers) → ffmpeg encodes. The runtime never reads
 the clock or random numbers, and the render blocks all network requests.
 
 ## Security
 
 Media and output paths are confined to the project root (`framedown.toml` sets the root and
-limits such as `max_duration`); violations exit with code 5 (`FD-E500`, `FD-E501`).
+limits such as `max_duration`); violations exit with code 5 (`FD-E500`, `FD-E501`). Renders block
+every request except the page itself and inline `data:`/`blob:` URLs. The preview and the MCP
+HTTP server accept loopback `Host`/`Origin` headers only.
 
 ## Development
 
@@ -271,7 +299,7 @@ uv run pre-commit install
 uv run pytest                     # fast suite (< 60 s)
 uv run pytest -m "(slow or e2e) and not docker"   # gates and performance
 uv run pytest -m docker                           # container gate (builds the image)
-uv run python tools/traceability.py --phase 4
+uv run python tools/traceability.py --phase 5
 uv run python tools/licenses.py
 ```
 
