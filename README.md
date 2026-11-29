@@ -2,8 +2,8 @@
 
 Write Markdown, render video. Marp-style scenes become MP4/WebM/GIF with animation, TTS narration and multilingual subtitles. Python, with an MCP server and agent skill.
 
-> **Status:** pre-release, not yet on PyPI. Phases 0–5 (render pipeline, agents, MCP server and its container, audio, multilingual, quality) are
-> done; the table below says what works today. Specs live in [`specs/`](specs/) and are the source of truth.
+> **Status:** pre-release, not yet on PyPI. All phases (0–6: render pipeline, agents, MCP server and its container, audio, multilingual,
+> quality, rich content) are done; the table below says what each one added. Specs live in [`specs/`](specs/) and are the source of truth.
 
 ## Implementation status
 
@@ -16,7 +16,7 @@ Write Markdown, render video. Marp-style scenes become MP4/WebM/GIF with animati
 | 3 | Audio: TTS plugins (`tone` built in, `framedown-kokoro` package), `duration: auto`, music with ducking, SRT/VTT and burned captions | ✅ done |
 | 4 | Multilingual: `i18n/<lang>.yaml` catalogs, translator plugins, `translate`, per-language files or audio/subtitle tracks, `sync: longest` | ✅ done |
 | 5 | Quality: deterministic BeginFrame capture, parallel workers, live preview, `framedown tui`, pinned Docker image | ✅ done |
-| 6 | Marp import/export, Mermaid, code steps, embedded video, extra layouts | 🚧 in progress (T-601…T-609 done; gate next) |
+| 6 | Content: code steps, Mermaid flowcharts, `line`/`donut`/`mermaid`/`quote`/`split` layouts, embedded video clips, Ken Burns, Marp import/export, plugin guide | ✅ done |
 
 ## Requirements
 
@@ -82,8 +82,19 @@ A complete example lives in [`tests/fixtures/reference_demo.md`](tests/fixtures/
 - **Transitions:** `cut`, `fade`, `slide`, `wipe`, `zoom` — they occupy the first *d* seconds of
   the incoming scene, so the total duration is the sum of scene durations.
 - **Enter effects:** `rise`, `blur`, `zoom`, `wipe`, `none`, staggered per element.
-- **Layouts:** `title`, `list`, `stat`, `code` (Pygments highlighting), `media` (full-bleed image),
-  `bars` (animated bar chart from a `label | value` table). Inferred when not given.
+- **Layouts:** `title`, `list`, `stat`, `code` (Pygments highlighting), `media` (full-bleed image
+  or clip), `bars` (animated bar chart from a `label | value` table), `line` (1–3 series),
+  `donut`, `mermaid`, `quote` (quote + attribution) and `split` (text beside a visual,
+  `class: reverse` swaps). Inferred when not given.
+- **Code steps:** ```` ```python {steps="1-3,4-6"} ```` highlights each line range in turn and
+  dims the rest (`FD-E007` for ranges outside the block).
+- **Mermaid:** ```` ```mermaid ```` flowcharts (`graph`/`flowchart`, `TD`/`LR`/`RL`/`BT`, node
+  shapes `[]`, `()`, `{}`, `(())`, `([])`, links `-->`, `---`, `-.->`, `==>`, labels) are drawn as SVG
+  by framedown itself; nodes appear in order and links draw after them. Anything else is `FD-E008`.
+- **Images and video:** `![alt](photo.jpg){kenburns=in|out|left|right}` zooms or pans a picture
+  over its scene. `![alt](clip.mp4){start=2 duration=4 muted loop}` embeds a clip (MP4, MOV,
+  WebM): its frames are extracted once with ffmpeg (cached in `.framedown/cache/video`) so
+  renders stay deterministic, and its sound is mixed in unless `muted`.
 - **Narration:** `> [!SAY] text` (or `> [!SAY:es]`) in a scene is spoken, never shown.
   `<!-- duration: auto -->` sizes the scene to its narration (audio + 0.8 s).
 - **Music:** `music: assets/bed.mp3` or `music: {src: …, volume: 0.25}` — looped or trimmed,
@@ -110,7 +121,8 @@ The JSON Schema of the model: `framedown schema`.
 | `install` | Install the Chromium headless shell |
 | `doctor [--json]` | Check Chromium, ffmpeg and fonts |
 | `check FILE [--strict] [--render] [--json]` | Content checks: ≤ 12 on-screen words (`FD-W102`), narration rate (`FD-W103`), missing files (`FD-E012`), overflow with `--render` (`FD-W104`) |
-| `export FILE --format hyperframes\|html [-o DIR]` | HyperFrames composition (one clip per scene) or a standalone HTML player |
+| `export FILE --format hyperframes\|html\|marp [-o DIR]` | HyperFrames composition (one clip per scene), a standalone HTML player, or a Marp deck (narration as presenter notes) |
+| `import marp FILE [-o OUT] [--force]` | Convert a Marp deck: directives → scene directives, presenter notes → narration; writes `<stem>.framedown.md` |
 | `init [DIR] [--template explainer] [--force]` | New project: `video.md` + `framedown.toml` |
 | `list layouts\|themes\|voices [--json]` | Installed plugins |
 | `voices preview --text T [--voice V] [--lang L] [--tts E] [-o WAV]` | Audition a voice; prints path and duration |
@@ -140,12 +152,14 @@ print(result.outputs, result.duration, result.frames)
 
 Several languages: `framedown.render(video, langs=["es", "en"], mode="files"|"tracks")`;
 `framedown.translate(video, ["en"])` fills the catalogs.
-Also `framedown.check(path, render=False)`, `framedown.export(video, "hyperframes"|"html")`
+Also `framedown.check(path, render=False)`, `framedown.export(video, "hyperframes"|"html"|"marp")`,
+`framedown.import_marp("deck.md")`
 and `framedown.init(dir)`. Background renders: `framedown.jobs.JobManager().submit(video)` with
 `status`, `cancel` (stops within 2 s and deletes the partial file) and `wait`.
 
-Layouts, themes and TTS engines are plugins (`framedown.layouts`, `framedown.themes`, `framedown.tts`
-entry points). `framedown.render(video, tts="tone")` picks the engine; `framedown.tts_preview(text, output=Path("hi.wav"))`
+Layouts, themes, TTS engines, translators and adapters are plugins (entry points
+`framedown.layouts`, `framedown.themes`, `framedown.tts`, `framedown.translators`,
+`framedown.adapters`); [`docs/plugins.md`](docs/plugins.md) shows how to write one. `framedown.render(video, tts="tone")` picks the engine; `framedown.tts_preview(text, output=Path("hi.wav"))`
 auditions one. `RenderResult.outputs` lists the video and its subtitle files; `.diagnostics` holds `FD-W301`/`W302`.
 
 ## Narration, music and captions
@@ -289,7 +303,9 @@ the clock or random numbers, and the render blocks all network requests.
 Media and output paths are confined to the project root (`framedown.toml` sets the root and
 limits such as `max_duration`); violations exit with code 5 (`FD-E500`, `FD-E501`). Renders block
 every request except the page itself and inline `data:`/`blob:` URLs. The preview and the MCP
-HTTP server accept loopback `Host`/`Origin` headers only.
+HTTP server accept loopback `Host`/`Origin` headers only. Video clips are read by ffmpeg with the
+demuxer chosen from the file extension and the `file` protocol only, so a playlist disguised as a
+clip is never followed; Mermaid diagrams are capped at 100 nodes, and every label is escaped.
 
 ## Development
 
@@ -299,7 +315,7 @@ uv run pre-commit install
 uv run pytest                     # fast suite (< 60 s)
 uv run pytest -m "(slow or e2e) and not docker"   # gates and performance
 uv run pytest -m docker                           # container gate (builds the image)
-uv run python tools/traceability.py --phase 5
+uv run python tools/traceability.py --phase 6
 uv run python tools/licenses.py
 ```
 
