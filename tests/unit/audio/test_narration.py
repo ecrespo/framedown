@@ -5,10 +5,10 @@ import json
 from pathlib import Path
 
 import pytest
-from framedown.audio.narration import cache_key, synthesize_narration
 from tests.helpers.browser import compile_text
 
 import framedown
+from framedown.audio.narration import cache_key, synthesize_narration
 from framedown.tts import Speech
 from framedown.tts.tone import ToneEngine
 

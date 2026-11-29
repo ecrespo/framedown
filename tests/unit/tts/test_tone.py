@@ -4,10 +4,11 @@ import io
 import wave
 
 import pytest
-from framedown.tts import select_engine
-from framedown.tts.tone import ToneEngine
 from hypothesis import given, settings
 from hypothesis import strategies as st
+
+from framedown.tts import select_engine
+from framedown.tts.tone import ToneEngine
 
 TEXT = "Reading from memory is forty times faster. Really!"
 

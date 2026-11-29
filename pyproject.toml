@@ -51,6 +51,9 @@ tone = "framedown.tts.tone:ToneEngine"
 
 [project.entry-points."framedown.adapters"]
 
+[tool.hatch.build.targets.sdist]
+exclude = ["plugins", "work", ".framedown"]
+
 [dependency-groups]
 dev = [
     "pytest>=8.4",
@@ -88,6 +91,7 @@ select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF", "PL", "PT"]
 ignore = ["E501", "PLR0913", "PLR2004", "PLR0911", "PLR0912", "PLR0915", "S603", "S607", "RUF001", "RUF002", "RUF003"]
 
 [tool.ruff.lint.per-file-ignores]
+"plugins/*/tests/**" = ["S101"]
 "tests/**" = ["S101", "S108", "PLC0415", "S310", "PLR0917"]
 "tools/**" = ["T201"]
 "src/framedown/cli.py" = ["PLR0917"]

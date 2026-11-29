@@ -4,6 +4,9 @@ import itertools
 from pathlib import Path
 
 import pytest
+from hypothesis import given, settings
+from hypothesis import strategies as st
+
 from framedown.captions import (
     build_cues,
     cue_findings,
@@ -12,9 +15,6 @@ from framedown.captions import (
     to_vtt,
     write_captions,
 )
-from hypothesis import given, settings
-from hypothesis import strategies as st
-
 from framedown.spec.models import CaptionCue, Clip, WordTiming
 from framedown.tts.tone import ToneEngine
 

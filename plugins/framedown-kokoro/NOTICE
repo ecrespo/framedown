@@ -1,0 +1,16 @@
+framedown-kokoro
+Copyright 2026 The framedown authors. Licensed under the Apache License, Version 2.0.
+
+This package's own code is Apache-2.0. Installing it also installs third-party software
+under other terms, which is why it is distributed separately from framedown:
+
+- kokoro and the Kokoro-82M weights (hexgrad) — Apache-2.0.
+- misaki — MIT. Its non-English G2P uses espeak-ng through `espeakng-loader`, which bundles the
+  espeak-ng library — GPL-3.0-or-later. Using framedown-kokoro for Spanish, French, Italian,
+  Portuguese or Hindi loads that GPL library at runtime.
+- torch — BSD-3-Clause. On Linux, its default wheels pull NVIDIA CUDA runtime packages
+  (nvidia-cublas, nvidia-cudnn, …) under the proprietary NVIDIA Software License. Install the
+  CPU-only torch wheel first to avoid them:
+    pip install torch --index-url https://download.pytorch.org/whl/cpu
+
+Check these terms before redistributing an environment or container that includes this package.

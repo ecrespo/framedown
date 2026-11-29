@@ -4,10 +4,10 @@ from collections.abc import Iterator
 from importlib.metadata import EntryPoint
 
 import pytest
-from framedown.tts import Speech, TTSEngine, select_engine
 
 from framedown import plugins
 from framedown.spec import DependencyError, SecurityError
+from framedown.tts import Speech, TTSEngine, select_engine
 
 
 class LocalEngine:
