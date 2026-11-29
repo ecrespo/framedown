@@ -20,6 +20,7 @@ EXPECTED = {
     "render_status",
     "cancel_render",
     "translate",
+    "apply_translations",
     "list_layouts",
     "list_themes",
     "list_voices",
@@ -92,10 +93,9 @@ def test_lists_export_init(call: Callable[..., Any], project: Path) -> None:
 
 
 def test_engine_tools_report_missing_dependency(call: Callable[..., Any]) -> None:
-    for name, args in [("translate", {"path": "video.md", "to": ["en"]}), ("tts_preview", {"text": "hola"})]:
-        result = call(name, args)
-        assert result.is_error
-        assert _text(result).startswith("FD-E600")
+    result = call("tts_preview", {"text": "hola"})
+    assert result.is_error
+    assert _text(result).startswith("FD-E600")
 
 
 @pytest.mark.req("REQ-MCP-005")
