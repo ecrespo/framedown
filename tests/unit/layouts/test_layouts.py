@@ -95,3 +95,29 @@ def test_code_is_highlighted_per_line_with_theme_colors() -> None:
 def test_unknown_language_falls_back_to_plain_text() -> None:
     html = highlight("a < b\n", "nonexistent-lang", get_theme("midnight"))
     assert "a &lt; b" in html
+
+
+@pytest.mark.req("REQ-LAY-002")
+def test_phase6_layouts_registered() -> None:
+    assert {"line", "donut", "mermaid", "quote", "split"} <= set(available("framedown.layouts"))
+
+
+@pytest.mark.req("REQ-LAY-002")
+def test_quote_layout_sets_quote_and_attribution() -> None:
+    html = _render("<!-- layout: quote -->\n> Simple things should be simple.\n\n— Alan Kay\n")
+    assert 'data-layout="quote"' in html
+    assert re.search(
+        r'<blockquote class="fd-quote[^"]*"[^>]*>Simple things should be simple\.</blockquote>', html
+    )
+    assert re.search(r'<p class="fd-attribution[^"]*"[^>]*>— Alan Kay</p>', html)
+
+
+@pytest.mark.req("REQ-LAY-002")
+@pytest.mark.parametrize("reverse", [False, True])
+def test_split_layout_puts_text_and_visual_in_columns(reverse: bool) -> None:
+    directive = "<!-- layout: split, class: reverse -->" if reverse else "<!-- layout: split -->"
+    html = _render(f"{directive}\n## Kick\n# Head\nSome text.\n\n![Chart](chart.png)\n")
+    text_col = html.index('class="fd-split-text"')
+    visual_col = html.index('class="fd-split-visual"')
+    assert text_col < html.index("Some text.") < visual_col < html.index("asset:chart.png")
+    assert 'data-layout="split"' in html
