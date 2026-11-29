@@ -40,6 +40,7 @@ stat = "framedown.layouts.builtin:StatLayout"
 bars = "framedown.layouts.builtin:BarsLayout"
 code = "framedown.layouts.builtin:CodeLayout"
 media = "framedown.layouts.builtin:MediaLayout"
+mermaid = "framedown.layouts.builtin:MermaidLayout"
 
 [project.entry-points."framedown.themes"]
 midnight = "framedown.themes.midnight:MidnightTheme"

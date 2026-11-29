@@ -1,10 +1,13 @@
-"""Built-in layouts of Phase 1: title, list, stat, bars, code, media."""
+"""Built-in layouts: title, list, stat, bars, code, media (Phase 1) and mermaid (Phase 6)."""
 
 from importlib.resources import files
 from pathlib import Path
 from typing import Any
 
 from framedown.layouts.base import BaseLayout
+from framedown.mermaid import MermaidError
+from framedown.mermaid import layout as mermaid_layout
+from framedown.mermaid import parse as parse_mermaid
 from framedown.spec.models import AnimationSpec, Scene, SceneTiming, Video
 
 BAR_DURATION = 0.8
@@ -148,3 +151,78 @@ class BarsLayout(BaseLayout):
             )
             for i in range(1, len(rows) + 1)
         ]
+
+
+MERMAID_STAGGER = 0.15
+MERMAID_NODE = 0.4
+MERMAID_EDGE = 0.4
+
+
+class MermaidLayout(BaseLayout):
+    name = "mermaid"
+    description = (
+        "Headline and a Mermaid flowchart drawn as SVG; nodes enter in rank order, edges draw after."
+    )
+    blocks = (
+        "Optional `#` headline and one ```` ```mermaid ```` block: `graph`/`flowchart` TD|LR|… (API A.5.1)."
+    )
+    example = "<!-- layout: mermaid -->\n# How it works\n```mermaid\ngraph LR\nA[Markdown] --> B[Timeline] --> C[Video]\n```\n"
+    template_name = "mermaid.html.j2"
+
+    def animations(self, scene: Scene, timing: SceneTiming, video: Video) -> list[AnimationSpec]:
+        specs: list[AnimationSpec] = []
+        fps = video.fps
+        for element in scene.elements:
+            if element.kind != "mermaid" or element.code is None:
+                continue
+            try:
+                placed = mermaid_layout(parse_mermaid(element.code.source))
+            except MermaidError:
+                continue
+            enter = next((t for t in timing.elements if t.id == element.id), None)
+            base = enter.start if enter else timing.start
+
+            def at(t: float) -> float:
+                return round(min(t, timing.visible_end - MERMAID_NODE) * fps) / fps
+
+            starts: dict[str, float] = {}
+            for k, node in enumerate(placed.nodes, start=1):
+                starts[node.id] = at(base + node.rank * MERMAID_STAGGER)
+                specs.append(
+                    AnimationSpec(
+                        target=f'[data-fd-node="{element.id}-n{k}"]',
+                        keyframes=[
+                            {"opacity": 0, "transform": "scale(.85)"},
+                            {"opacity": 1, "transform": "scale(1)"},
+                        ],
+                        start=max(timing.start, starts[node.id]),
+                        duration=MERMAID_NODE,
+                    )
+                )
+            for k, edge in enumerate(placed.edges, start=1):
+                if edge.source == edge.target:
+                    continue
+                start = max(timing.start, at(starts[edge.source] + MERMAID_NODE * 0.75))
+                draw: list[dict[str, str | float]] = (
+                    [{"opacity": 0}, {"opacity": 1}]
+                    if edge.kind == "dotted"
+                    else [{"strokeDashoffset": 1}, {"strokeDashoffset": 0}]
+                )
+                specs.append(
+                    AnimationSpec(
+                        target=f'[data-fd-edge="{element.id}-l{k}"]',
+                        keyframes=draw,
+                        start=start,
+                        duration=MERMAID_EDGE,
+                    )
+                )
+                if edge.label:
+                    specs.append(
+                        AnimationSpec(
+                            target=f'[data-fd-edge-label="{element.id}-l{k}"]',
+                            keyframes=[{"opacity": 0}, {"opacity": 1}],
+                            start=start,
+                            duration=MERMAID_EDGE,
+                        )
+                    )
+        return specs

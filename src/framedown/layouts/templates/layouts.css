@@ -31,3 +31,19 @@ ol.fd-list .fd-item::before { counter-increment: fd; content: counter(fd); width
 .fd-table { border-collapse: collapse; font-size: 2rem; }
 .fd-table th, .fd-table td { padding: 0.6rem 1.6rem; border-bottom: 0.1rem solid rgba(255,255,255,0.1); text-align: left; }
 .fd-image { max-width: 100%; max-height: 60%; border-radius: var(--fd-radius); }
+
+/* mermaid (Phase 6) */
+.fd-layout-mermaid { display: flex; flex-direction: column; align-items: center; gap: 1.2rem; }
+.fd-layout-mermaid .fd-mermaid { flex: 1; width: 100%; min-height: 0; display: flex; }
+.fd-mermaid svg { width: 100%; height: 100%; max-height: 100%; }
+.fd-mermaid .fd-node > rect, .fd-mermaid .fd-node > ellipse, .fd-mermaid .fd-node > polygon {
+  fill: var(--fd-surface, rgba(255,255,255,.06)); stroke: var(--fd-accent); stroke-width: 2.5;
+}
+.fd-mermaid .fd-node { transform-box: fill-box; transform-origin: center; }
+.fd-mermaid .fd-node text, .fd-mermaid .fd-edge-label {
+  fill: var(--fd-fg); font-family: var(--fd-font); font-size: 28px; text-anchor: middle; dominant-baseline: central;
+}
+.fd-mermaid .fd-edge-label { font-size: 22px; fill: var(--fd-muted, var(--fd-fg)); paint-order: stroke; stroke: var(--fd-bg); stroke-width: 6px; }
+.fd-mermaid .fd-edge { fill: none; stroke: var(--fd-accent); stroke-width: 2.5; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.fd-mermaid .fd-edge-thick { stroke-width: 5; }
+.fd-mermaid .fd-edge-dotted { stroke-dasharray: 0.015 0.015; }

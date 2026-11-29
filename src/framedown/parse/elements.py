@@ -8,6 +8,8 @@ from typing import Any
 from markdown_it import MarkdownIt
 from markdown_it.token import Token
 
+from framedown.mermaid import MermaidError
+from framedown.mermaid import parse as parse_mermaid
 from framedown.parse.attrs import Attrs, parse_attr_tokens, split_trailing_attrs
 from framedown.parse.directives import ValueParseError, parse_enter
 from framedown.spec.models import CodeBlock, Diagnostic, Element, ListItem, Table
@@ -193,6 +195,11 @@ class _Builder:
         extra = self.common(attrs, line)
         raw_steps = extra.get("attrs", {}).pop("steps", None)
         steps = self.steps(raw_steps, token.content, line) if raw_steps is not None else []
+        if kind == "mermaid":
+            try:
+                parse_mermaid(token.content)
+            except MermaidError as err:
+                self.diag("FD-E008", str(err), line + err.line)
         self.add(
             kind=kind,
             line=line,

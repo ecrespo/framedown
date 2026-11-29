@@ -35,6 +35,6 @@ class="{{ extra }}{% for c in e.classes %} {{ c }}{% endfor %}" data-fd-id="{{ e
 {% elif e.kind == "html" %}
 <div {{ attrs(e, "fd-html") }}>{{ e.html | safe_html }}</div>
 {% elif e.kind == "mermaid" %}
-<pre {{ attrs(e, "fd-code") }}><code>{{ e.code.source }}</code></pre>
+<div {{ attrs(e, "fd-mermaid") }}>{{ e | mermaid_svg }}</div>
 {% endif %}
 {%- endmacro %}

@@ -9,6 +9,8 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from markupsafe import Markup
 
 from framedown.layouts.highlight import highlight
+from framedown.mermaid import MermaidError, svg
+from framedown.mermaid import parse as parse_mermaid
 from framedown.spec.models import AnimationSpec, Element, Scene, SceneTiming, Video
 
 TEMPLATES = Path(str(files("framedown.layouts") / "templates"))
@@ -36,7 +38,17 @@ def _environment() -> Environment:
         keep_trailing_newline=False,
     )
     env.filters["safe_html"] = Markup
+    env.filters["mermaid_svg"] = mermaid_svg
     return env
+
+
+def mermaid_svg(element: Element) -> Markup:
+    """SVG of a mermaid element; every label is escaped by ``framedown.mermaid.svg``."""
+    source = element.code.source if element.code else ""
+    try:
+        return Markup(svg(parse_mermaid(source), element_id=element.id))  # noqa: S704  # nosec B704
+    except MermaidError:
+        return Markup("<pre><code>{}</code></pre>").format(source)
 
 
 ENV = _environment()
