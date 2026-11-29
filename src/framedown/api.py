@@ -662,6 +662,7 @@ def render(
         video = Video.model_validate({**video.model_dump(), "width": width, "height": height})
     config = config or load_config(_base_dir(video))
     target = confine(output or Path(f"{_stem(video)}.mp4"), config.root, base=_base_dir(video))
+    target.parent.mkdir(parents=True, exist_ok=True)  # confined above, like import and export
     items = _languages(video, languages, config, tts=tts, allow_cloud=allow_cloud, progress=progress)
     outputs: list[Path] = []
     if mode == "tracks" and len(items) > 1:
