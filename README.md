@@ -2,8 +2,8 @@
 
 Write Markdown, render video. Marp-style scenes become MP4/WebM/GIF with animation, TTS narration and multilingual subtitles. Python, with an MCP server and agent skill.
 
-> **Status:** pre-release, not yet on PyPI. Phases 0–4 (render pipeline, agents, MCP server and its container, audio, multilingual) are done; the phases
-> below say what works today. Specs live in [`specs/`](specs/) and are the source of truth.
+> **Status:** pre-release, not yet on PyPI. Phases 0–4 (render pipeline, agents, MCP server and its container, audio, multilingual) are done and
+> Phase 5 is in progress; the table below says what works today. Specs live in [`specs/`](specs/) and are the source of truth.
 
 ## Implementation status
 
@@ -15,7 +15,7 @@ Write Markdown, render video. Marp-style scenes become MP4/WebM/GIF with animati
 | 2b | Container: Dockerfile and docker-compose for the MCP server | ✅ done |
 | 3 | Audio: TTS plugins (`tone` built in, `framedown-kokoro` package), `duration: auto`, music with ducking, SRT/VTT and burned captions | ✅ done |
 | 4 | Multilingual: `i18n/<lang>.yaml` catalogs, translator plugins, `translate`, per-language files or audio/subtitle tracks, `sync: longest` | ✅ done |
-| 5 | Determinism (BeginFrame), parallel workers, live preview, Docker, `framedown tui` | planned |
+| 5 | Quality: deterministic BeginFrame capture, parallel workers, live preview, `framedown tui`, pinned Docker image | 🚧 in progress (plan done; BeginFrame capture in progress) |
 | 6 | Marp import/export, Mermaid, code steps, embedded video, extra layouts | planned |
 
 ## Requirements
