@@ -2,6 +2,7 @@
 
 import asyncio
 import functools
+import hashlib
 import json
 from collections.abc import Callable
 from pathlib import Path
@@ -179,6 +180,7 @@ def create_server(root: Path | str = ".") -> FastMCP:
         lang: LangArg = None,
         mode: Literal["files", "tracks"] | None = None,
         workers: int = 1,
+        tts: Annotated[str | None, Field(description="TTS engine for narration (default auto).")] = None,
     ) -> dict[str, Any]:
         """Start a background render; returns a job id. Poll render_status; progress is notified."""
         try:
@@ -198,6 +200,7 @@ def create_server(root: Path | str = ".") -> FastMCP:
             workers=workers,
             config=config,
             lang=lang,
+            tts=tts,
         )
         return {"job_id": job.id, "status": job.status}
 
@@ -246,8 +249,13 @@ def create_server(root: Path | str = ".") -> FastMCP:
     def tts_preview(
         text: str, voice: str | None = None, lang: str | None = None, engine: str | None = None
     ) -> dict[str, Any]:
-        """Synthesize a short text to a WAV file to audition a voice."""
-        raise DependencyError('no TTS engine is installed; install "framedown[voice]"')
+        """Synthesize a short text to a WAV file to audition a voice; returns its path and duration."""
+        digest = hashlib.sha256(repr((text, voice, lang, engine)).encode()).hexdigest()[:12]
+        target = project.path(f".framedown/previews/preview-{digest}.wav")
+        preview = api.tts_preview(
+            text, output=target, voice=voice, lang=lang or "en", engine=engine, config=project.config()
+        )
+        return {"path": project.rel(preview.path), "duration": preview.duration}
 
     @mcp.tool
     @tool_errors

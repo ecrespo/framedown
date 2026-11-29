@@ -264,6 +264,31 @@ def list_voices(lang: str | None = None, engine: str | None = None) -> list[dict
     return voices
 
 
+@dataclass(frozen=True)
+class Preview:
+    path: Path
+    duration: float
+
+
+def tts_preview(
+    text: str,
+    *,
+    output: Path,
+    voice: str | None = None,
+    lang: str = "en",
+    engine: str | None = None,
+    config: Config | None = None,
+    allow_cloud: bool = False,
+) -> Preview:
+    """Synthesize ``text`` to a WAV to audition a voice (REQ-AUD-007)."""
+    config = config or load_config(output.parent if output.parent.exists() else Path("."))
+    tts = select_engine(engine or config.tts.engine, allow_cloud=allow_cloud or config.security.allow_cloud)
+    speech = tts.synthesize(text, voice=voice, lang=lang)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_bytes(speech.wav)
+    return Preview(path=output, duration=speech.duration)
+
+
 ExportFormat = Literal["html", "hyperframes", "marp"]
 
 
@@ -400,5 +425,6 @@ __all__ = [
     "plan_json",
     "render",
     "snapshot",
+    "tts_preview",
     "validate",
 ]

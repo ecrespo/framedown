@@ -177,6 +177,8 @@ def render(
     workers: Annotated[int, typer.Option(min=1, help="Parallel browser workers.")] = 1,
     fps: Annotated[int | None, typer.Option(min=1, max=120, help="Override the frame rate.")] = None,
     size: Annotated[str | None, typer.Option(help="Override the size (16:9, 9:16, 1:1, WxH).")] = None,
+    tts: Annotated[str | None, typer.Option(help="TTS engine for narration (auto, tone, kokoro, …).")] = None,
+    allow_cloud: Annotated[bool, typer.Option(help="Allow cloud TTS/translation engines.")] = False,
     as_json: JsonFlag = False,
 ) -> None:
     """Render the video to a file."""
@@ -187,7 +189,14 @@ def render(
 
     def run() -> api.RenderResult:
         if console is None:
-            return api.render(video, output=output, quality=quality, workers=workers)  # type: ignore[arg-type]
+            return api.render(
+                video,
+                output=output,
+                quality=quality,  # type: ignore[arg-type]
+                workers=workers,
+                tts=tts,
+                allow_cloud=allow_cloud,
+            )
         columns = (TextColumn("{task.description}"), BarColumn(), TaskProgressColumn(), TimeRemainingColumn())
         with Progress(*columns, console=console, transient=True) as bar:
             task = bar.add_task("compile", total=None)
@@ -201,6 +210,8 @@ def render(
                 quality=quality,  # type: ignore[arg-type]
                 workers=workers,
                 progress=on_progress,
+                tts=tts,
+                allow_cloud=allow_cloud,
             )
 
     result = _guard(run)
@@ -283,6 +294,32 @@ def list_(
     for entry in entries:
         name = entry.get("name") or entry.get("id")
         typer.echo(f"{name}\t{entry.get('description') or entry.get('lang') or ''}")
+
+
+voices_app = typer.Typer(help="Audition TTS voices.", no_args_is_help=True)
+app.add_typer(voices_app, name="voices")
+
+
+@voices_app.command("preview")
+def voices_preview(
+    text: Annotated[str, typer.Option(help="Text to speak.")],
+    voice: Annotated[str | None, typer.Option(help="Voice id (see `framedown list voices`).")] = None,
+    lang: Annotated[str, typer.Option(help="Language code.")] = "en",
+    tts: Annotated[str | None, typer.Option(help="TTS engine (default: [tts] engine, auto).")] = None,
+    output: Annotated[Path, typer.Option("-o", "--output", help="WAV file to write.")] = Path("preview.wav"),
+    allow_cloud: Annotated[bool, typer.Option(help="Allow cloud TTS engines.")] = False,
+    as_json: JsonFlag = False,
+) -> None:
+    """Synthesize TEXT to a WAV file and print its path and duration."""
+    preview = _guard(
+        lambda: api.tts_preview(
+            text, output=output, voice=voice, lang=lang, engine=tts, allow_cloud=allow_cloud
+        )
+    )
+    if as_json:
+        typer.echo(json.dumps({"path": str(preview.path), "duration": preview.duration}))
+    else:
+        typer.echo(f"{preview.path}  {preview.duration:.2f}s")
 
 
 skills_app = typer.Typer(help="Manage the bundled agent skill.", no_args_is_help=True)

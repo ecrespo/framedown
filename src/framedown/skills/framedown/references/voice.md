@@ -14,5 +14,26 @@ Faster reads from memory.
 Budget about **2.5 words per second** of scene: 5 s ≈ 12 words. `check` reports `FD-W103`
 when a narration is too long for its scene.
 
-framedown 0.2 parses and checks narration; synthesis, `duration: auto`, music and captions
-arrive in framedown 0.3. Until then `list_voices()` returns an empty list.
+## Engines
+
+- `tone` (built in): deterministic beeps with exact word timings. Use it for drafts, timing
+  checks and CI: `render(..., tts="tone")` / `framedown render video.md --tts tone`.
+- `kokoro`: real voices, from the separate package `pip install framedown-kokoro`.
+  `tts: auto` (the default) picks it when installed; without any engine, rendering narration
+  fails with `FD-E600` (exit 3).
+- Cloud engines need `allow_cloud = true` under `[security]` or `--allow-cloud` (`FD-E502`).
+
+Audition a voice with `tts_preview(text, voice, lang, engine)` (MCP) or
+`framedown voices preview --text "…" --voice V -o hi.wav`; `list_voices(lang)` lists voices.
+Front matter `voice:` sets the source-language voice, `voices: {es: …}` the others.
+
+## Timing, music and captions
+
+- `<!-- duration: auto -->` sizes a scene to its narration: audio + 0.3 s lead + 0.5 s tail.
+  Without narration it falls back to the default duration (`FD-W202`).
+- Narration starts 0.3 s after the scene starts.
+- `music: {src: assets/bed.mp3, volume: 0.25}` loops or trims the track, fades it out over the
+  last second and ducks it under the narration.
+- Captions: `<output>.<lang>.srt` and `.vtt` are written next to the video; `captions: burn`
+  draws them into the frames, `captions: off` disables them. `FD-W302` flags cues faster than
+  17 characters per second — shorten the narration or lengthen the scene.
