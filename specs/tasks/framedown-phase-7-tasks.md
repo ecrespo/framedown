@@ -24,6 +24,10 @@
 - [x] 2026-11-29 **What:** `skills/{claude-code,claude-desktop,general}/framedown/` with host-specific `SKILL.md`, shared references, `skills/claude-desktop/framedown.zip`, `tools/build_skills.py [--check]`, `skills/README.md`.
 - **REQ:** REQ-SKL-005, REQ-SKL-006, REQ-SKL-007 · **Files:** `skills/`, `tools/build_skills.py`, `tests/unit/test_skill_variants.py` · **Done:** `uv run pytest tests/unit/test_skill_variants.py`
 
+### T-708 · Release 0.1.0 (delta `changes/2026-11-release-0.1.0`)
+- [ ] **What:** both packages at 0.1.0; plugin requires `framedown>=0.1.0`; `CHANGELOG.md`; the release workflow builds and publishes both and checks the tag against both versions.
+- **REQ:** REQ-PKG-006, REQ-PKG-007 · **Files:** `pyproject.toml`, `plugins/framedown-kokoro/pyproject.toml`, `CHANGELOG.md`, `.github/workflows/release.yml`, `tests/unit/test_release.py`, `tests/unit/test_workflows.py` · **Done:** `uv run pytest tests/unit/test_release.py tests/unit/test_workflows.py`
+
 ### T-706 · Phase 7 gate
 - [x] 2026-11-29 **What:** e2e checks in plan §4; traceability `--phase 7`; Analyze with 0 critical.
 - **REQ:** all Phase 7 MUST · **Files:** `tests/e2e/test_phase7_gate.py` · **Done:** `uv run pytest -m e2e tests/e2e/test_phase7_gate.py`
@@ -38,6 +42,7 @@
 | REQ-EXP-005 | T-705 | `unit/test_marp_import.py` |
 | REQ-SKL-005, REQ-SKL-006, REQ-SKL-007 | T-707 | `unit/test_skill_variants.py` |
 | REQ-DOC-006 | T-704 | `unit/test_examples.py` |
+| REQ-PKG-006, REQ-PKG-007 | T-708 | `unit/test_workflows.py`, `unit/test_release.py` |
 
 ## Execution log
 | Date | Task | Note |

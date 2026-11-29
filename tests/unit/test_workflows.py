@@ -47,6 +47,13 @@ def test_release_uses_trusted_publishing_on_tags_only() -> None:
     assert "--trusted-publishing always" in steps
 
 
+@pytest.mark.req("REQ-PKG-006")
+def test_release_builds_both_packages_and_checks_the_tag() -> None:
+    build = _run_steps(_load("release.yml")["jobs"]["build"])
+    assert "uv build plugins/framedown-kokoro" in build
+    assert "GITHUB_REF_NAME" in build, "the tag must be compared with both package versions"
+
+
 @pytest.mark.req("REQ-CTR-001", "REQ-CTR-002")
 def test_ci_builds_and_gates_the_container() -> None:
     jobs = _load("ci.yml")["jobs"]

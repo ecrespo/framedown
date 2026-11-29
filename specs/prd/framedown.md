@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | Status | Approved (owner pre-approval, 2026-11-28) |
-| Version | 1.5 |
+| Version | 1.6 |
 | Owner | framedown maintainers |
 | Constitution | `specs/constitution.md` v1.1 |
 | Related | `specs/api/framedown-api-v1.md`, `specs/technical/framedown-architecture.md`, `specs/data-model/framedown-schema.md` |
@@ -306,7 +306,8 @@ outcome. Exact grammars, defaults and error codes are normative in the API spec.
 | REQ-PKG-003 | MUST | 0 | THE SYSTEM SHALL declare the entry-point groups `framedown.layouts`, `framedown.themes`, `framedown.tts`, `framedown.translators`, `framedown.adapters`. |
 | REQ-PKG-004 | MUST | 0 | THE SYSTEM's CI SHALL fail when a resolved dependency (core or extra) has a license outside the allow-list (Apache-2.0, MIT, BSD, ISC, PSF, MPL-2.0, OFL, Unlicense, Zlib, HPND). |
 | REQ-PKG-005 | MUST | 5 | THE SYSTEM SHALL ship a `Dockerfile` with pinned Chromium headless shell, ffmpeg and fonts, whose image renders the reference fixture with `docker run`. |
-| REQ-PKG-006 | MUST | 0 | THE SYSTEM SHALL provide CI workflows for lint, types, fast tests and slow tests on Linux, and a release workflow using PyPI Trusted Publishing that runs only on a `v*` tag. |
+| REQ-PKG-006 | MUST | 0 | THE SYSTEM SHALL provide CI workflows for lint, types, fast tests and slow tests on Linux, and a release workflow using PyPI Trusted Publishing that runs only on a `v*` tag, builds both `framedown` and `framedown-kokoro`, and publishes nothing when the tag differs from either package version. |
+| REQ-PKG-007 | MUST | 7 | THE SYSTEM SHALL keep `framedown` and `framedown-kokoro` at the same version, SHALL make the plugin require a `framedown` version not above it, and SHALL have a `CHANGELOG.md` section for that version. |
 
 ### 6.18 SEC — Security
 
