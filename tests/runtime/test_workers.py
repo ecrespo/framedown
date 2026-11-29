@@ -1,5 +1,6 @@
 """T-502 — parallel workers (REQ-RND-005)."""
 
+import re
 import shutil
 import subprocess
 import threading
@@ -10,6 +11,7 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 import framedown
+from framedown.render.session import resolve_capture
 from framedown.render.workers import shards
 from framedown.spec import RenderCancelled
 from tests.helpers.media import ffprobe
@@ -42,13 +44,33 @@ def _framemd5(path: Path) -> list[str]:
     return [line.split(",")[-1].strip() for line in out.splitlines() if not line.startswith("#")]
 
 
+def _psnr(a: Path, b: Path) -> list[float]:
+    """Per-frame PSNR in dB between two videos (inf for identical frames)."""
+    exe = shutil.which("ffmpeg")
+    assert exe
+    out = subprocess.run(
+        [exe, "-v", "error", "-i", str(a), "-i", str(b), "-lavfi", "psnr=stats_file=-", "-f", "null", "-"],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+    values = [float(m) for m in re.findall(r"psnr_avg:(\S+)", out)]
+    assert len(values) == 30
+    return values
+
+
 @pytest.mark.req("REQ-RND-005")
 def test_workers_give_the_same_frames(tmp_path: Path) -> None:
     video = framedown.loads(DOC, base_dir=tmp_path)
     one = framedown.render(video, output=tmp_path / "one.mp4", workers=1).outputs[0]
     three = framedown.render(video, output=tmp_path / "three.mp4", workers=3).outputs[0]
     assert int(ffprobe(three)["streams"][0]["nb_read_frames"]) == 30
-    assert _framemd5(three) == _framemd5(one)
+    if resolve_capture("auto") == "beginframe":
+        # REQ-RND-004: identical frames where capture is deterministic (Linux, BeginFrame)
+        assert _framemd5(three) == _framemd5(one)
+    else:
+        # screenshot capture may antialias differently per browser process: same frames, same order
+        assert min(_psnr(three, one)) > 30
     gif = framedown.render(video, output=tmp_path / "w.gif", workers=2).outputs[0]
     assert ffprobe(gif)["streams"][0]["codec_name"] == "gif"
     assert sorted(p.name for p in tmp_path.iterdir()) == ["one.mp4", "three.mp4", "w.gif"]
