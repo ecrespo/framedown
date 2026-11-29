@@ -344,6 +344,7 @@ def _shape(node: Placed) -> str:
 
 
 def svg(graph: Graph, *, element_id: str) -> str:
+    element_id = escape(element_id, quote=True)  # user ids may hold <, > or '
     placed = layout(graph)
     by_id = {n.id: n for n in placed.nodes}
     number = {n.id: i for i, n in enumerate(placed.nodes, start=1)}
