@@ -88,3 +88,12 @@ def test_cli_export_marp(tmp_path: Path) -> None:
     )
     assert result.exit_code == 0, result.output
     assert (tmp_path / "m" / "deck.md").is_file()
+
+
+def test_notes_cannot_close_their_comment(tmp_path: Path) -> None:
+    src = tmp_path / "v.md"
+    src.write_text("# A\n\n> [!SAY] before --> <script>x</script>\n", encoding="utf-8")
+    text = framedown.export(framedown.load(src), "marp", output=tmp_path / "d").read_text(encoding="utf-8")
+    note = next(line for line in text.splitlines() if line.startswith("<!-- before"))
+    assert note.count("-->") == 1
+    assert note.endswith("-->")

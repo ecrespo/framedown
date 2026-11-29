@@ -106,7 +106,9 @@ def _slide(lines: list[str], lang: str) -> list[str]:
         body.append(_strip_attrs(line))
     while body and not body[-1].strip():
         body.pop()
-    notes_out = [f"<!-- {note} -->" for note in notes if note]
+    notes_out = [
+        f"<!-- {note.replace('--', '‐‐')} -->" for note in notes if note
+    ]  # "--" cannot end the comment
     return [*head, *([""] if head else []), *body, *([""] if notes_out else []), *notes_out]
 
 
