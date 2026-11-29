@@ -140,3 +140,27 @@ def test_multilingual_example_renders_tracks_with_complete_catalogs() -> None:
         assert catalog_gaps(TRACKS, lang) == [], lang
     index = INDEX.read_text(encoding="utf-8")
     assert re.search(r"framedown render examples/03-multilingual-tracks/video\.md[^`]*--mode tracks", index)
+
+
+DECK = EXAMPLES / "04-marp-deck" / "deck.md"
+
+
+@pytest.mark.req("REQ-DOC-005")
+def test_marp_deck_imports_to_a_valid_video(tmp_path: Path) -> None:
+    import shutil
+
+    shutil.copytree(DECK.parent, tmp_path / "deck", ignore=shutil.ignore_patterns("out", ".framedown"))
+    deck = tmp_path / "deck" / "deck.md"
+    assert deck.read_text(encoding="utf-8").startswith("---\nmarp: true")
+    video = framedown.import_marp(deck, output=tmp_path / "deck" / "video.md")
+    assert [d for d in framedown.validate(video) if d.severity == "error"] == []
+    loaded = framedown.load(video)
+    assert len(loaded.scenes) >= 4
+    assert sum(bool(s.narration) for s in loaded.scenes) >= 3, "presenter notes become narration"
+
+
+@pytest.mark.req("REQ-DOC-005")
+def test_readme_links_the_guide_and_the_examples() -> None:
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "](docs/guide.md)" in readme
+    assert "](examples/)" in readme
