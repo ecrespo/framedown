@@ -115,7 +115,7 @@
   .fd-bar-fill { height: 100%; width: calc(var(--fd-bar) * 100%); transform-origin: left center; border-radius: 1.2rem; background: linear-gradient(90deg, var(--fd-accent-2), var(--fd-accent)); }
   .fd-bar-value { font-weight: 800; color: var(--fd-accent); font-variant-numeric: tabular-nums; text-align: right; }
   .fd-layout-media { padding: 0; justify-content: flex-end; }
-  .fd-layout-media .fd-image, .fd-layout-media .fd-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .fd-layout-media .fd-image, .fd-layout-media .fd-video { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; border-radius: 0; }
   .fd-media-caption { position: relative; padding: 14rem 7.5rem 6rem; background: linear-gradient(0deg, rgba(5,8,18,0.92), rgba(5,8,18,0)); }
   .fd-table { border-collapse: collapse; font-size: 2rem; }
   .fd-table th, .fd-table td { padding: 0.6rem 1.6rem; border-bottom: 0.1rem solid rgba(255,255,255,0.1); text-align: left; }
@@ -166,7 +166,7 @@
   
   /* Ken Burns (Phase 6): the wrapper clips and enters, the image moves */
   .fd-kenburns { overflow: hidden; border-radius: inherit; }
-  .fd-kenburns > .fd-image { display: block; width: 100%; height: 100%; object-fit: cover; transform-origin: center; }
+  .fd-kenburns > .fd-image { display: block; width: 100%; height: 100%; max-height: none; object-fit: cover; transform-origin: center; }
   .fd-layout-media > .fd-kenburns { position: absolute; inset: 0; }
   
   </style>
