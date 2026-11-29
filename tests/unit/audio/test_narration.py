@@ -80,3 +80,17 @@ def test_cache_key_covers_engine_voice_lang_text() -> None:
         )
         == 4
     )
+
+
+@pytest.mark.req("REQ-AUD-003")
+def test_engine_precedence(tmp_path: Path) -> None:
+    from framedown.api import engine_name
+    from framedown.config import Config, TTSSettings
+
+    config = Config(tts=TTSSettings(engine="kokoro"))
+    front = framedown.loads("---\ntts: tone\n---\n# A\n")
+    plain = framedown.loads("# A\n")
+    assert engine_name(front, config, "other") == "other"
+    assert engine_name(front, config, None) == "tone"
+    assert engine_name(plain, config, None) == "kokoro"
+    assert engine_name(plain, Config(), None) == "auto"
