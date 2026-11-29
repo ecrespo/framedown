@@ -16,6 +16,8 @@ from framedown.compile import compile_html, write_build
 from framedown.config import Config, load_config
 from framedown.encode import FrameEncoder
 from framedown.export import write_composition, write_player
+from framedown.i18n.translate import CatalogUpdate, translate_video
+from framedown.i18n.translators import select_translator
 from framedown.parse.loader import load, loads, parse_document
 from framedown.plugins import available, get, get_layout, get_theme
 from framedown.render import BrowserSession, ProgressCallback, ProgressEvent, capture_frames, in_thread
@@ -275,6 +277,20 @@ def list_voices(lang: str | None = None, engine: str | None = None) -> list[dict
     return voices
 
 
+def translate(
+    video: Video,
+    to: list[str],
+    *,
+    engine: str | None = None,
+    config: Config | None = None,
+    allow_cloud: bool = False,
+) -> list[CatalogUpdate]:
+    """Fill ``i18n/<lang>.yaml`` for each language in ``to`` (REQ-I18N-002)."""
+    config = config or load_config(_base_dir(video))
+    translator = select_translator(engine, config, allow_cloud=allow_cloud)
+    return translate_video(video, to, translator)
+
+
 @dataclass(frozen=True)
 class Preview:
     path: Path
@@ -436,6 +452,7 @@ __all__ = [
     "plan_json",
     "render",
     "snapshot",
+    "translate",
     "tts_preview",
     "validate",
 ]

@@ -59,7 +59,7 @@ def _fail(error: FramedownError) -> typer.Exit:
     if isinstance(error, FormatError):
         _print_diagnostics(error.diagnostics)
     else:
-        typer.echo(f"error: {error}", err=True)
+        typer.echo(f"error: {error.text}", err=True)
     return typer.Exit(error.exit_code)
 
 
@@ -294,6 +294,32 @@ def list_(
     for entry in entries:
         name = entry.get("name") or entry.get("id")
         typer.echo(f"{name}\t{entry.get('description') or entry.get('lang') or ''}")
+
+
+def _langs(value: str) -> list[str]:
+    return [part.strip() for part in value.split(",") if part.strip()]
+
+
+@app.command()
+def translate(
+    file: ExistingFile,
+    to: Annotated[str, typer.Option("--to", help="Target languages, comma-separated (from `languages`).")],
+    engine: Annotated[str | None, typer.Option(help="Translator (default: [translate] engine).")] = None,
+    allow_cloud: Annotated[bool, typer.Option(help="Allow cloud translators.")] = False,
+    as_json: JsonFlag = False,
+) -> None:
+    """Fill i18n/<lang>.yaml with machine translations; human-edited entries are kept."""
+    video = _load(file)
+    updates = _guard(lambda: api.translate(video, _langs(to), engine=engine, allow_cloud=allow_cloud))
+    if as_json:
+        payload = [
+            {"lang": u.lang, "path": str(u.path), "filled": u.filled, "kept_human": u.kept_human}
+            for u in updates
+        ]
+        typer.echo(json.dumps({"updated": payload}))
+        return
+    for u in updates:
+        typer.echo(f"{u.path}  filled {u.filled}, kept {u.kept_human}")
 
 
 voices_app = typer.Typer(help="Audition TTS voices.", no_args_is_help=True)
