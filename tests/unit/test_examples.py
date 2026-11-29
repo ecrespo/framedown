@@ -60,3 +60,50 @@ def test_index_lists_every_example_with_its_command() -> None:
         assert f"]({project.name}/)" in index, f"{project.name} is not linked"
         command = re.search(rf"framedown (render|import marp) examples/{re.escape(project.name)}/\S+", index)
         assert command, f"no command for {project.name}"
+
+
+TOUR = EXAMPLES / "01-framedown-tour" / "video.md"
+TOUR_TOPICS = (
+    ("install",),
+    ("write",),
+    ("validate",),
+    ("snapshot",),
+    ("render",),
+    ("caption", "subtitle"),
+    ("language",),
+)
+
+
+def catalog_gaps(video_path: Path, lang: str) -> list[str]:
+    """Ids whose `lang` catalog entry is missing, empty or made for an older source text."""
+    from framedown.i18n.catalog import catalog_path, load_catalog, short_hash, translatable
+
+    video = framedown.load(video_path)
+    path = catalog_path(video, lang)
+    if not path.is_file():
+        return ["<no catalog>"]
+    entries = load_catalog(path, lang=lang, source_lang=video.lang).entries
+    gaps = []
+    for source in translatable(video, lang):
+        entry = entries.get(source.id)
+        if entry is None or not entry.text.strip() or entry.source_hash != short_hash(source.text):
+            gaps.append(source.id)
+    return gaps
+
+
+@pytest.mark.req("REQ-DOC-004")
+def test_tour_is_narrated_and_covers_every_topic() -> None:
+    video = framedown.load(TOUR)
+    assert video.lang == "en"
+    assert "es" in video.languages
+    assert all(scene.narration.get("en") for scene in video.scenes), "every scene is narrated"
+    text = " ".join(
+        " ".join([e.text for e in s.elements] + [n.text for n in s.narration.values()]) for s in video.scenes
+    ).lower()
+    for words in TOUR_TOPICS:
+        assert any(w in text for w in words), f"the tour never covers {words[0]!r}"
+
+
+@pytest.mark.req("REQ-DOC-004")
+def test_tour_spanish_catalog_is_complete() -> None:
+    assert catalog_gaps(TOUR, "es") == []
