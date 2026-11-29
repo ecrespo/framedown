@@ -52,3 +52,19 @@ def test_active_cue_text_at_each_time(browser: Browser, tmp_path: Path) -> None:
 def test_no_box_unless_burn() -> None:
     assert 'class="fd-captions"' not in _html("on")
     assert 'class="fd-captions"' in _html("burn")
+
+
+@pytest.mark.req("REQ-CAP-004")
+def test_a_full_42_character_line_is_not_wrapped_again(browser: Browser, tmp_path: Path) -> None:
+    line = "Copy this file, change the words, and make"
+    assert len(line) == 42
+    cues = [CaptionCue(index=1, start=0.5, end=1.5, lines=[line, "it yours."], lang="en")]
+    video = loads(f"---\nsize: {W}x{H}\nfps: 30\ncaptions: burn\n---\n<!-- duration: 4 -->\n# Hi\n")
+    timeline, _ = build_timeline(video)
+    with open_html(browser, compile_html(video, timeline, captions=cues).html, tmp_path, W, H) as page:
+        page.evaluate("t => window.__fd.seek(t)", 1.0)
+        lines = page.evaluate(
+            "() => { const e = document.querySelector('[data-fd-captions]');"
+            " const s = getComputedStyle(e); return Math.round(e.clientHeight / parseFloat(s.lineHeight)); }"
+        )
+    assert lines == 2, "the cue's own two lines, not re-wrapped by the browser"
