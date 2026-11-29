@@ -21,6 +21,7 @@ to production code found while writing them use `fix(T-7NN)` after their own red
 | D7.4 | `examples/02-feature-showcase/`, `examples/03-multilingual-tracks/` | DOC-006 |
 | D7.5 | `examples/04-marp-deck/deck.md`; README links; imported slides with notes get `duration: auto` | DOC-005, EXP-005 |
 | D7.6 | Gate | all Phase 7 MUST |
+| D7.7 | `skills/`: Claude Code, Claude Desktop (+ `framedown.zip`) and general variants; `tools/build_skills.py [--check]` | SKL-005, SKL-006, SKL-007 |
 
 ## 3. Design notes
 - **Guide checks.** The test reads every `framedown …` command line in fenced `bash`/`console`
@@ -38,6 +39,12 @@ to production code found while writing them use `fix(T-7NN)` after their own red
   write, validate/snapshot, render, captions, languages); the test asserts each appears.
 - **Rendered videos** go to `examples/<id>/out/` (git-ignored). The tour uses `tts: auto` in
   the guide's commands; the gate renders with `--tts tone` so it stays offline.
+
+- **Skill variants.** One source of references (the bundled skill); `SKILL.md` per host. Claude
+  Code: CLI through the shell, MCP when connected, install paths. Claude Desktop: MCP tool calls
+  only (Desktop has no shell), server set-up lives in `skills/README.md`. General: CLI only, no
+  host-specific wording. The zip is deterministic (sorted entries, fixed timestamps) so
+  `--check` can compare bytes.
 
 ## 4. Phase gate (executable)
 ```

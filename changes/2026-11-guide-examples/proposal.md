@@ -40,6 +40,16 @@ slide with notes `duration: auto` (REQ-EXP-005). This is a behavior change of th
 (Art. 8); framedown is pre-release (0.0.1), so it is recorded here and will be listed in the
 first CHANGELOG entry of the release.
 
+## Amendment (2026-11-29, owner request): agent skills
+"Crea una carpeta de skills para agregar un skill para framedown que se pueda usar para Claude
+Code, otro para Claude Desktop (haz el zip para Claude Desktop del skill) y un skill para uso
+general." A top-level `skills/` folder holds three variants of the framedown skill, written for
+how each host works: Claude Code (shell + optional MCP, installed under `~/.claude/skills` or
+`.claude/skills`), Claude Desktop (MCP tools only; uploaded as `framedown.zip`) and general
+(CLI only, any agent that reads `SKILL.md`). Their `references/` are copied from the skill
+bundled in the package by `tools/build_skills.py`, which also builds the zip; `--check` and
+tests keep them in sync (REQ-SKL-005…007).
+
 ## Out of scope
 No change to the Markdown format, CLI options, MCP, Python API or plugin protocols, other than the
 importer amendment above; no format bump. Rendered videos are build outputs; they are not committed (`.gitignore`).

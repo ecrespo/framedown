@@ -68,7 +68,7 @@ verification loop (validate → plan → check → snapshot → render).
 | 4 · Multilingual | 0.4 | `i18n/<lang>.yaml`, `translate` (translator plugins; MCP: the agent translates), voices per language, `sync: longest`, `files` and `tracks` output modes |
 | 5 · Quality | 0.5 | BeginFrame deterministic capture on Linux, parallel workers, live preview server, Docker image |
 | 6 · 1.0 | 1.0 | Marp import, Marp export, Mermaid diagrams, animated code steps, embedded video, Ken Burns, layouts `line`/`donut`/`mermaid`/`quote`/`split`, plugin docs |
-| 7 · Docs | 1.0 | User guide (`docs/guide.md`), example projects under `examples/` (framedown tour, feature showcase, multilingual tracks, Marp deck), README links |
+| 7 · Docs | 1.0 | User guide (`docs/guide.md`), example projects under `examples/` (framedown tour, feature showcase, multilingual tracks, Marp deck), agent skills under `skills/` (Claude Code, Claude Desktop with zip, general), README links |
 
 ### 5.2 Out of scope
 - A graphical timeline editor or WYSIWYG authoring.
@@ -277,6 +277,9 @@ outcome. Exact grammars, defaults and error codes are normative in the API spec.
 | REQ-SKL-002 | MUST | 2 | THE SYSTEM's skill files SHALL cite only `framedown` commands and MCP tool names that exist in the CLI and MCP server. |
 | REQ-SKL-003 | MUST | 2 | WHEN `framedown skills install [--dest DIR]` runs, THE SYSTEM SHALL copy the skill to DIR (default `~/.claude/skills/framedown`), leave an identical existing copy unchanged, and refuse to overwrite a modified copy without `--force` (exit 1). |
 | REQ-SKL-004 | MUST | 2 | THE SYSTEM's `SKILL.md` SHALL prescribe the loop validate → plan → check → snapshot (mid-scene and each transition) → draft render → final render, and the limits ≤ 12 on-screen words per scene and ~2.5 narration words/s. |
+| REQ-SKL-005 | MUST | 7 | THE SYSTEM SHALL ship `skills/claude-code/framedown/`, `skills/claude-desktop/framedown/` and `skills/general/framedown/`, each with a `SKILL.md` whose front matter has `name: framedown` and a `description` of at most 1024 characters, and a `references/` folder byte-identical to the bundled `framedown/skills/framedown/references/`. |
+| REQ-SKL-006 | MUST | 7 | Each skill variant SHALL cite only existing CLI commands and options and existing MCP tools, and SHALL prescribe the loop of REQ-SKL-004; the Claude Desktop variant SHALL rely on MCP tools only (no shell command), the general variant on the CLI only with no Claude-specific instruction, and the Claude Code variant SHALL say how to install it. |
+| REQ-SKL-007 | MUST | 7 | `skills/claude-desktop/framedown.zip` SHALL contain exactly the files of `skills/claude-desktop/framedown/` under a top-level `framedown/` folder; WHEN `python tools/build_skills.py --check` runs and a variant's references or the zip are out of date, THE SYSTEM SHALL exit 1 naming them. |
 
 ### 6.15 EXP — Import and export
 
@@ -375,7 +378,7 @@ Observability: structured log records (JSON with `--log-json`) carrying `event`,
 
 | Date | Version | Change |
 | --- | --- | --- |
-| 2026-11-29 | 1.5 | Delta `changes/2026-11-guide-examples` folded: Phase 7 · Docs, REQ-DOC-001…006, REQ-EXP-005. |
+| 2026-11-29 | 1.5 | Delta `changes/2026-11-guide-examples` folded: Phase 7 · Docs, REQ-DOC-001…006, REQ-EXP-005, REQ-SKL-005…007. |
 | 2026-11-28 | 1.4 | Delta `changes/2026-11-mcp-agent-translation` folded: MCP sampling (deprecated, SEP-2577) replaced by agent translation + `apply_translations`. |
 | 2026-11-28 | 1.3 | Delta `changes/2026-11-kokoro-plugin` folded: Kokoro moves to the separate `framedown-kokoro` package; `voice` extra removed; REQ-AUD-008. |
 | 2026-11-28 | 1.2 | Delta `changes/2026-11-mcp-container` folded: Phase 2b, REQ-CTR-001…005. |

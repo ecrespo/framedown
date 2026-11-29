@@ -20,8 +20,12 @@
 - [x] 2026-11-29 **What:** `examples/04-marp-deck/deck.md` imports to a valid video; README links the guide and examples.
 - **REQ:** REQ-DOC-005, REQ-EXP-005 · **Files:** `examples/04-marp-deck/`, `README.md`, `src/framedown/importers/marp.py`, `tests/unit/test_examples.py`, `tests/unit/test_marp_import.py` · **Done:** `uv run pytest tests/unit/test_examples.py`
 
+### T-707 · Agent skills (Claude Code, Claude Desktop, general)
+- [ ] **What:** `skills/{claude-code,claude-desktop,general}/framedown/` with host-specific `SKILL.md`, shared references, `skills/claude-desktop/framedown.zip`, `tools/build_skills.py [--check]`, `skills/README.md`.
+- **REQ:** REQ-SKL-005, REQ-SKL-006, REQ-SKL-007 · **Files:** `skills/`, `tools/build_skills.py`, `tests/unit/test_skill_variants.py` · **Done:** `uv run pytest tests/unit/test_skill_variants.py`
+
 ### T-706 · Phase 7 gate
-- [ ] **What:** e2e checks in plan §4; traceability `--phase 7`; Analyze with 0 critical.
+- [x] 2026-11-29 **What:** e2e checks in plan §4; traceability `--phase 7`; Analyze with 0 critical.
 - **REQ:** all Phase 7 MUST · **Files:** `tests/e2e/test_phase7_gate.py` · **Done:** `uv run pytest -m e2e tests/e2e/test_phase7_gate.py`
 
 ## Traceability matrix
@@ -32,9 +36,20 @@
 | REQ-DOC-004 | T-703, T-706 | `unit/test_examples.py`, `e2e/test_phase7_gate.py` |
 | REQ-DOC-005 | T-705, T-706 | `unit/test_examples.py`, `e2e/test_phase7_gate.py` |
 | REQ-EXP-005 | T-705 | `unit/test_marp_import.py` |
+| REQ-SKL-005, REQ-SKL-006, REQ-SKL-007 | T-707 | `unit/test_skill_variants.py` |
 | REQ-DOC-006 | T-704 | `unit/test_examples.py` |
 
 ## Execution log
 | Date | Task | Note |
 | --- | --- | --- |
 | 2026-11-29 | Delta | `changes/2026-11-guide-examples` folded into PRD v1.5 |
+| 2026-11-29 | T-701 | red 567c15f → green fe07d83 |
+| 2026-11-29 | T-702 | red 9ecaec9 → green b2e952f; fixes found writing the tour: FD-W202 on narrated auto scenes (e24289c → af8c163), Mermaid source counted as words (fdb9daf → c54acdb) |
+| 2026-11-29 | T-703 | red d380b34 → green bbb7a3f |
+| 2026-11-29 | T-704 | red 9550616 → green 59118d9; burned captions moved from the tracks example to the showcase (tracks frames use the source language) |
+| 2026-11-29 | T-705 | red 83662dc → green bf19a13; REQ-EXP-005 added to the delta: imported slides with notes get `duration: auto` (594921b → fdf0bd5; phase 6 gate adjusted 340f48d) |
+| 2026-11-29 | T-706 | red 0649ce4 (render did not create the output folder) → fix 954aedd; 3 passed in 5 min |
+| 2026-11-29 | T-706 | rendered examples showed two bugs: media/Ken Burns images covered 60 % of the frame (db489a1 → 3cc856c) and punctuation tokens spaced in captions (4fb35ca → 7e7e309) |
+| 2026-11-29 | Security | review of phase 7 (Analyze): confined mkdir, Mermaid parsed after validate, constant importer directive, generated assets; Bandit, Gitleaks, pip-audit clean |
+| 2026-11-29 | Gate | fast suite 516 passed; slow/e2e (`(slow or e2e) and not docker`) 21 passed + phase 6 Marp test fixed and re-run; `tools/traceability.py --phase 7` OK (133 MUST); `specs/SHIPPED_PHASE` = 7 |
+| 2026-11-29 | Videos | the four examples rendered with Kokoro into `examples/*/out/` (git-ignored) |

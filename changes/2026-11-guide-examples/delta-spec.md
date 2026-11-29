@@ -3,7 +3,7 @@
 ## ADDED — PRD §5.1 roadmap row
 | Phase | Version | Scope |
 | --- | --- | --- |
-| 7 · Docs | 1.0 | User guide (`docs/guide.md`), example projects under `examples/` (framedown tour, feature showcase, multilingual tracks, Marp deck), README links |
+| 7 · Docs | 1.0 | User guide (`docs/guide.md`), example projects under `examples/` (framedown tour, feature showcase, multilingual tracks, Marp deck), agent skills under `skills/` (Claude Code, Claude Desktop with zip, general), README links |
 
 ## ADDED — PRD §6.19 DOC — User guide and examples
 | ID | Pri | Ph | Acceptance criterion |
@@ -20,5 +20,12 @@
 | --- | --- | --- | --- |
 | REQ-EXP-005 | SHOULD | 7 | WHEN `import marp` converts a slide that has presenter notes, THE SYSTEM SHALL give its scene `duration: auto`, so the scene lasts as long as the narration made from the notes. |
 
+## ADDED — PRD §6.14 SKL (owner request, 2026-11-29: skills for Claude Code, Claude Desktop with a zip, and general use)
+| ID | Pri | Ph | Acceptance criterion |
+| --- | --- | --- | --- |
+| REQ-SKL-005 | MUST | 7 | THE SYSTEM SHALL ship `skills/claude-code/framedown/`, `skills/claude-desktop/framedown/` and `skills/general/framedown/`, each with a `SKILL.md` whose front matter has `name: framedown` and a `description` of at most 1024 characters, and a `references/` folder byte-identical to the bundled `framedown/skills/framedown/references/`. |
+| REQ-SKL-006 | MUST | 7 | Each skill variant SHALL cite only existing CLI commands and options and existing MCP tools, and SHALL prescribe the loop of REQ-SKL-004; the Claude Desktop variant SHALL rely on MCP tools only (no shell command), the general variant on the CLI only with no Claude-specific instruction, and the Claude Code variant SHALL say how to install it. |
+| REQ-SKL-007 | MUST | 7 | `skills/claude-desktop/framedown.zip` SHALL contain exactly the files of `skills/claude-desktop/framedown/` under a top-level `framedown/` folder; WHEN `python tools/build_skills.py --check` runs and a variant's references or the zip are out of date, THE SYSTEM SHALL exit 1 naming them. |
+
 ## PRD change history
-| 2026-11-29 | 1.5 | Delta `changes/2026-11-guide-examples` folded: Phase 7 · Docs, REQ-DOC-001…006, REQ-EXP-005. |
+| 2026-11-29 | 1.5 | Delta `changes/2026-11-guide-examples` folded: Phase 7 · Docs, REQ-DOC-001…006, REQ-EXP-005, REQ-SKL-005…007. |
