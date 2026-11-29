@@ -51,3 +51,10 @@ def test_narration_clips_start_after_lead() -> None:
     assert clips["s2"].start == pytest.approx(timeline.scenes[1].start + 0.3, abs=1 / 48000)
     assert (clips["s2"].kind, clips["s2"].src, clips["s2"].duration) == ("narration", "b.wav", 1.0)
     assert [c.kind for c in timeline.audio] == ["narration", "narration"]
+
+
+@pytest.mark.req("REQ-TL-006")
+def test_narrated_auto_scene_without_audio_yet_does_not_warn(tmp_path: Path) -> None:
+    """validate/check/plan build the timeline before any speech exists: narration text is enough."""
+    findings = framedown.check(tmp_path / "v.md", text=DOC)
+    assert [(d.code, d.scene) for d in findings if d.code == "FD-W202"] == [("FD-W202", "s3")]
