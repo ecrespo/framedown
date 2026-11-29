@@ -1,0 +1,778 @@
+# serializer version: 1
+# name: test_schema_is_byte_stable_and_matches_snapshot
+  '''
+  {
+    "$defs": {
+      "CodeBlock": {
+        "additionalProperties": false,
+        "properties": {
+          "lang": {
+            "default": "",
+            "title": "Lang",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Steps",
+            "type": "array"
+          }
+        },
+        "required": [
+          "source"
+        ],
+        "title": "CodeBlock",
+        "type": "object"
+      },
+      "Element": {
+        "additionalProperties": false,
+        "properties": {
+          "alt": {
+            "default": "",
+            "title": "Alt",
+            "type": "string"
+          },
+          "at": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "At"
+          },
+          "attrs": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Attrs",
+            "type": "object"
+          },
+          "classes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Classes",
+            "type": "array"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/CodeBlock"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "enter": {
+            "anyOf": [
+              {
+                "enum": [
+                  "rise",
+                  "blur",
+                  "zoom",
+                  "wipe",
+                  "none"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Enter"
+          },
+          "html": {
+            "default": "",
+            "title": "Html",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/$defs/ListItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "kind": {
+            "enum": [
+              "heading",
+              "paragraph",
+              "list",
+              "code",
+              "table",
+              "image",
+              "video",
+              "html",
+              "mermaid"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Level"
+          },
+          "line": {
+            "title": "Line",
+            "type": "integer"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "enum": [
+                  "kicker",
+                  "headline",
+                  "body",
+                  "quote"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Role"
+          },
+          "src": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Src"
+          },
+          "table": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Table"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "text": {
+            "default": "",
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "line"
+        ],
+        "title": "Element",
+        "type": "object"
+      },
+      "ListItem": {
+        "additionalProperties": false,
+        "properties": {
+          "at": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "At"
+          },
+          "attrs": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Attrs",
+            "type": "object"
+          },
+          "classes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Classes",
+            "type": "array"
+          },
+          "enter": {
+            "anyOf": [
+              {
+                "enum": [
+                  "rise",
+                  "blur",
+                  "zoom",
+                  "wipe",
+                  "none"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Enter"
+          },
+          "html": {
+            "title": "Html",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "line": {
+            "title": "Line",
+            "type": "integer"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "html",
+          "line"
+        ],
+        "title": "ListItem",
+        "type": "object"
+      },
+      "Music": {
+        "additionalProperties": false,
+        "properties": {
+          "duck": {
+            "default": 0.3,
+            "maximum": 1,
+            "minimum": 0,
+            "title": "Duck",
+            "type": "number"
+          },
+          "fade_out": {
+            "default": 1.0,
+            "minimum": 0,
+            "title": "Fade Out",
+            "type": "number"
+          },
+          "src": {
+            "title": "Src",
+            "type": "string"
+          },
+          "volume": {
+            "default": 0.25,
+            "maximum": 4,
+            "minimum": 0,
+            "title": "Volume",
+            "type": "number"
+          }
+        },
+        "required": [
+          "src"
+        ],
+        "title": "Music",
+        "type": "object"
+      },
+      "Narration": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "lang": {
+            "title": "Lang",
+            "type": "string"
+          },
+          "line": {
+            "title": "Line",
+            "type": "integer"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "lang",
+          "text",
+          "line"
+        ],
+        "title": "Narration",
+        "type": "object"
+      },
+      "Scene": {
+        "additionalProperties": false,
+        "properties": {
+          "classes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Classes",
+            "type": "array"
+          },
+          "duration": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              {
+                "const": "auto",
+                "type": "string"
+              }
+            ],
+            "default": 5.0,
+            "title": "Duration"
+          },
+          "elements": {
+            "items": {
+              "$ref": "#/$defs/Element"
+            },
+            "title": "Elements",
+            "type": "array"
+          },
+          "enter": {
+            "default": "rise",
+            "enum": [
+              "rise",
+              "blur",
+              "zoom",
+              "wipe",
+              "none"
+            ],
+            "title": "Enter",
+            "type": "string"
+          },
+          "extra": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Extra",
+            "type": "object"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "index": {
+            "minimum": 1,
+            "title": "Index",
+            "type": "integer"
+          },
+          "layout": {
+            "title": "Layout",
+            "type": "string"
+          },
+          "line": {
+            "minimum": 1,
+            "title": "Line",
+            "type": "integer"
+          },
+          "narration": {
+            "additionalProperties": {
+              "$ref": "#/$defs/Narration"
+            },
+            "title": "Narration",
+            "type": "object"
+          },
+          "style": {
+            "$ref": "#/$defs/Style",
+            "default": {
+              "accent": null,
+              "background": null,
+              "code_font": null,
+              "color": null,
+              "font": null,
+              "font_scale": null
+            }
+          },
+          "transition": {
+            "$ref": "#/$defs/Transition",
+            "default": {
+              "duration": 0.5,
+              "name": "fade"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "index",
+          "line",
+          "layout"
+        ],
+        "title": "Scene",
+        "type": "object"
+      },
+      "Style": {
+        "additionalProperties": false,
+        "properties": {
+          "accent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Accent"
+          },
+          "background": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Background"
+          },
+          "code_font": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Code Font"
+          },
+          "color": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Color"
+          },
+          "font": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Font"
+          },
+          "font_scale": {
+            "anyOf": [
+              {
+                "maximum": 2.0,
+                "minimum": 0.5,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Font Scale"
+          }
+        },
+        "title": "Style",
+        "type": "object"
+      },
+      "Table": {
+        "additionalProperties": false,
+        "properties": {
+          "header": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Header",
+            "type": "array"
+          },
+          "row_lines": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Row Lines",
+            "type": "array"
+          },
+          "rows": {
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "title": "Rows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "header",
+          "rows",
+          "row_lines"
+        ],
+        "title": "Table",
+        "type": "object"
+      },
+      "Transition": {
+        "additionalProperties": false,
+        "properties": {
+          "duration": {
+            "default": 0.5,
+            "minimum": 0,
+            "title": "Duration",
+            "type": "number"
+          },
+          "name": {
+            "default": "fade",
+            "enum": [
+              "fade",
+              "slide",
+              "wipe",
+              "zoom",
+              "cut"
+            ],
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "title": "Transition",
+        "type": "object"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "base_dir": {
+        "default": ".",
+        "title": "Base Dir",
+        "type": "string"
+      },
+      "captions": {
+        "default": "on",
+        "enum": [
+          "off",
+          "on",
+          "burn"
+        ],
+        "title": "Captions",
+        "type": "string"
+      },
+      "duration": {
+        "anyOf": [
+          {
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          {
+            "const": "auto",
+            "type": "string"
+          }
+        ],
+        "default": 5.0,
+        "title": "Duration"
+      },
+      "enter": {
+        "default": "rise",
+        "enum": [
+          "rise",
+          "blur",
+          "zoom",
+          "wipe",
+          "none"
+        ],
+        "title": "Enter",
+        "type": "string"
+      },
+      "fps": {
+        "default": 30,
+        "maximum": 120,
+        "minimum": 1,
+        "title": "Fps",
+        "type": "integer"
+      },
+      "height": {
+        "default": 1080,
+        "title": "Height",
+        "type": "integer"
+      },
+      "lang": {
+        "default": "en",
+        "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]+)*$",
+        "title": "Lang",
+        "type": "string"
+      },
+      "languages": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Languages",
+        "type": "array"
+      },
+      "music": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/Music"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "scenes": {
+        "items": {
+          "$ref": "#/$defs/Scene"
+        },
+        "minItems": 1,
+        "title": "Scenes",
+        "type": "array"
+      },
+      "seed": {
+        "default": 0,
+        "title": "Seed",
+        "type": "integer"
+      },
+      "source_path": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Source Path"
+      },
+      "style": {
+        "$ref": "#/$defs/Style",
+        "default": {
+          "accent": null,
+          "background": null,
+          "code_font": null,
+          "color": null,
+          "font": null,
+          "font_scale": null
+        }
+      },
+      "sync": {
+        "default": "independent",
+        "enum": [
+          "independent",
+          "longest"
+        ],
+        "title": "Sync",
+        "type": "string"
+      },
+      "theme": {
+        "default": "midnight",
+        "title": "Theme",
+        "type": "string"
+      },
+      "title": {
+        "default": "",
+        "title": "Title",
+        "type": "string"
+      },
+      "transition": {
+        "$ref": "#/$defs/Transition",
+        "default": {
+          "duration": 0.5,
+          "name": "fade"
+        }
+      },
+      "tts": {
+        "default": "auto",
+        "title": "Tts",
+        "type": "string"
+      },
+      "version": {
+        "const": 1,
+        "default": 1,
+        "title": "Version",
+        "type": "integer"
+      },
+      "voice": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Voice"
+      },
+      "voices": {
+        "additionalProperties": {
+          "type": "string"
+        },
+        "title": "Voices",
+        "type": "object"
+      },
+      "width": {
+        "default": 1920,
+        "title": "Width",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "scenes"
+    ],
+    "title": "Video",
+    "type": "object"
+  }
+  
+  '''
+# ---

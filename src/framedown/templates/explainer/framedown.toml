@@ -1,0 +1,10 @@
+# framedown project settings. Paths in videos are confined to the project root.
+[project]
+root = "."
+
+[render]
+quality = "final"   # or "draft" (half resolution, fast)
+workers = 1
+
+[limits]
+max_duration = 1800  # seconds

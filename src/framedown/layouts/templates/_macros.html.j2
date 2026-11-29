@@ -1,0 +1,47 @@
+{% macro attrs(e, extra="") -%}
+class="{{ extra }}{% for c in e.classes %} {{ c }}{% endfor %}" data-fd-id="{{ e.id }}"
+{%- endmacro %}
+
+{% macro kicker_headline(kicker, headline) -%}
+{% if kicker %}<div {{ attrs(kicker, "fd-kicker") }}>{{ kicker.html | safe_html }}</div>{% endif %}
+{% if headline %}<h1 {{ attrs(headline, "fd-headline") }}>{{ headline.html | safe_html }}</h1>{% endif %}
+{%- endmacro %}
+
+{% macro element(e, asset, highlight) -%}
+{% if e.kind == "heading" %}
+<h{{ e.level }} {{ attrs(e, "fd-subhead") }}>{{ e.html | safe_html }}</h{{ e.level }}>
+{% elif e.kind == "paragraph" and e.role == "quote" %}
+<blockquote {{ attrs(e, "fd-quote") }}>{{ e.html | safe_html }}</blockquote>
+{% elif e.kind == "paragraph" %}
+<p {{ attrs(e, "fd-body") }}>{{ e.html | safe_html }}</p>
+{% elif e.kind == "list" %}
+{% set tag = "ol" if e.attrs.get("ordered") else "ul" %}
+<{{ tag }} class="fd-list" data-fd-id="{{ e.id }}">
+{% for item in e.items %}
+  <li {{ attrs(item, "fd-item") }}>{{ item.html | safe_html }}</li>
+{% endfor %}
+</{{ tag }}>
+{% elif e.kind == "code" %}
+<pre {{ attrs(e, "fd-code") }} data-lang="{{ e.code.lang }}"><code>{{ highlight(e.code) }}</code></pre>
+{% elif e.kind == "image" %}
+{% if "kenburns" in e.attrs %}
+<div {{ attrs(e, "fd-kenburns") }}>
+<img class="fd-image" data-fd-kenburns="{{ e.id }}" src="{{ asset(e.src) }}" alt="{{ e.alt }}">
+</div>
+{% else %}
+<img {{ attrs(e, "fd-image") }} src="{{ asset(e.src) }}" alt="{{ e.alt }}">
+{% endif %}
+{% elif e.kind == "video" %}
+{% set frames = asset.frames(e) if asset.frames is defined else "" %}
+<img {{ attrs(e, "fd-video") }} data-fd-video="{{ e.src }}"{% if frames %} data-fd-frames="{{ frames }}"{% endif %} alt="{{ e.alt }}">
+{% elif e.kind == "table" %}
+<table {{ attrs(e, "fd-table") }}>
+  <thead><tr>{% for h in e.table.header %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for row in e.table.rows %}<tr>{% for c in row %}<td>{{ c }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+</table>
+{% elif e.kind == "html" %}
+<div {{ attrs(e, "fd-html") }}>{{ e.html | safe_html }}</div>
+{% elif e.kind == "mermaid" %}
+<div {{ attrs(e, "fd-mermaid") }}>{{ e | mermaid_svg }}</div>
+{% endif %}
+{%- endmacro %}

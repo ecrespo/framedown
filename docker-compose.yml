@@ -1,0 +1,24 @@
+# framedown MCP server over streamable HTTP (Phase 2b, REQ-CTR-002).
+#   FRAMEDOWN_WORKDIR=./my-video docker compose up -d --build
+#   MCP endpoint: http://127.0.0.1:8000/mcp  (no authentication: the port is published on localhost only)
+name: framedown
+
+services:
+  framedown-mcp:
+    image: framedown:local
+    build:
+      context: .
+      args:
+        UID: ${FRAMEDOWN_UID:-1000}
+        GID: ${FRAMEDOWN_GID:-1000}
+    ports:
+      - 127.0.0.1:${FRAMEDOWN_PORT:-8000}:8000
+    volumes:
+      - ${FRAMEDOWN_WORKDIR:-./work}:/work
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8000), 2).close()"]
+      interval: 10s
+      timeout: 3s
+      start_period: 10s
+      retries: 3

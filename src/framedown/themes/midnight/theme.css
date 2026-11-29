@@ -1,0 +1,63 @@
+/* midnight — the default framedown theme. Tokens are overridable through `style` (REQ-FMT-016). */
+:root {
+  --fd-bg: #0b1020;
+  --fd-bg-image: radial-gradient(120% 90% at 85% 0%, #1b2550 0%, rgba(11, 16, 32, 0) 60%),
+    radial-gradient(90% 70% at 0% 100%, #102a3a 0%, rgba(11, 16, 32, 0) 55%);
+  --fd-surface: #141c38;
+  --fd-fg: #eef1fb;
+  --fd-muted: #8f9ac0;
+  --fd-accent: #5eead4;
+  --fd-accent-2: #a78bfa;
+  --fd-accent-3: #f472b6;
+  --fd-font: "Inter", system-ui, sans-serif;
+  --fd-code-font: "Fira Code", ui-monospace, monospace;
+  --fd-code-bg: #0f1630;
+  --fd-radius: 1.2rem;
+}
+
+.fd-scene {
+  background-color: var(--fd-bg);
+  background-image: var(--fd-bg-image);
+  color: var(--fd-fg);
+  font-family: var(--fd-font);
+}
+
+.fd-kicker {
+  font-weight: 600;
+  font-size: 1.6rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--fd-accent);
+  margin: 0 0 1.2rem;
+}
+
+.fd-headline {
+  font-weight: 800;
+  font-size: 5.2rem;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  margin: 0 0 1.6rem;
+}
+
+.fd-body,
+.fd-scene p {
+  font-size: 2.1rem;
+  line-height: 1.4;
+  color: var(--fd-muted);
+  margin: 0 0 1rem;
+}
+
+.fd-scene code {
+  font-family: var(--fd-code-font);
+  font-size: 0.9em;
+  color: var(--fd-accent);
+  background: rgba(94, 234, 212, 0.1);
+  border-radius: 0.3em;
+  padding: 0.05em 0.3em;
+}
+
+.fd-scene h1 code,
+.fd-scene h2 code {
+  background: none;
+  padding: 0;
+}
