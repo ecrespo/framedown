@@ -8,11 +8,12 @@ import pytest
 
 pytest.importorskip("textual")
 
-from framedown.tui.app import FramedownApp
 from textual.widgets import DataTable, ProgressBar
 
 from framedown import api
+from framedown.render import in_thread
 from framedown.render.progress import ProgressEvent
+from framedown.tui.app import FramedownApp
 
 DOC = "---\nsize: 320x180\nfps: 10\n---\n<!-- duration: 2 -->\n# One\n---\n<!-- layout: list, duration: 3 -->\n# Two\n- a\n"
 
@@ -60,7 +61,7 @@ def test_scenes_validate_snapshot_and_render(video: Path, monkeypatch: pytest.Mo
             assert app.query_one("#progress", ProgressBar).progress == 50
             assert "video.mp4" in app.status_text
 
-    asyncio.run(go())
+    in_thread(lambda: asyncio.run(go()))  # Playwright's sync fixtures own the main thread's loop
 
 
 @pytest.mark.req("REQ-CLI-012")
@@ -73,7 +74,7 @@ def test_invalid_file_lists_diagnostics(tmp_path: Path) -> None:
         async with app.run_test():
             assert "FD-E004" in app.diagnostics_text
 
-    asyncio.run(go())
+    in_thread(lambda: asyncio.run(go()))  # Playwright's sync fixtures own the main thread's loop
 
 
 def test_cli_tui_help() -> None:
