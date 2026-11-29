@@ -14,7 +14,7 @@ Write Markdown, render video. Marp-style scenes become MP4/WebM/GIF with animati
 | 2 | Agents: MCP server, agent skill, `check`, `export` (HyperFrames, HTML player), `init`, `list` | ✅ done |
 | 2b | Container: Dockerfile and docker-compose for the MCP server | ✅ done |
 | 3 | Audio: TTS plugins (`tone` built in, `framedown-kokoro` package), `duration: auto`, music with ducking, SRT/VTT and burned captions | ✅ done |
-| 4 | Multilingual: translations, per-language files and tracks | planned |
+| 4 | Multilingual: translations, per-language files and tracks | 🚧 in progress (catalogs, translators, `translate`, `--lang L,L --mode files|tracks` done; MCP next) |
 | 5 | Determinism (BeginFrame), parallel workers, live preview, Docker, `framedown tui` | planned |
 | 6 | Marp import/export, Mermaid, code steps, embedded video, extra layouts | planned |
 
