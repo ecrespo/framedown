@@ -2,8 +2,9 @@
 
 Write Markdown, render video. Marp-style scenes become MP4/WebM/GIF with animation, TTS narration and multilingual subtitles. Python, with an MCP server and agent skill.
 
-> **Status:** pre-release, not yet on PyPI. All phases (0–6: render pipeline, agents, MCP server and its container, audio, multilingual,
-> quality, rich content) are done; the table below says what each one added. Specs live in [`specs/`](specs/) and are the source of truth.
+> **Status:** pre-release, not yet on PyPI. Phases 0–6 (render pipeline, agents, MCP server and its container, audio, multilingual,
+> quality, rich content) are done; phase 7 (user guide and example videos) is in progress. The table below says what each one
+> added. Specs live in [`specs/`](specs/) and are the source of truth.
 
 ## Implementation status
 
