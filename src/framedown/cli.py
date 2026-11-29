@@ -243,11 +243,12 @@ def snapshot(
         str, typer.Option(help="Times: seconds or aliases (s2, s2.mid, s2.in, s2.end), comma-separated.")
     ],
     out_dir: Annotated[Path, typer.Option("--out-dir", help="Directory for the PNG files.")] = Path("."),
+    lang: Annotated[str | None, typer.Option(help="Output language.")] = None,
 ) -> None:
     """Write PNG frames at the given times."""
     video = _load(file)
     times: list[str | float | int] = [t.strip() for t in at.split(",") if t.strip()]
-    for path in _guard(lambda: api.snapshot(video, times, out_dir=out_dir)):
+    for path in _guard(lambda: api.snapshot(video, times, out_dir=out_dir, lang=lang)):
         typer.echo(str(path))
 
 

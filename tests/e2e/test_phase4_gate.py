@@ -42,7 +42,7 @@ def project(tmp_path_factory: pytest.TempPathFactory) -> Path:
 @pytest.mark.req("REQ-I18N-002")
 def test_translate_then_keep_human_edits(project: Path) -> None:
     first = _run("translate", str(project / "video.md"), "--to", "en")
-    assert first["updated"][0]["filled"] == 8  # type: ignore[index]
+    assert first["updated"][0]["filled"] == 7  # 3 in s1 + 4 in s2  # type: ignore[index]
     catalog = project / "i18n" / "en.yaml"
     data = yaml.safe_load(catalog.read_text(encoding="utf-8"))
     data["entries"]["s2-e2-i1"].update(text="Knowing what to forget", origin="human")
