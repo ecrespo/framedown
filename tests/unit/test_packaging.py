@@ -29,16 +29,17 @@ def _names(specs: list[str]) -> set[str]:
     return out
 
 
-@pytest.mark.req("REQ-PKG-002")
+@pytest.mark.req("REQ-PKG-002", "REQ-AUD-008")
 def test_core_dependencies_and_extras() -> None:
     project = PYPROJECT["project"]
     assert _names(project["dependencies"]) == CORE
     extras = project["optional-dependencies"]
-    assert set(extras) == {"mcp", "voice", "captions", "ffmpeg", "preview", "tui", "all"}
+    assert set(extras) == {"mcp", "captions", "ffmpeg", "preview", "tui", "all"}
     assert "textual" in _names(extras["tui"])
     assert "tui" in extras["all"][0]
     assert "fastmcp" in _names(extras["mcp"])
-    assert {"kokoro", "soundfile"} <= _names(extras["voice"])
+    all_extras = " ".join(" ".join(v) for v in extras.values())
+    assert "kokoro" not in all_extras  # separate framedown-kokoro package (REQ-AUD-008)
     assert "faster-whisper" in _names(extras["captions"])
     assert "imageio-ffmpeg" in _names(extras["ffmpeg"])
     assert {"starlette", "uvicorn", "watchfiles"} <= _names(extras["preview"])
