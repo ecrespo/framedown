@@ -1,9 +1,38 @@
 """Scene timing, quantization and transitions (technical design §3.3)."""
 
+import math
 from collections.abc import Mapping
+from pathlib import Path
+from typing import Protocol
 
-from framedown.spec.models import AnimationSpec, Diagnostic, SceneTiming, Timeline, TransitionTiming, Video
+from framedown.spec.models import (
+    AnimationSpec,
+    Clip,
+    Diagnostic,
+    SceneTiming,
+    Timeline,
+    TransitionTiming,
+    Video,
+    WordTiming,
+)
 from framedown.timeline.elements import schedule_scene
+
+NARRATION_LEAD = 0.3  # narration starts this long after the scene (REQ-AUD-004)
+NARRATION_TAIL = 0.5  # silence kept after narration in `duration: auto` scenes (REQ-TL-006)
+
+
+class NarrationSource(Protocol):
+    @property
+    def path(self) -> Path: ...
+    @property
+    def duration(self) -> float: ...
+    @property
+    def words(self) -> list[WordTiming]: ...
+
+
+def auto_duration(audio_seconds: float, fps: int) -> float:
+    """``a + 0.3 + 0.5`` rounded up to a whole frame."""
+    return math.ceil(round((audio_seconds + NARRATION_LEAD + NARRATION_TAIL) * fps, 9)) / fps
 
 
 def quantize(t: float, fps: int) -> float:
@@ -16,11 +45,17 @@ def _frames(seconds: float, fps: int) -> int:
 
 
 def _scene_seconds(
-    video: Video, index: int, durations: Mapping[str, float] | None, diagnostics: list[Diagnostic]
+    video: Video,
+    index: int,
+    durations: Mapping[str, float] | None,
+    narration: Mapping[str, NarrationSource],
+    diagnostics: list[Diagnostic],
 ) -> float:
     scene = video.scenes[index]
     if durations and scene.id in durations:
         return durations[scene.id]
+    if scene.duration == "auto" and scene.id in narration:
+        return auto_duration(narration[scene.id].duration, video.fps)
     if scene.duration == "auto":
         fallback = video.duration if isinstance(video.duration, float) else 5.0
         diagnostics.append(
@@ -38,13 +73,19 @@ def _scene_seconds(
 
 
 def build_timeline(
-    video: Video, *, durations: Mapping[str, float] | None = None
+    video: Video,
+    *,
+    durations: Mapping[str, float] | None = None,
+    narration: Mapping[str, NarrationSource] | None = None,
+    lang: str | None = None,
 ) -> tuple[Timeline, list[Diagnostic]]:
-    """Compute scene timings. ``durations`` overrides scene durations (e.g. from narration audio)."""
+    """Compute scene timings. ``durations`` overrides scene durations; ``narration`` (per scene id)
+    sets ``duration: auto`` scenes and places narration clips."""
     fps = video.fps
+    narration = narration or {}
     diagnostics: list[Diagnostic] = []
     frame_counts = [
-        max(1, _frames(_scene_seconds(video, i, durations, diagnostics), fps))
+        max(1, _frames(_scene_seconds(video, i, durations, narration, diagnostics), fps))
         for i in range(len(video.scenes))
     ]
     transition_frames: list[int] = []
@@ -92,6 +133,20 @@ def build_timeline(
             )
         )
         start_frame = end_frame
+    audio: list[Clip] = []
+    for i, scene in enumerate(video.scenes):
+        source = narration.get(scene.id)
+        if source is not None:
+            clip = Clip(
+                kind="narration",
+                src=str(source.path),
+                start=scenes[i].start + NARRATION_LEAD,
+                duration=source.duration,
+                lang=lang or video.lang,
+                words=list(source.words),
+            )
+            scenes[i] = scenes[i].model_copy(update={"narration": clip})
+            audio.append(clip)
     animations: list[AnimationSpec] = []
     for i, scene in enumerate(video.scenes):
         scenes[i], scene_animations = schedule_scene(scene, scenes[i], fps)
@@ -103,8 +158,9 @@ def build_timeline(
         fps=fps,
         duration=start_frame / fps,
         frames=start_frame,
-        lang=video.lang,
+        lang=lang or video.lang,
         scenes=scenes,
         animations=animations,
+        audio=audio,
     )
     return timeline, diagnostics
