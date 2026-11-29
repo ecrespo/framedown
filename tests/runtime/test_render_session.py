@@ -63,6 +63,24 @@ def test_external_requests_are_blocked_and_logged(tmp_path: Path, caplog: pytest
     assert "https://example.invalid/tracker.png" in caplog.text
 
 
+@pytest.mark.req("REQ-RND-002", "REQ-SEC-001")
+def test_local_files_other_than_the_page_are_blocked(tmp_path: Path) -> None:
+    secret = tmp_path.parent / f"{tmp_path.name}-secret.html"
+    secret.write_text("<h1>secret</h1>", encoding="utf-8")
+    doc = DOC + f'\n<iframe src="{secret.as_uri()}"></iframe>\n<img src="{secret.as_uri()}">\n'
+    path = _build(tmp_path, doc)
+    blocked: list[str] = []
+
+    def work() -> None:
+        with BrowserSession(320, 180) as session:
+            session.open(path)
+            blocked.extend(session.blocked)
+
+    in_thread(work)
+    assert secret.as_uri() in blocked
+    assert path.resolve().as_uri() not in blocked
+
+
 @pytest.mark.req("REQ-RND-007")
 def test_progress_events_every_five_percent(tmp_path: Path) -> None:
     events: list[ProgressEvent] = []
