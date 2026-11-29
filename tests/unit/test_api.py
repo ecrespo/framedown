@@ -4,10 +4,10 @@ import shutil
 from pathlib import Path
 
 import pytest
-from tests.helpers.media import ffprobe
 
 import framedown
 from framedown.spec import FormatError, SecurityError
+from tests.helpers.media import ffprobe
 
 FIXTURES = Path(__file__).parents[1] / "fixtures"
 SMALL = "---\nsize: 320x180\nfps: 10\n---\n<!-- duration: 1 -->\n# A\n---\n<!-- duration: 1, transition: wipe 0.4 -->\n# B\n"

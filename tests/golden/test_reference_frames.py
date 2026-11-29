@@ -10,9 +10,9 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from tests.helpers.ssim import decode_gray, ssim, ssim_files
 
 import framedown
+from tests.helpers.ssim import decode_gray, ssim, ssim_files
 
 FIXTURES = Path(__file__).parents[1] / "fixtures"
 GOLDEN = FIXTURES / "golden"

@@ -7,10 +7,10 @@ import sys
 from pathlib import Path
 
 import pytest
-from tests.helpers.media import ffprobe
 
 import framedown
 from framedown.importers.marp import marp_to_framedown
+from tests.helpers.media import ffprobe
 
 ROOT = Path(__file__).parents[2]
 FIXTURES = ROOT / "tests" / "fixtures"

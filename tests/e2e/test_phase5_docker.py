@@ -6,6 +6,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+
 from tests.helpers.media import ffprobe
 
 ROOT = Path(__file__).parents[2]

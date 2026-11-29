@@ -5,11 +5,11 @@ import threading
 from pathlib import Path
 
 import pytest
-from tests.helpers.browser import compile_text
-from tests.helpers.png import png_size
 
 from framedown.render import BrowserSession, ProgressEvent, capture_frames, in_thread
 from framedown.spec import DependencyError, RenderCancelled
+from tests.helpers.browser import compile_text
+from tests.helpers.png import png_size
 
 DOC = "---\nsize: 320x180\nfps: 10\n---\n<!-- duration: 1 -->\n# A\n---\n<!-- duration: 1 -->\n# B\n"
 

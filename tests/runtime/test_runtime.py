@@ -10,9 +10,9 @@ from pathlib import Path
 
 import pytest
 from playwright.sync_api import Browser, Page
-from tests.helpers.browser import compile_text, open_html
 
 from framedown.runtime import runtime_source
+from tests.helpers.browser import compile_text, open_html
 
 W, H = 640, 360
 DOC = f"""---

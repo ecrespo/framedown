@@ -3,10 +3,10 @@
 from pathlib import Path
 
 import pytest
-from tests.helpers.media import ffprobe, solid_png
 
 from framedown.encode import FrameEncoder
 from framedown.spec import RenderError
+from tests.helpers.media import ffprobe, solid_png
 
 COLORS = [(200, 30, 30), (30, 200, 30), (30, 30, 200)]
 

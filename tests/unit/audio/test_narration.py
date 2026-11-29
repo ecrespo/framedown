@@ -5,12 +5,12 @@ import json
 from pathlib import Path
 
 import pytest
-from tests.helpers.browser import compile_text
 
 import framedown
 from framedown.audio.narration import cache_key, synthesize_narration
 from framedown.tts import Speech
 from framedown.tts.tone import ToneEngine
+from tests.helpers.browser import compile_text
 
 DOC = (
     "---\nlang: en\nlanguages: [en, es]\nvoice: v-en\nvoices: {es: v-es}\n---\n"

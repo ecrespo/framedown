@@ -11,9 +11,9 @@ from pathlib import Path
 
 import pytest
 import yaml
-from tests.helpers.cli_docs import FENCE, assert_real_commands, command_lines
 
 import framedown
+from tests.helpers.cli_docs import FENCE, assert_real_commands, command_lines
 
 ROOT = Path(__file__).parents[2]
 SKILLS = ROOT / "skills"

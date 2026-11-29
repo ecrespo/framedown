@@ -4,9 +4,9 @@ import sys
 from pathlib import Path
 
 import pytest
-from framedown.i18n.translators import CommandTranslator, Translator, select_translator
 
 from framedown.config import Config, SecuritySettings, TranslateSettings
+from framedown.i18n.translators import CommandTranslator, Translator, select_translator
 from framedown.spec import DependencyError, SecurityError, TranslationError
 
 SCRIPT = """

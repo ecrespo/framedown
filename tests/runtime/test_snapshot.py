@@ -3,13 +3,13 @@
 from pathlib import Path
 
 import pytest
-from tests.helpers.browser import compile_text
-from tests.helpers.png import png_size
 
 from framedown.parse.loader import loads
 from framedown.render.snapshot import resolve_times, take_snapshots
 from framedown.spec import FormatError
 from framedown.timeline import build_timeline
+from tests.helpers.browser import compile_text
+from tests.helpers.png import png_size
 
 DOC = "---\nsize: 320x180\nfps: 10\n---\n<!-- duration: 2 -->\n# A\n---\n<!-- duration: 3, transition: fade 1 -->\n# B\n"
 

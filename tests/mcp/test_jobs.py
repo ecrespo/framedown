@@ -7,10 +7,10 @@ from typing import Any
 
 import pytest
 from fastmcp import Client
-from tests.helpers.media import ffprobe
-from tests.mcp.conftest import run
 
 from framedown.mcp import create_server
+from tests.helpers.media import ffprobe
+from tests.mcp.conftest import run
 
 LONG = "---\nsize: 320x180\nfps: 10\n---\n<!-- duration: 30 -->\n# Long\n"
 

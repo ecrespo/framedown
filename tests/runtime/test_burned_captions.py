@@ -4,12 +4,12 @@ from pathlib import Path
 
 import pytest
 from playwright.sync_api import Browser
-from tests.helpers.browser import open_html
 
 from framedown.compile import compile_html
 from framedown.parse.loader import loads
 from framedown.spec.models import CaptionCue
 from framedown.timeline import build_timeline
+from tests.helpers.browser import open_html
 
 W, H = 640, 360
 CUES = [

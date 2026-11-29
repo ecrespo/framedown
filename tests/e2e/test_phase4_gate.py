@@ -7,11 +7,11 @@ from pathlib import Path
 
 import pytest
 import yaml
-from tests.helpers.media import ffprobe
-from tests.helpers.ssim import decode_gray, ssim
 from typer.testing import CliRunner
 
 from framedown import cli
+from tests.helpers.media import ffprobe
+from tests.helpers.ssim import decode_gray, ssim
 
 FIXTURE = Path(__file__).parents[1] / "fixtures" / "multilingual.md"
 TRANSLATOR = """import json, sys

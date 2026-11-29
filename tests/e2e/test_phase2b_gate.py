@@ -17,6 +17,7 @@ pytest.importorskip("fastmcp")
 
 from fastmcp import Client
 from fastmcp.client.transports import StdioTransport
+
 from tests.helpers.media import ffprobe
 
 ROOT = Path(__file__).parents[2]

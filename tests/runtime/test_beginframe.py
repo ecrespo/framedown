@@ -5,11 +5,11 @@ import sys
 from pathlib import Path
 
 import pytest
-from tests.helpers.browser import compile_text
-from tests.helpers.png import png_size
 
 from framedown.render import BrowserSession, capture_frames, in_thread
 from framedown.render.session import resolve_capture
+from tests.helpers.browser import compile_text
+from tests.helpers.png import png_size
 
 DOC = (
     "---\nsize: 320x180\nfps: 10\n---\n<!-- duration: 1, enter: blur -->\n# Alpha\nText\n"

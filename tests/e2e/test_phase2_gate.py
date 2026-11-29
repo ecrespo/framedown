@@ -12,6 +12,7 @@ pytest.importorskip("fastmcp")
 
 from fastmcp import Client
 from fastmcp.client.transports import StdioTransport
+
 from tests.helpers.media import ffprobe
 
 

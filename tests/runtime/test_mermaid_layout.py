@@ -4,12 +4,12 @@ from pathlib import Path
 
 import pytest
 from playwright.sync_api import Browser
-from tests.helpers.browser import open_html
 
 from framedown.compile import compile_html
 from framedown.parse.loader import loads
 from framedown.plugins import get_layout
 from framedown.timeline import build_timeline
+from tests.helpers.browser import open_html
 
 W, H = 960, 540
 DOC = f"---\nsize: {W}x{H}\n---\n<!-- layout: mermaid, duration: 5 -->\n# Flow\n```mermaid\ngraph LR\nA[Write] --> B[Check] --> C[Render]\n```\n"

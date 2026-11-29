@@ -7,9 +7,9 @@ from typing import Any
 
 import pytest
 from fastmcp import Client
-from tests.mcp.conftest import run
 
 from framedown.mcp import TOOLS, create_server
+from tests.mcp.conftest import run
 
 EXPECTED = {
     "validate",

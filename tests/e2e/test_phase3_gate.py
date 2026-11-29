@@ -10,11 +10,11 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from tests.helpers.media import ffprobe
 
 import framedown
 from framedown.audio.narration import CACHE_DIR, synthesize_narration
 from framedown.tts.tone import ToneEngine
+from tests.helpers.media import ffprobe
 
 FIXTURE = Path(__file__).parents[1] / "fixtures" / "narrated.md"
 SR = 48_000

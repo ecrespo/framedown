@@ -7,11 +7,11 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from tests.helpers.media import ffprobe, solid_png
 
 from framedown.audio.mix import mix_audio, mux_audio
 from framedown.encode import FrameEncoder
 from framedown.spec.models import Clip, Music
+from tests.helpers.media import ffprobe, solid_png
 
 SR = 48_000
 

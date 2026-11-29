@@ -6,13 +6,13 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests.helpers.media import ffprobe
-from tests.helpers.png import png_size
 from typer.testing import CliRunner
 
 from framedown import cli
 from framedown.spec import RenderError
 from framedown.spec.schema import video_json_schema
+from tests.helpers.media import ffprobe
+from tests.helpers.png import png_size
 
 FIXTURES = Path(__file__).parents[1] / "fixtures"
 SMALL = "---\nsize: 320x180\nfps: 10\n---\n<!-- duration: 1 -->\n# A\n---\n<!-- duration: 1 -->\n# B\n"

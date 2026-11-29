@@ -5,10 +5,10 @@ from typing import Any
 
 import pytest
 from fastmcp import Client
-from tests.mcp.conftest import run
 
 import framedown
 from framedown.mcp import create_server
+from tests.mcp.conftest import run
 
 EXAMPLES = ["reference_demo", "explainer", "narrated", "multilingual"]
 

@@ -4,9 +4,9 @@ import shutil
 from pathlib import Path
 
 import pytest
-from tests.helpers.media import ffprobe
 
 import framedown
+from tests.helpers.media import ffprobe
 
 EXAMPLES = Path(__file__).parents[2] / "examples"
 pytestmark = [pytest.mark.e2e, pytest.mark.slow]

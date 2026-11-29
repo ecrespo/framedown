@@ -4,10 +4,10 @@ from pathlib import Path
 
 import pytest
 import yaml
-from framedown.i18n.translate import apply_texts, translate_video
 
 import framedown
 from framedown.i18n import load_catalog, short_hash
+from framedown.i18n.translate import apply_texts, translate_video
 
 DOC = "---\nlang: es\nlanguages: [es, en]\n---\n# Hola\nUn mundo.\n\n> [!SAY] Buenos días.\n"
 

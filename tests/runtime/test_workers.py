@@ -8,11 +8,11 @@ from pathlib import Path
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
-from tests.helpers.media import ffprobe
 
 import framedown
 from framedown.render.workers import shards
 from framedown.spec import RenderCancelled
+from tests.helpers.media import ffprobe
 
 DOC = (
     "---\nsize: 160x90\nfps: 10\n---\n<!-- duration: 1.5, enter: zoom -->\n# One\n"

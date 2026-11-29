@@ -5,9 +5,9 @@ from pathlib import Path
 
 import numpy as np
 from numpy.typing import NDArray
-from tests.helpers.png import png_size
 
 from framedown.encode import find_ffmpeg
+from tests.helpers.png import png_size
 
 Gray = NDArray[np.float64]
 

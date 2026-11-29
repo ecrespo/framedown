@@ -6,11 +6,11 @@ from array import array
 from pathlib import Path
 
 import pytest
-from tests.helpers.media import ffprobe, solid_png
 
 from framedown.audio.mix import Track, iso639_2, mux_tracks
 from framedown.encode import FrameEncoder
 from framedown.spec import FormatError
+from tests.helpers.media import ffprobe, solid_png
 
 SR = 48_000
 

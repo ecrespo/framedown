@@ -4,9 +4,9 @@ import re
 from pathlib import Path
 
 import pytest
-from tests.helpers.cli_docs import FENCE, assert_real_commands, command_lines, options_of, resolve
 
 import framedown
+from tests.helpers.cli_docs import FENCE, assert_real_commands, command_lines, options_of, resolve
 
 ROOT = Path(__file__).parents[2]
 GUIDE = ROOT / "docs" / "guide.md"

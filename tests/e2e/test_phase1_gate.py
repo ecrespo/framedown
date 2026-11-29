@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 import pytest
+
 from tests.helpers.media import ffprobe
 
 FIXTURES = Path(__file__).parents[1] / "fixtures"
