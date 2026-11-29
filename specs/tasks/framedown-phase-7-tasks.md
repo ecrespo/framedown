@@ -5,7 +5,7 @@
 - **REQ:** REQ-DOC-001, REQ-DOC-002 · **Files:** `docs/guide.md`, `tests/unit/test_guide.py` · **Done:** `uv run pytest tests/unit/test_guide.py`
 
 ### T-702 · Examples harness and index
-- [ ] **What:** discover `examples/*/video.md`; validate + check clean; paths confined; `examples/README.md` lists each with its render command.
+- [x] 2026-11-29 **What:** discover `examples/*/video.md`; validate + check clean; paths confined; `examples/README.md` lists each with its render command.
 - **REQ:** REQ-DOC-003 · **Files:** `examples/README.md`, `tests/unit/test_examples.py` · **Done:** `uv run pytest tests/unit/test_examples.py`
 
 ### T-703 · framedown tour
