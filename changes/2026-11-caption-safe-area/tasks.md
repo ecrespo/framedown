@@ -14,7 +14,7 @@
 - **REQ:** REQ-CAP-005, REQ-CAP-007 · **Files:** `src/framedown/compile/html.py`, `tests/unit/compile/test_html.py`, `tests/snapshot/__snapshots__/test_compiled_html.ambr` · **Depends on:** T-801 · **Done:** `uv run pytest tests/unit/compile tests/snapshot`
 
 ### T-803 · Layouts keep content above the band
-- [ ] **What:** `.fd-layout` and `.fd-media-caption` bottom padding = `max(6rem, var(--fd-caption-band, 0px))`. Browser test: for each built-in layout with `burn` + narration, every `[data-fd-id]`, `[data-fd-node]`, `.fd-axis-label` and legend box ends at or above `height − band`; `media` and Ken Burns images still fill the frame; the caption box of a 2-line cue lies inside the band.
+- [x] 2026-12-05 **What:** `.fd-layout` and `.fd-media-caption` bottom padding = `max(6rem, var(--fd-caption-band, 0px))`. Browser test: for each built-in layout with `burn` + narration, every `[data-fd-id]`, `[data-fd-node]`, `.fd-axis-label` and legend box ends at or above `height − band`; `media` and Ken Burns images still fill the frame; the caption box of a 2-line cue lies inside the band.
 - **REQ:** REQ-CAP-006, REQ-CAP-008 · **Files:** `src/framedown/layouts/templates/layouts.css`, `tests/runtime/test_burned_captions.py`, `tests/runtime/test_mermaid_layout.py` · **Depends on:** T-802 · **Done:** `uv run pytest tests/runtime/test_burned_captions.py tests/runtime/test_mermaid_layout.py`
 
 ### T-804 · Unchanged geometry without burned captions [P]
@@ -47,6 +47,7 @@
 | --- | --- | --- | --- |
 | 2026-12-05 | T-801 | pass | Centralized caption geometry constants and `caption_band(height)` in `compile/html.py` |
 | 2026-12-05 | T-802 | pass | Emit `--fd-caption-band` on narrated scenes when `captions: burn` |
+| 2026-12-05 | T-803 | pass | `.fd-layout` and `.fd-media-caption` reserve `--fd-caption-band`; all 11 layouts and tall Mermaid verified in browser |
 
 ## Constitution check
 Art. 1/2: red test before each fix, REQ markers on every test. Art. 4: band from frame height
