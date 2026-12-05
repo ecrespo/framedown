@@ -22,7 +22,7 @@
 - **REQ:** REQ-CAP-007 · **Files:** `tests/golden/test_reference_frames.py`, `tests/unit/compile/test_html.py` · **Depends on:** T-803 · **Done:** `uv run pytest tests/golden tests/unit/compile`
 
 ### T-805 · `check` rule FD-W107 [P]
-- [ ] **What:** `caption_findings()` in the browser pass of `check`: elements of narrated scenes (not images/videos) intersecting the band by > 2 px in a `burn` video → `FD-W107` with id, scene, line. Fixture: raw HTML block pinned to the bottom of the frame.
+- [x] 2026-12-05 **What:** `caption_findings()` in the browser pass of `check`: elements of narrated scenes (not images/videos) intersecting the band by > 2 px in a `burn` video → `FD-W107` with id, scene, line. Fixture: raw HTML block pinned to the bottom of the frame.
 - **REQ:** REQ-CHK-006 · **Files:** `src/framedown/check/__init__.py`, `src/framedown/api.py`, `tests/unit/check/test_rules.py`, `tests/cli/test_check.py`, `tests/runtime/test_overflow.py` · **Depends on:** T-802 · **Done:** `uv run pytest tests/unit/check tests/cli/test_check.py tests/runtime/test_overflow.py`
 
 ### T-806 · Docs, skills and specs
@@ -49,6 +49,7 @@
 | 2026-12-05 | T-802 | pass | Emit `--fd-caption-band` on narrated scenes when `captions: burn` |
 | 2026-12-05 | T-803 | pass | `.fd-layout` and `.fd-media-caption` reserve `--fd-caption-band`; all 11 layouts and tall Mermaid verified in browser |
 | 2026-12-05 | T-804 | pass | Reference fixture golden frames pass without regeneration (SSIM >= 0.98) and non-burn videos emit no `--fd-caption-band` |
+| 2026-12-05 | T-805 | pass | Added `caption_findings` and shared `render_findings` pass emitting `FD-W107` for elements crossing the burned caption band |
 
 ## Constitution check
 Art. 1/2: red test before each fix, REQ markers on every test. Art. 4: band from frame height

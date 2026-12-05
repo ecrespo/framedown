@@ -33,8 +33,9 @@ def test_check_cli_reports_fd_w107(tmp_path: Path) -> None:
     path = tmp_path / "v.md"
     path.write_text(
         "---\nsize: 640x360\ncaptions: burn\n---\n"
+        "<style>.fd-html { position: absolute; bottom: 8px; left: 20px; }</style>\n\n"
         "# Hi\n\n"
-        '<div style="position:absolute;bottom:8px;left:20px">Badge</div>\n\n'
+        "<div>Badge</div>\n\n"
         "> [!SAY] Spoken.\n",
         encoding="utf-8",
     )

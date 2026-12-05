@@ -26,12 +26,13 @@ def test_caption_band_overlap_warns_fd_w107(tmp_path: Path) -> None:
     path = tmp_path / "v.md"
     path.write_text(
         "---\nsize: 640x360\ncaptions: burn\n---\n"
+        "<style>.fd-html { position: absolute; bottom: 8px; left: 20px; }</style>\n\n"
         "# Narrated\n\n"
-        '<div style="position:absolute;bottom:8px;left:20px">Badge</div>\n\n'
+        "<div>Badge</div>\n\n"
         "> [!SAY] Spoken here.\n"
         "---\n"
         "# Silent\n\n"
-        '<div style="position:absolute;bottom:8px;left:20px">Badge</div>\n'
+        "<div>Badge</div>\n"
         "---\n"
         "<!-- layout: media -->\n"
         "![](red.png)\n\n"
@@ -39,8 +40,8 @@ def test_caption_band_overlap_warns_fd_w107(tmp_path: Path) -> None:
         encoding="utf-8",
     )
     findings = [d for d in framedown.check(path, render=True) if d.code == "FD-W107"]
-    assert [(d.code, d.scene, d.line) for d in findings] == [("FD-W107", "s1", 7)]
-    assert "s1-e2" in findings[0].message
+    assert [(d.code, d.scene, d.line) for d in findings] == [("FD-W107", "s1", 9)]
+    assert "s1-e3" in findings[0].message
 
     # Not emitted when captions is on
     path.write_text(
