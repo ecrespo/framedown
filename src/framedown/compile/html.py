@@ -19,7 +19,16 @@ from framedown.media.video import extract_frames
 from framedown.plugins import get_layout, get_theme
 from framedown.runtime import runtime_source
 from framedown.spec.errors import FormatError
-from framedown.spec.models import AnimationSpec, CaptionCue, Diagnostic, Element, Style, Timeline, Video
+from framedown.spec.models import (
+    AnimationSpec,
+    CaptionCue,
+    Diagnostic,
+    Element,
+    Scene,
+    Style,
+    Timeline,
+    Video,
+)
 
 BASE_REM_DIVISOR = 54
 CAPTION_BOTTOM = 0.06  # fraction of frame height from bottom edge to box
@@ -60,6 +69,12 @@ def caption_band(height: int) -> int:
         + CAPTION_GAP
     )
     return math.ceil(height * fraction)
+
+
+def scene_has_narration(scene: Scene, lang: str, source_lang: str) -> bool:
+    """Whether ``scene`` has spoken narration in ``lang`` (with source-language fallback)."""
+    narration = scene.narration.get(lang) or scene.narration.get(source_lang)
+    return narration is not None and bool(narration.text.strip())
 
 
 class _Compiler:
@@ -205,6 +220,8 @@ class _Compiler:
 
     def scenes_html(self) -> str:
         sections = []
+        band = caption_band(self.video.height) if self.video.captions == "burn" else 0
+        lang = self.timeline.lang or self.video.lang
         for z, (scene, timing) in enumerate(
             zip(self.video.scenes, self.timeline.scenes, strict=True), start=1
         ):
@@ -222,10 +239,13 @@ class _Compiler:
                     )
                 )
             classes = " ".join(["fd-scene", *scene.classes])
+            style = f"z-index: {z}"
+            if band and scene_has_narration(scene, lang, self.video.lang):
+                style += f"; --fd-caption-band: {band}px"
             sections.append(
                 f'<section class="{classes}" data-scene="{scene.id}" data-start="{_fmt(timing.start)}" '
                 f'data-end="{_fmt(timing.end)}" data-visible-end="{_fmt(timing.visible_end)}" '
-                f'style="z-index: {z}">\n{inner}\n</section>'
+                f'style="{style}">\n{inner}\n</section>'
             )
         return "\n".join(sections)
 

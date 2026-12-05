@@ -10,7 +10,7 @@
 - **REQ:** REQ-CAP-005, REQ-CAP-008 · **Files:** `src/framedown/compile/html.py`, `tests/unit/compile/test_html.py` · **Depends on:** — · **Done:** `uv run pytest tests/unit/compile/test_html.py -k caption_band` (228 at 1080, 404 at 1920, 114 at 540)
 
 ### T-802 · `--fd-caption-band` on narrated scenes
-- [ ] **What:** `scenes_html` writes `--fd-caption-band: <band>px` on scenes with narration when `captions == "burn"`; nothing otherwise. Cover fallback narration, `--lang`, `tracks`, draft.
+- [x] 2026-12-05 **What:** `scenes_html` writes `--fd-caption-band: <band>px` on scenes with narration when `captions == "burn"`; nothing otherwise. Cover fallback narration, `--lang`, `tracks`, draft.
 - **REQ:** REQ-CAP-005, REQ-CAP-007 · **Files:** `src/framedown/compile/html.py`, `tests/unit/compile/test_html.py`, `tests/snapshot/__snapshots__/test_compiled_html.ambr` · **Depends on:** T-801 · **Done:** `uv run pytest tests/unit/compile tests/snapshot`
 
 ### T-803 · Layouts keep content above the band
@@ -46,6 +46,7 @@
 | Date | Tasks | Result | Notes |
 | --- | --- | --- | --- |
 | 2026-12-05 | T-801 | pass | Centralized caption geometry constants and `caption_band(height)` in `compile/html.py` |
+| 2026-12-05 | T-802 | pass | Emit `--fd-caption-band` on narrated scenes when `captions: burn` |
 
 ## Constitution check
 Art. 1/2: red test before each fix, REQ markers on every test. Art. 4: band from frame height
