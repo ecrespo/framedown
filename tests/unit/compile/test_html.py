@@ -96,3 +96,36 @@ def test_scene_sections_and_runtime_present() -> None:
 def test_root_font_size_scales_with_canvas(size: str, px: str) -> None:
     html, _ = _compile(f"---\nsize: {size}\n---\n# A\n")
     assert f"font-size: {px}" in html
+
+
+@pytest.mark.req("REQ-CAP-005")
+@pytest.mark.parametrize(("height", "expected"), [(1080, 228), (1920, 404), (540, 114)])
+def test_caption_band_heights(height: int, expected: int) -> None:
+    from framedown.compile.html import caption_band
+
+    assert caption_band(height) == expected
+
+
+@pytest.mark.req("REQ-CAP-008")
+def test_caption_band_matches_base_css_geometry() -> None:
+    from framedown.captions.cues import MAX_LINES
+    from framedown.compile.html import (
+        CAPTION_BOTTOM,
+        CAPTION_FONT,
+        CAPTION_GAP,
+        CAPTION_LINE,
+        CAPTION_PAD,
+        caption_band,
+    )
+
+    html, _ = _compile("---\nsize: 1920x1080\n---\n# A\n")
+    match = re.search(r"\.fd-captions\s*\{([^}]*)\}", html)
+    assert match
+    rule = match[1]
+    assert f"bottom: {1080 * CAPTION_BOTTOM:g}px" in rule
+    assert f"padding: {CAPTION_PAD:g}em " in rule
+    assert f"{1080 * CAPTION_FONT:.3f}".rstrip("0").rstrip(".") + f"px/{CAPTION_LINE:g}" in rule
+    # 2-line cue top edge sits at or below height - band + height * GAP
+    box_height = 1080 * CAPTION_FONT * (MAX_LINES * CAPTION_LINE + 2 * CAPTION_PAD)
+    top_edge = 1080 - 1080 * CAPTION_BOTTOM - box_height
+    assert top_edge >= 1080 - caption_band(1080) + 1080 * CAPTION_GAP - 1e-6
