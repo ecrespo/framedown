@@ -18,7 +18,7 @@
 - **REQ:** REQ-CAP-006, REQ-CAP-008 · **Files:** `src/framedown/layouts/templates/layouts.css`, `tests/runtime/test_burned_captions.py`, `tests/runtime/test_mermaid_layout.py` · **Depends on:** T-802 · **Done:** `uv run pytest tests/runtime/test_burned_captions.py tests/runtime/test_mermaid_layout.py`
 
 ### T-804 · Unchanged geometry without burned captions [P]
-- [ ] **What:** assert that `captions: on|off` pages carry no `--fd-caption-band` and that the golden frames of the reference fixture pass without regeneration.
+- [x] 2026-12-05 **What:** assert that `captions: on|off` pages carry no `--fd-caption-band` and that the golden frames of the reference fixture pass without regeneration.
 - **REQ:** REQ-CAP-007 · **Files:** `tests/golden/test_reference_frames.py`, `tests/unit/compile/test_html.py` · **Depends on:** T-803 · **Done:** `uv run pytest tests/golden tests/unit/compile`
 
 ### T-805 · `check` rule FD-W107 [P]
@@ -48,6 +48,7 @@
 | 2026-12-05 | T-801 | pass | Centralized caption geometry constants and `caption_band(height)` in `compile/html.py` |
 | 2026-12-05 | T-802 | pass | Emit `--fd-caption-band` on narrated scenes when `captions: burn` |
 | 2026-12-05 | T-803 | pass | `.fd-layout` and `.fd-media-caption` reserve `--fd-caption-band`; all 11 layouts and tall Mermaid verified in browser |
+| 2026-12-05 | T-804 | pass | Reference fixture golden frames pass without regeneration (SSIM >= 0.98) and non-burn videos emit no `--fd-caption-band` |
 
 ## Constitution check
 Art. 1/2: red test before each fix, REQ markers on every test. Art. 4: band from frame height
