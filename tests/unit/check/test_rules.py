@@ -68,3 +68,17 @@ def test_api_check_combines_validation(tmp_path: Path) -> None:
     assert codes == ["FD-E004"]
     path.write_text("# A\n![](nope.png)\n", encoding="utf-8")
     assert [d.code for d in framedown.check(path)] == ["FD-E012"]
+
+
+@pytest.mark.req("REQ-CHK-006")
+def test_caption_findings_noop_without_burn_or_narration(tmp_path: Path) -> None:
+    from framedown.check import caption_findings
+    from framedown.timeline import build_timeline
+
+    video_on = framedown.loads("---\ncaptions: on\n---\n# A\n> [!SAY] Hi.\n")
+    tl_on, _ = build_timeline(video_on)
+    assert caption_findings(video_on, tl_on, tmp_path / "missing.html") == []
+
+    video_silent = framedown.loads("---\ncaptions: burn\n---\n# A\n")
+    tl_silent, _ = build_timeline(video_silent)
+    assert caption_findings(video_silent, tl_silent, tmp_path / "missing.html") == []
