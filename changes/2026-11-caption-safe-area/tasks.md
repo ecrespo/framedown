@@ -30,7 +30,7 @@
 - **REQ:** REQ-CAP-005, REQ-CHK-006, REQ-PKG-007 · **Files:** `specs/**`, `docs/**`, `skills/**`, `src/framedown/skills/**`, `CHANGELOG.md`, `pyproject.toml`, `plugins/framedown-kokoro/pyproject.toml` · **Depends on:** T-803, T-805 · **Done:** `uv run pytest tests/unit/test_guide.py tests/unit/test_skill.py tests/unit/test_skill_variants.py tests/unit/test_release.py && uv run python tools/build_skills.py --check`
 
 ### T-807 · Phase 8 gate and showcase video
-- [ ] **What:** e2e: render `examples/02-feature-showcase` (`--tts tone`); for the `mermaid`, `line`, `donut` and `split` scenes, seek the compiled page to a time when a 2-line cue is active and assert that no content box (`[data-fd-id]`, `[data-fd-node]`, axis labels, legends; pictures of `media`/Ken Burns excluded) intersects the caption box or the band; `check` reports no `FD-W107`/`FD-W104`. Render the published `docs/videos/showcase.mp4` and cover with Kokoro and review the four scenes by eye. Traceability `--phase 8`; Analyze with 0 critical.
+- [x] 2026-12-05 **What:** e2e: render `examples/02-feature-showcase` (`--tts tone`); for the `mermaid`, `line`, `donut` and `split` scenes, seek the compiled page to a time when a 2-line cue is active and assert that no content box (`[data-fd-id]`, `[data-fd-node]`, axis labels, legends; pictures of `media`/Ken Burns excluded) intersects the caption box or the band; `check` reports no `FD-W107`/`FD-W104`. Render the published `docs/videos/showcase.mp4` and cover with Kokoro and review the four scenes by eye. Traceability `--phase 8`; Analyze with 0 critical.
 - **REQ:** all Phase 8 MUST · **Files:** `tests/e2e/test_phase8_gate.py`, `docs/videos/showcase.mp4`, `docs/videos/showcase.jpg`, `specs/SHIPPED_PHASE`, `specs/analyze/<date>-phase-8.md` · **Depends on:** T-801…T-806 · **Done:** `uv run pytest -m e2e tests/e2e/test_phase8_gate.py && uv run python tools/traceability.py --phase 8`
 
 ## Traceability matrix
@@ -51,6 +51,7 @@
 | 2026-12-05 | T-804 | pass | Reference fixture golden frames pass without regeneration (SSIM >= 0.98) and non-burn videos emit no `--fd-caption-band` |
 | 2026-12-05 | T-805 | pass | Added `caption_findings` and shared `render_findings` pass emitting `FD-W107` for elements crossing the burned caption band |
 | 2026-12-05 | T-806 | pass | Folded delta into PRD v1.7, API v1.8, technical design; updated docs, skills, CHANGELOG and bumped versions to 0.1.1 |
+| 2026-12-05 | T-807 | pass | Phase 8 e2e gate passes (fixed `.fd-kenburns` `FD-W104` false positive); re-rendered `docs/videos/showcase.{mp4,jpg}` with cached Kokoro voices and verified all four scenes by eye; traceability `--phase 8` (142 MUSTs) and Analyze (0 critical) pass |
 
 ## Constitution check
 Art. 1/2: red test before each fix, REQ markers on every test. Art. 4: band from frame height

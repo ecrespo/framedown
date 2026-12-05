@@ -112,6 +112,10 @@ OVERFLOW_JS = """([scene, tol, w, h]) => {
   const outside = (r) => r.width > 0 && r.height > 0 && (r.left < stage.left - tol ||
     r.top < stage.top - tol || r.right > stage.left + w + tol || r.bottom > stage.top + h + tol);
   for (const el of document.querySelectorAll(`[data-scene="${scene}"] [data-fd-id]`)) {
+    if (el.classList.contains('fd-kenburns')) {
+      if (outside(el.getBoundingClientRect())) out.push(el.dataset.fdId);
+      continue;
+    }
     const em = parseFloat(getComputedStyle(el).fontSize) || 16;
     const range = document.createRange();
     range.selectNodeContents(el);
