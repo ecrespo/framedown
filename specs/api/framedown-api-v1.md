@@ -49,7 +49,7 @@ scene     := [directive_comment] block*
 | `voice` | str \| null | `null` | 3 | Voice of the source language. |
 | `tts` | str | `auto` | 3 | Engine name (`auto`, `tone`, `kokoro`, plugin). |
 | `music` | str \| mapping | `null` | 3 | Path, or `{src, volume=0.25, duck=0.3, fade_out=1.0}`. |
-| `captions` | `off` \| `on` \| `burn` | `on` | 3 | `on` writes SRT/VTT; `burn` also draws them in the video. |
+| `captions` | `off` \| `on` \| `burn` | `on` | 3 | `on` writes SRT/VTT; `burn` also draws them in the video and reserves the caption band at the bottom of narrated scenes (see §D.1, `--fd-caption-band`). |
 | `lang` | str | `en` | 1 | BCP-47 source language. |
 | `languages` | list[str] | `[lang]` | 4 | Output languages. |
 | `voices` | mapping lang→str | `{}` | 4 | |
@@ -164,6 +164,7 @@ values fail with `FD-E013`. Unless `muted`, the clip's audio is mixed into the s
 | FD-W104 | Content overflows the canvas |
 | FD-W105 | Script removed from raw HTML |
 | FD-W106 | Marp directive ignored |
+| FD-W107 | Content under the burned captions |
 | FD-W201 | Transition clamped |
 | FD-W202 | `duration: auto` without narration |
 | FD-W301 | Word timings estimated without alignment |
@@ -306,6 +307,10 @@ class Layout(Protocol):
     def animations(self, scene: Scene, timing: SceneTiming, video: Video) -> list[AnimationSpec]: ...
 # Template context: scene, video, layout, kicker, headline, body (other elements),
 # asset(src) -> data URL, highlight(code_block) -> highlighted markup.
+# CSS contract: a scene section may carry `--fd-caption-band: <N>px` (burned captions).
+# Layouts must keep their content above `height − N`. Layouts whose root uses the built-in
+# `.fd-layout` class get this through its bottom padding
+# (`max(6rem, var(--fd-caption-band, 0px))`).
 ```
 
 ### D.2 Theme plugin (`framedown.themes`)
@@ -394,6 +399,7 @@ confinement and §A.5 script stripping.
 ## Change history
 | Date | Version | Change |
 | --- | --- | --- |
+| 2026-12-05 | 1.8 | `captions: burn` reserves the caption band; `--fd-caption-band` in §D.1; `FD-W107` in §A.6 (delta 2026-11-caption-safe-area). |
 | 2026-11-28 | 1.7 | A.5.1–A.5.4: Mermaid subset (with size limits), code steps, Ken Burns, video attributes (delta 2026-11-phase-6-clarifications) |
 | 2026-11-28 | 1.6 | FD-E402 translator failure (delta 2026-11-translator-errors) |
 | 2026-11-28 | 1.5 | MCP `translate` returns pending entries; `apply_translations` (delta 2026-11-mcp-agent-translation) |

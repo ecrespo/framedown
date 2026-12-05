@@ -41,6 +41,12 @@ elements), `asset(src)` (a data URL for a file in the project) and `highlight(co
 autoescape, and `| safe_html` is only for HTML that framedown already sanitised (`e.html`).
 Every element carries `data-fd-id`, which is what enter animations target.
 
+On videos with `captions: burn`, narrated scene `<section>` elements carry the CSS custom
+property `--fd-caption-band: <N>px` (e.g. `228px` at 1080p). Layouts whose root uses the built-in
+`.fd-layout` class keep their content above the band automatically through
+`padding-bottom: max(6rem, var(--fd-caption-band, 0px))`; custom roots should read
+`--fd-caption-band` directly so `check --render` does not report `FD-W107`.
+
 `framedown.layouts.base.BaseLayout` fills in the boring parts (`template()` reads
 `template_name` from your package, empty `css()` and `animations()`, `blocks` and `example`
 for the MCP `framedown://layouts/{name}` resource). A complete layout:

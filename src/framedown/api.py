@@ -11,7 +11,7 @@ from typing import Any, Literal
 from framedown.audio.mix import TRACK_SUBTITLES, Track, mix_audio, mux_audio, mux_tracks
 from framedown.audio.narration import CACHE_DIR, NarrationAudio, has_narration, synthesize_narration
 from framedown.captions import build_cues, cue_findings, fill_timings, write_captions
-from framedown.check import overflow_findings, static_findings
+from framedown.check import render_findings, static_findings
 from framedown.compile import compile_html, write_build
 from framedown.config import Config, load_config
 from framedown.encode import FrameEncoder
@@ -111,7 +111,7 @@ def check(source: str | Path, *, text: str | None = None, render: bool = False) 
         config, timeline = _prepare(video, None)
         with tempfile.TemporaryDirectory(prefix="framedown-") as tmp:
             html = _build(video, timeline, config, Path(tmp))
-            diagnostics += overflow_findings(video, timeline, html)
+            diagnostics += render_findings(video, timeline, html)
     return diagnostics
 
 

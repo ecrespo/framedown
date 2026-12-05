@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | Status | Approved (owner pre-approval, 2026-11-28) |
-| Version | 1.6 |
+| Version | 1.7 |
 | Owner | framedown maintainers |
 | Constitution | `specs/constitution.md` v1.1 |
 | Related | `specs/api/framedown-api-v1.md`, `specs/technical/framedown-architecture.md`, `specs/data-model/framedown-schema.md` |
@@ -69,6 +69,7 @@ verification loop (validate → plan → check → snapshot → render).
 | 5 · Quality | 0.5 | BeginFrame deterministic capture on Linux, parallel workers, live preview server, Docker image |
 | 6 · 1.0 | 1.0 | Marp import, Marp export, Mermaid diagrams, animated code steps, embedded video, Ken Burns, layouts `line`/`donut`/`mermaid`/`quote`/`split`, plugin docs |
 | 7 · Docs | 1.0 | User guide (`docs/guide.md`), example projects under `examples/` (framedown tour, feature showcase, multilingual tracks, Marp deck), agent skills under `skills/` (Claude Code, Claude Desktop with zip, general), README links |
+| 8 · Caption safe area | 0.1.1 | Burned captions no longer cover scene content: caption band reserved in narrated scenes, `--fd-caption-band` for layouts, `check` rule `FD-W107`, showcase video rendered again |
 
 ### 5.2 Out of scope
 - A graphical timeline editor or WYSIWYG authoring.
@@ -211,6 +212,10 @@ outcome. Exact grammars, defaults and error codes are normative in the API spec.
 | REQ-CAP-002 | MUST | 3 | WHEN a video has narration, THE SYSTEM SHALL write `<output-stem>.<lang>.srt` and `<output-stem>.<lang>.vtt` next to the output for every output language. |
 | REQ-CAP-003 | MUST | 3 | IF the TTS engine returns no word timings, THEN THE SYSTEM SHALL align with faster-whisper WHERE the `captions` extra is installed, and otherwise distribute word times in proportion to character count and emit warning `FD-W301`. |
 | REQ-CAP-004 | MUST | 3 | WHEN `captions: burn` is set, THE SYSTEM SHALL draw the active cue in the compiled page in an element `[data-fd-captions]`, whose text at time *t* equals the cue that contains *t*. |
+| REQ-CAP-005 | MUST | 8 | WHILE `captions: burn` is set, THE SYSTEM SHALL set the CSS custom property `--fd-caption-band` on every scene that has narration in the output language to `ceil(height × (0.06 + 2 × 1.3 × 0.042 + 0.5 × 0.042 + 0.02))` px (228 px at 1080 px of height), and SHALL NOT set it on scenes without narration. |
+| REQ-CAP-006 | MUST | 8 | WHILE `--fd-caption-band` is set on a scene, THE SYSTEM's built-in layouts SHALL lay out every element that carries `data-fd-id` (and every Mermaid node and chart mark inside it) so that its bounding box ends at or above `height − --fd-caption-band`, except images and videos of the `media` layout and Ken Burns images, which keep filling the frame. |
+| REQ-CAP-007 | MUST | 8 | WHEN `captions` is `on` or `off`, THE SYSTEM SHALL compile a page whose scene geometry is identical to the one compiled before this change, so the golden frames of the reference fixture stay within SSIM ≥ 0.98 without being regenerated. |
+| REQ-CAP-008 | MUST | 8 | THE SYSTEM SHALL draw the burned caption box entirely inside the caption band: for every cue of ≤ 2 lines, the box's top edge SHALL be at or below `height − --fd-caption-band + height × 0.02`. |
 
 ### 6.10 I18N — Multilingual
 
@@ -232,6 +237,7 @@ outcome. Exact grammars, defaults and error codes are normative in the API spec.
 | REQ-CHK-003 | MUST | 2 | IF a scene shows more than 12 on-screen words, or its narration exceeds `2.5 words/s × duration`, THEN THE SYSTEM SHALL emit `FD-W102` or `FD-W103`. |
 | REQ-CHK-004 | MUST | 2 | IF a referenced media file or music file does not exist, THEN THE SYSTEM SHALL report error `FD-E012` with its line. |
 | REQ-CHK-005 | SHOULD | 2 | IF, at the end of a scene, an element's content overflows the canvas (scroll box larger than client box by > 2 px), THEN THE SYSTEM SHALL emit `FD-W104` naming the element id. |
+| REQ-CHK-006 | MUST | 8 | IF, in a `captions: burn` video, at the end of a narrated scene an element with `data-fd-id` (other than an image or video) has a bounding box that intersects the caption band by more than 2 px, THEN THE SYSTEM SHALL emit warning `FD-W107` naming the element id, its scene and its source line. |
 
 ### 6.12 CLI
 
@@ -379,6 +385,7 @@ Observability: structured log records (JSON with `--log-json`) carrying `event`,
 
 | Date | Version | Change |
 | --- | --- | --- |
+| 2026-12-05 | 1.7 | Delta `changes/2026-11-caption-safe-area` folded: Phase 8, REQ-CAP-005…008 (`--fd-caption-band`), REQ-CHK-006, `FD-W107`. |
 | 2026-11-29 | 1.5 | Delta `changes/2026-11-guide-examples` folded: Phase 7 · Docs, REQ-DOC-001…006, REQ-EXP-005, REQ-SKL-005…007. |
 | 2026-11-28 | 1.4 | Delta `changes/2026-11-mcp-agent-translation` folded: MCP sampling (deprecated, SEP-2577) replaced by agent translation + `apply_translations`. |
 | 2026-11-28 | 1.3 | Delta `changes/2026-11-kokoro-plugin` folded: Kokoro moves to the separate `framedown-kokoro` package; `voice` extra removed; REQ-AUD-008. |

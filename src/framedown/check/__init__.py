@@ -4,6 +4,7 @@ import re
 from pathlib import Path
 
 from framedown import mermaid
+from framedown.compile.html import caption_band, scene_has_narration
 from framedown.spec.models import Diagnostic, Element, Scene, Timeline, Video
 
 MAX_WORDS = 12
@@ -111,6 +112,10 @@ OVERFLOW_JS = """([scene, tol, w, h]) => {
   const outside = (r) => r.width > 0 && r.height > 0 && (r.left < stage.left - tol ||
     r.top < stage.top - tol || r.right > stage.left + w + tol || r.bottom > stage.top + h + tol);
   for (const el of document.querySelectorAll(`[data-scene="${scene}"] [data-fd-id]`)) {
+    if (el.classList.contains('fd-kenburns')) {
+      if (outside(el.getBoundingClientRect())) out.push(el.dataset.fdId);
+      continue;
+    }
     const em = parseFloat(getComputedStyle(el).fontSize) || 16;
     const range = document.createRange();
     range.selectNodeContents(el);
@@ -121,6 +126,66 @@ OVERFLOW_JS = """([scene, tol, w, h]) => {
   }
   return out;
 }"""
+
+CAPTION_OVERLAP_JS = """([scene, tol, limit]) => {
+  const out = [];
+  const stageTop = document.querySelector('.fd-stage').getBoundingClientRect().top;
+  const crosses = (r) => r.width > 0 && r.height > 0 && (r.bottom - stageTop) > limit + tol;
+  for (const el of document.querySelectorAll(`[data-scene="${scene}"] [data-fd-id]`)) {
+    if (el.matches('.fd-image, .fd-video, .fd-kenburns')) continue;
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const rects = [el.getBoundingClientRect(), ...range.getClientRects()];
+    for (const child of el.querySelectorAll('*')) rects.push(child.getBoundingClientRect());
+    if (rects.some(crosses)) out.push(el.dataset.fdId);
+  }
+  return out;
+}"""
+
+
+def _element_line(scene: Scene, element_id: str) -> int:
+    for element in scene.elements:
+        if element.id == element_id:
+            return element.line
+        for item in element.items:
+            if item.id == element_id:
+                return item.line
+    return scene.line
+
+
+def _is_media_element(scene: Scene, element_id: str) -> bool:
+    return any(e.id == element_id and e.kind in ("image", "video") for e in scene.elements)
+
+
+def _scene_overflow(page: object, video: Video, scene: Scene) -> list[Diagnostic]:
+    ids = page.evaluate(OVERFLOW_JS, [scene.id, OVERFLOW_TOLERANCE, video.width, video.height])  # type: ignore[attr-defined]
+    return [
+        Diagnostic(
+            code="FD-W104",
+            severity="warning",
+            message=f"element {element_id} overflows the canvas at the end of the scene",
+            file=video.source_path,
+            line=_element_line(scene, element_id),
+            scene=scene.id,
+        )
+        for element_id in ids
+    ]
+
+
+def _scene_caption_overlap(page: object, video: Video, scene: Scene, limit: int) -> list[Diagnostic]:
+    ids = page.evaluate(CAPTION_OVERLAP_JS, [scene.id, OVERFLOW_TOLERANCE, limit])  # type: ignore[attr-defined]
+    return [
+        Diagnostic(
+            code="FD-W107",
+            severity="warning",
+            message=f"element {element_id} intersects the burned caption band at the end of the scene",
+            file=video.source_path,
+            line=_element_line(scene, element_id),
+            scene=scene.id,
+        )
+        for element_id in ids
+        if not _is_media_element(scene, element_id)
+    ]
 
 
 def overflow_findings(video: Video, timeline: Timeline, html_path: Path) -> list[Diagnostic]:
@@ -133,21 +198,60 @@ def overflow_findings(video: Video, timeline: Timeline, html_path: Path) -> list
             page = session.open(html_path)
             for scene, timing in zip(video.scenes, timeline.scenes, strict=True):
                 seek(page, max(timing.start, timing.end - 1 / timeline.fps))
-                ids = page.evaluate(OVERFLOW_JS, [scene.id, OVERFLOW_TOLERANCE, video.width, video.height])
-                for element_id in ids:
-                    findings.append(
-                        Diagnostic(
-                            code="FD-W104",
-                            severity="warning",
-                            message=f"element {element_id} overflows the canvas at the end of the scene",
-                            file=video.source_path,
-                            line=next((e.line for e in scene.elements if e.id == element_id), scene.line),
-                            scene=scene.id,
-                        )
-                    )
+                findings += _scene_overflow(page, video, scene)
         return findings
 
     return in_thread(work)
 
 
-__all__ = ["count_words", "overflow_findings", "static_findings"]
+def caption_findings(video: Video, timeline: Timeline, html_path: Path) -> list[Diagnostic]:
+    """W107: content intersecting the burned caption band at the end of narrated scenes (REQ-CHK-006)."""
+    if video.captions != "burn":
+        return []
+    lang = timeline.lang or video.lang
+    narrated = [
+        (scene, timing)
+        for scene, timing in zip(video.scenes, timeline.scenes, strict=True)
+        if scene_has_narration(scene, lang, video.lang)
+    ]
+    if not narrated:
+        return []
+    from framedown.render import BrowserSession, in_thread, seek  # noqa: PLC0415 - browser only here
+
+    limit = video.height - caption_band(video.height)
+
+    def work() -> list[Diagnostic]:
+        findings: list[Diagnostic] = []
+        with BrowserSession(video.width, video.height) as session:
+            page = session.open(html_path)
+            for scene, timing in narrated:
+                seek(page, max(timing.start, timing.end - 1 / timeline.fps))
+                findings += _scene_caption_overlap(page, video, scene, limit)
+        return findings
+
+    return in_thread(work)
+
+
+def render_findings(video: Video, timeline: Timeline, html_path: Path) -> list[Diagnostic]:
+    """Browser checks (FD-W104 and FD-W107) run together in a single Chromium session."""
+    from framedown.render import BrowserSession, in_thread, seek  # noqa: PLC0415 - browser only here
+
+    lang = timeline.lang or video.lang
+    check_captions = video.captions == "burn"
+    limit = video.height - caption_band(video.height) if check_captions else 0
+
+    def work() -> list[Diagnostic]:
+        findings: list[Diagnostic] = []
+        with BrowserSession(video.width, video.height) as session:
+            page = session.open(html_path)
+            for scene, timing in zip(video.scenes, timeline.scenes, strict=True):
+                seek(page, max(timing.start, timing.end - 1 / timeline.fps))
+                findings += _scene_overflow(page, video, scene)
+                if check_captions and scene_has_narration(scene, lang, video.lang):
+                    findings += _scene_caption_overlap(page, video, scene, limit)
+        return findings
+
+    return in_thread(work)
+
+
+__all__ = ["caption_findings", "count_words", "overflow_findings", "render_findings", "static_findings"]

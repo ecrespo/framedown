@@ -38,7 +38,7 @@ def frames(tmp_path_factory: pytest.TempPathFactory) -> list[Path]:
     return framedown.snapshot(small, list(TIMES), out_dir=work / "shots")
 
 
-@pytest.mark.req("REQ-RT-002")
+@pytest.mark.req("REQ-RT-002", "REQ-CAP-007")
 def test_frames_match_golden(frames: list[Path]) -> None:
     assert len(frames) == len(TIMES)
     if os.environ.get("FRAMEDOWN_UPDATE_GOLDEN"):

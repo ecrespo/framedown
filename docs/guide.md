@@ -156,8 +156,10 @@ framedown render video.md                       # tts: auto picks the best insta
 
 **Captions** come from the narration. With `captions: on` (the default) a render writes
 `video.en.srt` and `video.en.vtt` next to the video; `captions: burn` also draws them into the
-frames; `captions: off` writes none. Add background music with `music: assets/bed.mp3` in the
-front matter: it loops and ducks under the voice.
+frames and reserves a caption band at the bottom of narrated scenes so diagrams, charts and text
+stay visible above the subtitles (`check --render` warns with `FD-W107` if custom HTML or CSS
+crosses the band); `captions: off` writes none. Add background music with `music: assets/bed.mp3`
+in the front matter: it loops and ducks under the voice.
 
 ## 6. Several languages
 
@@ -253,4 +255,5 @@ one for any agent that can run shell commands, each with its set-up steps.
 | `FD-E500` | A path points outside the project root: keep media inside the project folder |
 | `FD-W102` | More than 12 words on screen: move text into narration |
 | `FD-W103` | Narration faster than ~2.5 words/s: lengthen the scene or use `duration: auto` |
+| `FD-W107` | Content crosses the burned caption band (`captions: burn`): move raw HTML/CSS above `--fd-caption-band` |
 | `FD-W401` | A translation is missing: run `translate` or fill `i18n/<lang>.yaml` |

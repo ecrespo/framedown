@@ -106,6 +106,11 @@ modules that import `render`, `encode` and `audio` together.
   narration track (ratio 8, threshold 0.02 → ≥ 6 dB reduction).
 - Cues: words shifted by the clip offset, grouped greedily (≤ 42 chars/line, 2 lines, ≤ 7 s,
   break after `.?!,;:`), cue = [first.start, last.end].
+- Caption band (Phase 8): `compile.html` owns the geometry constants (`CAPTION_BOTTOM`,
+  `CAPTION_FONT`, `CAPTION_LINE`, `CAPTION_PAD`, `CAPTION_GAP`) and computes `caption_band(height)`
+  so `.fd-captions` and `--fd-caption-band` stay in lockstep. On `captions: burn` videos,
+  narrated scenes expose `--fd-caption-band` on `<section>`, and `.fd-layout` / `.fd-media-caption`
+  pad above it.
 - i18n: `Video` → catalog of translatable ids → `i18n/<lang>.yaml`; rendering a language
   applies the catalog to a deep copy of the `Video` before audio/timeline.
 
@@ -168,6 +173,9 @@ small, pure-Python-compatible and permissively licensed.
 ### ADR-007 Captions burned by the runtime, not by ffmpeg
 **Decision:** `captions: burn` draws cues as DOM in the compiled page.
 **Why:** deterministic, styled by the theme, no dependency on ffmpeg's libass build.
+**Consequence:** because captions are DOM above the scenes, the compiler owns a *caption band*
+and exposes it to layouts through `--fd-caption-band`; `check --render` verifies that content
+stays above it (`FD-W107`).
 
 ### ADR-008 Mermaid subset rendered in Python
 **Decision:** framedown parses Mermaid flowcharts itself and lays them out as layered SVG,

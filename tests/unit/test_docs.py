@@ -53,3 +53,14 @@ def test_skill_lists_every_builtin_layout_and_phase6_syntax() -> None:
     fmt = FORMAT.read_text(encoding="utf-8")
     for token in ('{steps="', "```mermaid", "kenburns", "{start=", "muted", "import marp"):
         assert token in fmt + layouts, token
+
+
+@pytest.mark.req("REQ-CAP-005", "REQ-CHK-006")
+def test_docs_and_skills_document_caption_band_and_fd_w107() -> None:
+    assert "--fd-caption-band" in GUIDE.read_text(encoding="utf-8")
+    guide = (ROOT / "docs" / "guide.md").read_text(encoding="utf-8")
+    assert "FD-W107" in guide
+    refs = ROOT / "src" / "framedown" / "skills" / "framedown" / "references"
+    assert "FD-W107" in (refs / "review.md").read_text(encoding="utf-8")
+    assert "caption band" in (refs / "voice.md").read_text(encoding="utf-8").lower()
+    assert "--fd-caption-band" in (refs / "layouts.md").read_text(encoding="utf-8")
