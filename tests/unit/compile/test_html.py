@@ -129,3 +129,53 @@ def test_caption_band_matches_base_css_geometry() -> None:
     box_height = 1080 * CAPTION_FONT * (MAX_LINES * CAPTION_LINE + 2 * CAPTION_PAD)
     top_edge = 1080 - 1080 * CAPTION_BOTTOM - box_height
     assert top_edge >= 1080 - caption_band(1080) + 1080 * CAPTION_GAP - 1e-6
+
+
+def _scene_tag(html: str, scene_id: str) -> str:
+    match = re.search(rf'<section[^>]*data-scene="{scene_id}"[^>]*>', html)
+    assert match, f"scene {scene_id} not found"
+    return match[0]
+
+
+@pytest.mark.req("REQ-CAP-005")
+def test_burn_sets_caption_band_only_on_narrated_scenes() -> None:
+    html, _ = _compile(
+        "---\nsize: 1920x1080\ncaptions: burn\nstyle: {font_scale: 1.4}\n---\n"
+        "# Narrated\n> [!SAY] Hello world.\n---\n# Silent\n"
+    )
+    assert "--fd-caption-band: 228px" in _scene_tag(html, "s1")
+    assert "--fd-caption-band" not in _scene_tag(html, "s2")
+
+
+@pytest.mark.req("REQ-CAP-007")
+@pytest.mark.parametrize("mode", ["on", "off"])
+def test_non_burn_captions_never_set_caption_band(mode: str) -> None:
+    html, _ = _compile(f"---\nsize: 1920x1080\ncaptions: {mode}\n---\n# Narrated\n> [!SAY] Hello.\n")
+    assert "--fd-caption-band" not in _scene_tag(html, "s1")
+
+
+@pytest.mark.req("REQ-CAP-005")
+@pytest.mark.parametrize(("size", "band"), [("9:16", 404), ("1:1", 228), ("960x540", 114)])
+def test_caption_band_scales_with_size_and_draft(size: str, band: int) -> None:
+    html, _ = _compile(f"---\nsize: {size}\ncaptions: burn\n---\n# Hi\n> [!SAY] Spoken.\n")
+    assert f"--fd-caption-band: {band}px" in _scene_tag(html, "s1")
+
+
+@pytest.mark.req("REQ-CAP-005")
+def test_caption_band_respects_output_language_and_fallback() -> None:
+    src = (
+        "---\nlang: en\nlanguages: [en, es]\ncaptions: burn\n---\n"
+        "# Both\n> [!SAY] English fallback.\n---\n"
+        "# Spanish only\n> [!SAY:es] Solo en español.\n"
+    )
+    video = loads(src, base_dir=FIXTURES)
+    tl_en, _ = build_timeline(video, lang="en")
+    html_en = compile_html(video, tl_en).html
+    assert "--fd-caption-band: 228px" in _scene_tag(html_en, "s1")
+    assert "--fd-caption-band" not in _scene_tag(html_en, "s2")
+
+    tl_es, _ = build_timeline(video, lang="es")
+    html_es = compile_html(video, tl_es).html
+    # s1 falls back to source narration (en), s2 has Spanish narration directly
+    assert "--fd-caption-band: 228px" in _scene_tag(html_es, "s1")
+    assert "--fd-caption-band: 228px" in _scene_tag(html_es, "s2")
