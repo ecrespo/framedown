@@ -26,7 +26,7 @@
 - **REQ:** REQ-CHK-006 · **Files:** `src/framedown/check/__init__.py`, `src/framedown/api.py`, `tests/unit/check/test_rules.py`, `tests/cli/test_check.py`, `tests/runtime/test_overflow.py` · **Depends on:** T-802 · **Done:** `uv run pytest tests/unit/check tests/cli/test_check.py tests/runtime/test_overflow.py`
 
 ### T-806 · Docs, skills and specs
-- [ ] **What:** fold the delta into PRD (v1.7), API (§A.2, §A.6, §D.1), technical design (§3.6, ADR-007); `docs/plugins.md` (`--fd-caption-band`), `docs/guide.md` §5 and troubleshooting (`FD-W107`), skill references (`voice.md`, `review.md`, `layouts.md`) and `uv run python tools/build_skills.py`; `CHANGELOG.md` 0.1.1 *Fixed*; versions of both packages to 0.1.1.
+- [x] 2026-12-05 **What:** fold the delta into PRD (v1.7), API (§A.2, §A.6, §D.1), technical design (§3.6, ADR-007); `docs/plugins.md` (`--fd-caption-band`), `docs/guide.md` §5 and troubleshooting (`FD-W107`), skill references (`voice.md`, `review.md`, `layouts.md`) and `uv run python tools/build_skills.py`; `CHANGELOG.md` 0.1.1 *Fixed*; versions of both packages to 0.1.1.
 - **REQ:** REQ-CAP-005, REQ-CHK-006, REQ-PKG-007 · **Files:** `specs/**`, `docs/**`, `skills/**`, `src/framedown/skills/**`, `CHANGELOG.md`, `pyproject.toml`, `plugins/framedown-kokoro/pyproject.toml` · **Depends on:** T-803, T-805 · **Done:** `uv run pytest tests/unit/test_guide.py tests/unit/test_skill.py tests/unit/test_skill_variants.py tests/unit/test_release.py && uv run python tools/build_skills.py --check`
 
 ### T-807 · Phase 8 gate and showcase video
@@ -50,6 +50,7 @@
 | 2026-12-05 | T-803 | pass | `.fd-layout` and `.fd-media-caption` reserve `--fd-caption-band`; all 11 layouts and tall Mermaid verified in browser |
 | 2026-12-05 | T-804 | pass | Reference fixture golden frames pass without regeneration (SSIM >= 0.98) and non-burn videos emit no `--fd-caption-band` |
 | 2026-12-05 | T-805 | pass | Added `caption_findings` and shared `render_findings` pass emitting `FD-W107` for elements crossing the burned caption band |
+| 2026-12-05 | T-806 | pass | Folded delta into PRD v1.7, API v1.8, technical design; updated docs, skills, CHANGELOG and bumped versions to 0.1.1 |
 
 ## Constitution check
 Art. 1/2: red test before each fix, REQ markers on every test. Art. 4: band from frame height

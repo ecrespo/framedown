@@ -1,6 +1,6 @@
 # Delta Spec — 2026-11-caption-safe-area
 
-Status: Approved (2026-12-05 — owner in chat; A-1 confirmed as 0.1.1 *Fixed*, A-6 renamed to `--fd-caption-band`). Fold into `specs/` in the pull request that closes T-806.
+Status: Folded into `specs/` (2026-12-05 — A-1 confirmed as 0.1.1 *Fixed*, A-6 renamed to `--fd-caption-band`).
 
 ## ADDED — PRD §5.1 roadmap row
 | Phase | Version | Scope |

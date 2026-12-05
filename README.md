@@ -120,7 +120,8 @@ cover to watch it. The sources and the command that renders each one are in
 - **Music:** `music: assets/bed.mp3` or `music: {src: …, volume: 0.25}` — looped or trimmed,
   faded out over the last second, ducked under narration.
 - **Captions:** `captions: on` (default: `<out>.<lang>.srt`/`.vtt` next to the video), `burn`
-  (drawn into the frames too) or `off`.
+  (drawn into the frames too, reserving a bottom caption band on narrated scenes via `--fd-caption-band`)
+  or `off`.
 - **Elements:** headings (`##` kicker, `#` headline), paragraphs, lists, code blocks, tables, images,
   raw HTML (scripts stripped, `FD-W105`); trailing `{#id .class key=value}` attributes.
 
@@ -140,7 +141,7 @@ The JSON Schema of the model: `framedown schema`.
 | `schema [--out FILE]` | JSON Schema of the video model |
 | `install` | Install the Chromium headless shell |
 | `doctor [--json]` | Check Chromium, ffmpeg and fonts |
-| `check FILE [--strict] [--render] [--json]` | Content checks: ≤ 12 on-screen words (`FD-W102`), narration rate (`FD-W103`), missing files (`FD-E012`), overflow with `--render` (`FD-W104`) |
+| `check FILE [--strict] [--render] [--json]` | Content checks: ≤ 12 on-screen words (`FD-W102`), narration rate (`FD-W103`), missing files (`FD-E012`), overflow (`FD-W104`) and burned-caption overlap (`FD-W107`) with `--render` |
 | `export FILE --format hyperframes\|html\|marp [-o DIR]` | HyperFrames composition (one clip per scene), a standalone HTML player, or a Marp deck (narration as presenter notes) |
 | `import marp FILE [-o OUT] [--force]` | Convert a Marp deck: directives → scene directives, presenter notes → narration (`duration: auto`); writes `<stem>.framedown.md` |
 | `init [DIR] [--template explainer] [--force]` | New project: `video.md` + `framedown.toml` |
