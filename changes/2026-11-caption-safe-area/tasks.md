@@ -6,7 +6,7 @@
 > First batch: T-801…T-803; report; then T-804…T-807.
 
 ### T-801 · Caption band arithmetic
-- [ ] **What:** move the caption geometry constants to one place in `compile/html.py`; add `caption_band(height) -> int`; build the `.fd-captions` rule from the same constants.
+- [x] 2026-12-05 **What:** move the caption geometry constants to one place in `compile/html.py`; add `caption_band(height) -> int`; build the `.fd-captions` rule from the same constants.
 - **REQ:** REQ-CAP-005, REQ-CAP-008 · **Files:** `src/framedown/compile/html.py`, `tests/unit/compile/test_html.py` · **Depends on:** — · **Done:** `uv run pytest tests/unit/compile/test_html.py -k caption_band` (228 at 1080, 404 at 1920, 114 at 540)
 
 ### T-802 · `--fd-caption-band` on narrated scenes
@@ -45,7 +45,7 @@
 ## Execution log
 | Date | Tasks | Result | Notes |
 | --- | --- | --- | --- |
-| | | | |
+| 2026-12-05 | T-801 | pass | Centralized caption geometry constants and `caption_band(height)` in `compile/html.py` |
 
 ## Constitution check
 Art. 1/2: red test before each fix, REQ markers on every test. Art. 4: band from frame height
