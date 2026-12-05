@@ -68,3 +68,78 @@ def test_a_full_42_character_line_is_not_wrapped_again(browser: Browser, tmp_pat
             " const s = getComputedStyle(e); return Math.round(e.clientHeight / parseFloat(s.lineHeight)); }"
         )
     assert lines == 2, "the cue's own two lines, not re-wrapped by the browser"
+
+
+@pytest.mark.req("REQ-CAP-008")
+def test_two_line_caption_box_lies_inside_caption_band(browser: Browser, tmp_path: Path) -> None:
+    from framedown.compile.html import CAPTION_GAP, caption_band
+
+    bw, bh = 960, 540
+    line = "Copy this file, change the words, and make"
+    cues = [CaptionCue(index=1, start=0.5, end=2.0, lines=[line, "it yours."], lang="en")]
+    video = loads(f"---\nsize: {bw}x{bh}\nfps: 30\ncaptions: burn\n---\n# Hi\n> [!SAY] Hello.\n")
+    timeline, _ = build_timeline(video)
+    band = caption_band(bh)
+    with open_html(browser, compile_html(video, timeline, captions=cues).html, tmp_path, bw, bh) as page:
+        page.evaluate("t => window.__fd.seek(t)", 1.0)
+        rect = page.evaluate(
+            "() => { const r = document.querySelector('[data-fd-captions]').getBoundingClientRect();"
+            " return {top: r.top, bottom: r.bottom}; }"
+        )
+    min_top = bh - band + bh * CAPTION_GAP
+    assert rect["top"] >= min_top - 1.0, f"caption top {rect['top']} above band top+gap {min_top}"
+    assert rect["bottom"] <= bh
+
+
+@pytest.mark.req("REQ-CAP-006")
+def test_all_builtin_layouts_respect_caption_band(browser: Browser, tmp_path: Path) -> None:
+    from framedown.compile import caption_band
+
+    fixtures = Path(__file__).parents[1] / "fixtures"
+    bw, bh = 960, 540
+    doc = (
+        f"---\nsize: {bw}x{bh}\nfps: 30\ncaptions: burn\n---\n"
+        "<!-- layout: title, duration: 3 -->\n## Kicker\n# Headline\nSubtitle\n> [!SAY] One.\n---\n"
+        "<!-- layout: list, duration: 3 -->\n# List\n- A\n- B\n- C\n> [!SAY] Two.\n---\n"
+        "<!-- layout: stat, duration: 3 -->\n# 99%\nFast.\n> [!SAY] Three.\n---\n"
+        "<!-- layout: bars, duration: 3 -->\n# Bars\n| K | V |\n|---|---|\n| A | 10 |\n| B | 20 |\n> [!SAY] Four.\n---\n"
+        "<!-- layout: code, duration: 3 -->\n# Code\n```python\nx = 1\ny = 2\n```\n> [!SAY] Five.\n---\n"
+        "<!-- layout: line, duration: 3 -->\n# Line\n| W | V |\n|---|---|\n| W1 | 12 |\n| W2 | 18 |\n| W3 | 24 |\n> [!SAY] Six.\n---\n"
+        "<!-- layout: donut, duration: 3 -->\n# Donut\n| S | P |\n|---|---|\n| A | 60 |\n| B | 30 |\n| C | 10 |\n> [!SAY] Seven.\n---\n"
+        "<!-- layout: quote, duration: 3 -->\n> Simple things should be simple.\n\nAlan Kay\n> [!SAY] Eight.\n---\n"
+        "<!-- layout: split, duration: 3 -->\n# Split\n- Left\n\n![](assets/red.png)\n> [!SAY] Nine.\n---\n"
+        "<!-- layout: media, duration: 3 -->\n# Media title\n![](assets/red.png)\n> [!SAY] Ten.\n---\n"
+        "<!-- layout: media, duration: 3 -->\n![](assets/red.png){kenburns=in}\n> [!SAY] Eleven.\n"
+    )
+    video = loads(doc, base_dir=fixtures)
+    timeline, _ = build_timeline(video)
+    html = compile_html(video, timeline).html
+    limit = bh - caption_band(bh)
+    with open_html(browser, html, tmp_path, bw, bh) as page:
+        for scene, timing in zip(video.scenes, timeline.scenes, strict=True):
+            page.evaluate("t => window.__fd.seek(t)", max(timing.start, timing.end - 1 / timeline.fps))
+            if scene.layout == "media":
+                media_rect = page.evaluate(
+                    's => { const m = document.querySelector(`[data-scene="${s}"] .fd-image, '
+                    '[data-scene="${s}"] .fd-kenburns`); const r = m.getBoundingClientRect();'
+                    " return {w: r.width, h: r.height}; }",
+                    scene.id,
+                )
+                assert media_rect["w"] >= bw - 0.5
+                assert media_rect["h"] >= bh - 0.5
+                text_bottoms = page.evaluate(
+                    's => [...document.querySelectorAll(`[data-scene="${s}"] .fd-media-caption [data-fd-id]`)]'
+                    ".map(e => e.getBoundingClientRect().bottom)",
+                    scene.id,
+                )
+                assert all(b <= limit + 0.5 for b in text_bottoms), (scene.id, text_bottoms, limit)
+            else:
+                bottoms = page.evaluate(
+                    "s => [...document.querySelectorAll("
+                    '`[data-scene="${s}"] [data-fd-id], [data-scene="${s}"] [data-fd-node], '
+                    '[data-scene="${s}"] .fd-axis-label, [data-scene="${s}"] .fd-legend`'
+                    ")].map(e => e.getBoundingClientRect().bottom)",
+                    scene.id,
+                )
+                assert bottoms, scene.id
+                assert max(bottoms) <= limit + 0.5, (scene.id, scene.layout, max(bottoms), limit)
