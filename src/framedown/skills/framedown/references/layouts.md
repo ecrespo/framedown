@@ -20,7 +20,9 @@ Inference when `layout` is missing: table → `bars`, code → `code`, mermaid �
 image or video → `media`, list → `list`, otherwise `title`. State it explicitly anyway — it documents intent.
 
 Tips: one layout per idea; vary layouts between neighbouring scenes; keep tables to ≤ 7 rows;
-bar values must be plain numbers (`12`, `3.5`), units go in the headline.
+bar values must be plain numbers (`12`, `3.5`), units go in the headline. On `captions: burn`
+videos, narrated scenes expose `--fd-caption-band` so built-in `.fd-layout` scenes reserve room
+for burned subtitles automatically.
 
 Code steps: ```` ```python {steps="1-3,4-6"} ```` highlights each line range in turn over the
 scene (other lines dim); ranges outside the block fail with `FD-E007`.

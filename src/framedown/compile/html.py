@@ -3,6 +3,7 @@
 import base64
 import contextlib
 import json
+import math
 import mimetypes
 import tempfile
 from collections.abc import Callable, Sequence
@@ -11,15 +12,30 @@ from html import escape as html_escape
 from pathlib import Path, PurePosixPath
 from typing import Any
 
+from framedown.captions.cues import MAX_LINES
 from framedown.compile.sanitize import css_value, strip_scripts
 from framedown.layouts.base import render_scene
 from framedown.media.video import extract_frames
 from framedown.plugins import get_layout, get_theme
 from framedown.runtime import runtime_source
 from framedown.spec.errors import FormatError
-from framedown.spec.models import AnimationSpec, CaptionCue, Diagnostic, Element, Style, Timeline, Video
+from framedown.spec.models import (
+    AnimationSpec,
+    CaptionCue,
+    Diagnostic,
+    Element,
+    Scene,
+    Style,
+    Timeline,
+    Video,
+)
 
 BASE_REM_DIVISOR = 54
+CAPTION_BOTTOM = 0.06  # fraction of frame height from bottom edge to box
+CAPTION_FONT = 0.042  # font size as fraction of frame height
+CAPTION_LINE = 1.3  # line height in em
+CAPTION_PAD = 0.25  # vertical padding per side in em
+CAPTION_GAP = 0.02  # clear space between content and caption box
 IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg", ".avif"}
 _STYLE_VARS = {
     "color": "--fd-fg",
@@ -42,6 +58,23 @@ def data_url(path: Path) -> str:
 
 def _fmt(value: float) -> str:
     return f"{value:.3f}".rstrip("0").rstrip(".")
+
+
+def caption_band(height: int) -> int:
+    """Height in px of the reserved burned-caption band (REQ-CAP-005, REQ-CAP-008)."""
+    fraction = (
+        CAPTION_BOTTOM
+        + MAX_LINES * CAPTION_LINE * CAPTION_FONT
+        + 2 * CAPTION_PAD * CAPTION_FONT
+        + CAPTION_GAP
+    )
+    return math.ceil(height * fraction)
+
+
+def scene_has_narration(scene: Scene, lang: str, source_lang: str) -> bool:
+    """Whether ``scene`` has spoken narration in ``lang`` (with source-language fallback)."""
+    narration = scene.narration.get(lang) or scene.narration.get(source_lang)
+    return narration is not None and bool(narration.text.strip())
 
 
 class _Compiler:
@@ -167,12 +200,12 @@ class _Compiler:
             f"html {{ font-size: {_fmt(rem)}px; -webkit-font-smoothing: antialiased; }}\n"
             f".fd-stage {{ position: relative; width: {width}px; height: {height}px; overflow: hidden; }}\n"
             ".fd-scene { position: absolute; inset: 0; overflow: hidden; visibility: hidden; }\n"
-            f".fd-captions {{ position: absolute; left: 50%; bottom: {_fmt(height * 0.06)}px; "
+            f".fd-captions {{ position: absolute; left: 50%; bottom: {_fmt(height * CAPTION_BOTTOM)}px; "
             # max-content: as wide as the cue's longest line (left: 50% would cap it at half the frame)
             f"transform: translateX(-50%); width: max-content; max-width: 84%; z-index: 10000; "
             f"visibility: hidden; "
-            f"padding: 0.25em 0.7em; border-radius: 0.3em; background: rgba(0, 0, 0, 0.72); color: #fff; "
-            f"font: 600 {_fmt(height * 0.042)}px/1.3 Inter, system-ui, sans-serif; text-align: center; "
+            f"padding: {_fmt(CAPTION_PAD)}em 0.7em; border-radius: 0.3em; background: rgba(0, 0, 0, 0.72); color: #fff; "
+            f"font: 600 {_fmt(height * CAPTION_FONT)}px/{_fmt(CAPTION_LINE)} Inter, system-ui, sans-serif; text-align: center; "
             "white-space: pre-line; }\n"
             "*, *::before, *::after { animation: none !important; transition: none !important; "
             "caret-color: transparent; }"
@@ -187,6 +220,8 @@ class _Compiler:
 
     def scenes_html(self) -> str:
         sections = []
+        band = caption_band(self.video.height) if self.video.captions == "burn" else 0
+        lang = self.timeline.lang or self.video.lang
         for z, (scene, timing) in enumerate(
             zip(self.video.scenes, self.timeline.scenes, strict=True), start=1
         ):
@@ -204,10 +239,13 @@ class _Compiler:
                     )
                 )
             classes = " ".join(["fd-scene", *scene.classes])
+            style = f"z-index: {z}"
+            if band and scene_has_narration(scene, lang, self.video.lang):
+                style += f"; --fd-caption-band: {band}px"
             sections.append(
                 f'<section class="{classes}" data-scene="{scene.id}" data-start="{_fmt(timing.start)}" '
                 f'data-end="{_fmt(timing.end)}" data-visible-end="{_fmt(timing.visible_end)}" '
-                f'style="z-index: {z}">\n{inner}\n</section>'
+                f'style="{style}">\n{inner}\n</section>'
             )
         return "\n".join(sections)
 

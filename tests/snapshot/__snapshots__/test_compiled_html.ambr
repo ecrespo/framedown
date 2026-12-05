@@ -88,7 +88,7 @@
   </style>
   <style id="fd-layouts">
   /* Shared styles of the built-in layouts. Sizes use rem; 1rem = min(width, height) / 54. */
-  .fd-layout { position: absolute; inset: 0; padding: 6rem 7.5rem; display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; }
+  .fd-layout { position: absolute; inset: 0; padding: 6rem 7.5rem max(6rem, var(--fd-caption-band, 0px)); display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; }
   .fd-layout > * { max-width: 100%; }
   .fd-layout-title { align-items: center; text-align: center; }
   .fd-layout-title .fd-headline { font-size: 6.4rem; max-width: 80%; }
@@ -116,7 +116,7 @@
   .fd-bar-value { font-weight: 800; color: var(--fd-accent); font-variant-numeric: tabular-nums; text-align: right; }
   .fd-layout-media { padding: 0; justify-content: flex-end; }
   .fd-layout-media .fd-image, .fd-layout-media .fd-video { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; border-radius: 0; }
-  .fd-media-caption { position: relative; padding: 14rem 7.5rem 6rem; background: linear-gradient(0deg, rgba(5,8,18,0.92), rgba(5,8,18,0)); }
+  .fd-media-caption { position: relative; padding: 14rem 7.5rem max(6rem, var(--fd-caption-band, 0px)); background: linear-gradient(0deg, rgba(5,8,18,0.92), rgba(5,8,18,0)); }
   .fd-table { border-collapse: collapse; font-size: 2rem; }
   .fd-table th, .fd-table td { padding: 0.6rem 1.6rem; border-bottom: 0.1rem solid rgba(255,255,255,0.1); text-align: left; }
   .fd-image { max-width: 100%; max-height: 60%; border-radius: var(--fd-radius); }

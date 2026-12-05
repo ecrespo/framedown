@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "framedown-kokoro"
-version = "0.1.0"
+version = "0.1.1"
 description = "Kokoro text-to-speech engine for framedown."
 readme = "README.md"
 requires-python = ">=3.14"

@@ -39,3 +39,34 @@ def test_nodes_appear_in_rank_order(browser: Browser, tmp_path: Path) -> None:
         )
         assert box[0] > W * 0.4
         assert box[1] > 0
+
+
+@pytest.mark.req("REQ-CAP-006")
+def test_tall_td_mermaid_stays_above_burned_caption_band(browser: Browser, tmp_path: Path) -> None:
+    from framedown.compile import caption_band
+
+    doc = (
+        f"---\nsize: {W}x{H}\ncaptions: burn\n---\n"
+        "<!-- layout: mermaid, duration: 5 -->\n"
+        "## Mermaid\n"
+        "```mermaid\n"
+        "flowchart TD\n"
+        "  A([Idea]) --> B[Write video.md]\n"
+        "  B --> C{Looks right?}\n"
+        "  C -->|yes| D((Render))\n"
+        "  C -->|no| E[Snapshot again]\n"
+        "```\n"
+        "> [!SAY] Nodes appear one after another and stay clear of burned captions.\n"
+    )
+    video = loads(doc)
+    timeline, _ = build_timeline(video)
+    html = compile_html(video, timeline).html
+    limit = H - caption_band(H)
+    with open_html(browser, html, tmp_path, W, H) as page:
+        page.evaluate("t => window.__fd.seek(t)", 4.5)
+        bottoms = page.evaluate(
+            "() => [...document.querySelectorAll('[data-fd-id], [data-fd-node]')]"
+            ".map(e => e.getBoundingClientRect().bottom)"
+        )
+    assert bottoms
+    assert max(bottoms) <= limit + 0.5, f"max bottom {max(bottoms)} exceeds caption limit {limit}"

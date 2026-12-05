@@ -35,8 +35,9 @@ Front matter `voice:` sets the source-language voice, `voices: {es: …}` the ot
 - `music: {src: assets/bed.mp3, volume: 0.25}` loops or trims the track, fades it out over the
   last second and ducks it under the narration.
 - Captions: `<output>.<lang>.srt` and `.vtt` are written next to the video; `captions: burn`
-  draws them into the frames, `captions: off` disables them. `FD-W302` flags cues faster than
-  17 characters per second — shorten the narration or lengthen the scene.
+  draws them into the frames and reserves a bottom caption band on narrated scenes so content
+  stays clear of two-line subtitles (`captions: off` disables them). `FD-W302` flags cues faster
+  than 17 characters per second — shorten the narration or lengthen the scene.
 
 ## Other languages
 

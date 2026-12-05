@@ -16,7 +16,7 @@ PLUGIN = tomllib.loads((ROOT / "plugins" / "framedown-kokoro" / "pyproject.toml"
 @pytest.mark.req("REQ-PKG-007")
 def test_both_packages_share_the_released_version() -> None:
     assert CORE["version"] == PLUGIN["version"]
-    assert Version(CORE["version"]) >= Version("0.1.0")
+    assert Version(CORE["version"]) >= Version("0.1.1")
 
 
 @pytest.mark.req("REQ-PKG-007")

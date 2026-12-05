@@ -2,8 +2,8 @@
 
 Write Markdown, render video. Marp-style scenes become MP4/WebM/GIF with animation, TTS narration and multilingual subtitles. Python, with an MCP server and agent skill.
 
-> **Status:** 0.1.0, the first public release (`pip install framedown`; see the [changelog](CHANGELOG.md)). All phases (0–7: render pipeline, agents, MCP server and its container, audio,
-> multilingual, quality, rich content, user guide and examples) are done; the table below says what each one added. Specs
+> **Status:** 0.1.1 (`pip install framedown`; see the [changelog](CHANGELOG.md)). Phases 0–8 (render pipeline, agents, MCP server and its container, audio,
+> multilingual, quality, rich content, user guide and examples, caption safe area) are done; the table below says what each one added. Specs
 > live in [`specs/`](specs/) and are the source of truth.
 
 **New here?** Read the [user guide](docs/guide.md) — install, write, check, render, narration,
@@ -23,6 +23,7 @@ narrated tour of framedown made by framedown. AI agents: see [`skills/`](skills/
 | 5 | Quality: deterministic BeginFrame capture, parallel workers, live preview, `framedown tui`, pinned Docker image | ✅ done |
 | 6 | Content: code steps, Mermaid flowcharts, `line`/`donut`/`mermaid`/`quote`/`split` layouts, embedded video clips, Ken Burns, Marp import/export, plugin guide | ✅ done |
 | 7 | Docs: user guide (`docs/guide.md`), example videos (`examples/`), agent skills for Claude Code, Claude Desktop and other agents (`skills/`) | ✅ done |
+| 8 | Caption safe area: `--fd-caption-band` reserved on narrated `captions: burn` scenes, layout padding, `FD-W107` check rule, updated showcase video | ✅ done |
 
 ## Requirements
 
@@ -120,7 +121,8 @@ cover to watch it. The sources and the command that renders each one are in
 - **Music:** `music: assets/bed.mp3` or `music: {src: …, volume: 0.25}` — looped or trimmed,
   faded out over the last second, ducked under narration.
 - **Captions:** `captions: on` (default: `<out>.<lang>.srt`/`.vtt` next to the video), `burn`
-  (drawn into the frames too) or `off`.
+  (drawn into the frames too, reserving a bottom caption band on narrated scenes via `--fd-caption-band`)
+  or `off`.
 - **Elements:** headings (`##` kicker, `#` headline), paragraphs, lists, code blocks, tables, images,
   raw HTML (scripts stripped, `FD-W105`); trailing `{#id .class key=value}` attributes.
 
@@ -140,7 +142,7 @@ The JSON Schema of the model: `framedown schema`.
 | `schema [--out FILE]` | JSON Schema of the video model |
 | `install` | Install the Chromium headless shell |
 | `doctor [--json]` | Check Chromium, ffmpeg and fonts |
-| `check FILE [--strict] [--render] [--json]` | Content checks: ≤ 12 on-screen words (`FD-W102`), narration rate (`FD-W103`), missing files (`FD-E012`), overflow with `--render` (`FD-W104`) |
+| `check FILE [--strict] [--render] [--json]` | Content checks: ≤ 12 on-screen words (`FD-W102`), narration rate (`FD-W103`), missing files (`FD-E012`), overflow (`FD-W104`) and burned-caption overlap (`FD-W107`) with `--render` |
 | `export FILE --format hyperframes\|html\|marp [-o DIR]` | HyperFrames composition (one clip per scene), a standalone HTML player, or a Marp deck (narration as presenter notes) |
 | `import marp FILE [-o OUT] [--force]` | Convert a Marp deck: directives → scene directives, presenter notes → narration (`duration: auto`); writes `<stem>.framedown.md` |
 | `init [DIR] [--template explainer] [--force]` | New project: `video.md` + `framedown.toml` |
@@ -337,7 +339,7 @@ uv run pre-commit install
 uv run pytest                     # fast suite (< 60 s)
 uv run pytest -m "(slow or e2e) and not docker"   # gates and performance
 uv run pytest -m docker                           # container gate (builds the image)
-uv run python tools/traceability.py --phase 7
+uv run python tools/traceability.py --phase 8
 uv run python tools/licenses.py
 ```
 
