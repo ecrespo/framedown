@@ -2,7 +2,7 @@
 
 Write Markdown, render video. Marp-style scenes become MP4/WebM/GIF with animation, TTS narration and multilingual subtitles. Python, with an MCP server and agent skill.
 
-> **Status:** 0.1.1 (`pip install framedown`; see the [changelog](CHANGELOG.md)). Phases 0–8 (render pipeline, agents, MCP server and its container, audio,
+> **Status:** 0.1.2 (`pip install framedown`; see the [changelog](CHANGELOG.md)). Phases 0–8 (render pipeline, agents, MCP server and its container, audio,
 > multilingual, quality, rich content, user guide and examples, caption safe area) are done; the table below says what each one added. Specs
 > live in [`specs/`](specs/) and are the source of truth.
 
