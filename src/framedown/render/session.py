@@ -37,6 +37,17 @@ BEGINFRAME_ARGS = [
 ]
 INSTALL_HINT = "Chromium headless shell is not installed; run `framedown install`"
 Capture = Literal["auto", "beginframe", "screenshot"]
+_BEGINFRAME_ATTEMPTS = 3
+
+
+def _beginframe_png(cdp: CDPSession, *, attempts: int = _BEGINFRAME_ATTEMPTS) -> bytes:
+    """Capture a PNG via ``HeadlessExperimental.beginFrame``, retrying if no screenshot is returned."""
+    for _ in range(attempts):
+        result = cdp.send("HeadlessExperimental.beginFrame", {"screenshot": {"format": "png"}})
+        data = result.get("screenshotData")
+        if data:
+            return base64.b64decode(data)
+    raise RenderError("BeginFrame returned no screenshot")
 
 
 def resolve_capture(capture: Capture, *, platform: str = sys.platform) -> Literal["beginframe", "screenshot"]:
@@ -95,9 +106,9 @@ class BrowserSession:
             cdp = context.new_cdp_session(page)
             cdp.send("HeadlessExperimental.enable")
             page.set_content("<p>probe</p>")
-            result = cdp.send("HeadlessExperimental.beginFrame", {"screenshot": {"format": "png"}})
-            return bool(result.get("screenshotData"))
-        except Error as err:
+            _beginframe_png(cdp)
+            return True
+        except (Error, RenderError) as err:
             log.info("BeginFrame unavailable, using screenshots: %s", str(err).splitlines()[0])
             return False
         finally:
@@ -165,11 +176,7 @@ class BrowserSession:
             return lambda: page.screenshot(type="png", animations="allow", caret="hide", scale="css")
 
         def grab() -> bytes:
-            result = cdp.send("HeadlessExperimental.beginFrame", {"screenshot": {"format": "png"}})
-            data = result.get("screenshotData")
-            if not data:
-                raise RenderError("BeginFrame returned no screenshot")
-            return base64.b64decode(data)
+            return _beginframe_png(cdp)
 
         return grab
 
