@@ -4,6 +4,18 @@ All notable changes to `framedown` and `framedown-kokoro` are documented here. T
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/). Both packages share one version.
 
+## [0.1.2] - 2026-12-28
+
+### Fixed
+- **Chromium `beginFrame` capture reliability:** retry `HeadlessExperimental.beginFrame` with a
+  bounded helper when Chromium 161+ returns `hasDamage` without `screenshotData` on the initial
+  call (REQ-RND-004).
+
+### Changed
+- **Dependencies:** updated locked dependencies in `uv.lock` (including `pydantic`, `caio`,
+  `pytest-asyncio`, and Playwright/Chromium runtime updates).
+- **CI / Release workflows:** upgraded GitHub Actions workflows to Node 24 LTS action versions.
+
 ## [0.1.1] - 2026-12-05
 
 ### Fixed
@@ -44,5 +56,6 @@ First public release. Markdown video format version `framedown: 1`.
 - `framedown import marp`: slides with presenter notes get `duration: auto`, so they last as
   long as their narration (REQ-EXP-005).
 
+[0.1.2]: https://github.com/ecrespo/framedown/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/ecrespo/framedown/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/ecrespo/framedown/releases/tag/v0.1.0
