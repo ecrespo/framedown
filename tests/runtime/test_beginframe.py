@@ -1,13 +1,16 @@
 """T-501 — deterministic BeginFrame capture (REQ-RND-004)."""
 
+import base64
 import hashlib
 import sys
 from pathlib import Path
+from typing import Any
 
 import pytest
 
 from framedown.render import BrowserSession, capture_frames, in_thread
 from framedown.render.session import resolve_capture
+from framedown.spec.errors import RenderError
 from tests.helpers.browser import compile_text
 from tests.helpers.png import png_size
 
@@ -59,3 +62,92 @@ def test_resolve_capture(monkeypatch: pytest.MonkeyPatch) -> None:
     assert resolve_capture("auto", platform="linux") == "beginframe"
     monkeypatch.setenv("FRAMEDOWN_CAPTURE", "screenshot")
     assert resolve_capture("auto", platform="linux") == "screenshot"
+
+
+class _FakeCDP:
+    def __init__(self, responses: list[dict[str, Any]]) -> None:
+        self._responses = list(responses)
+        self.calls: list[tuple[str, dict[str, Any] | None]] = []
+
+    def send(self, method: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
+        self.calls.append((method, params))
+        if method == "HeadlessExperimental.beginFrame":
+            return self._responses.pop(0)
+        return {}
+
+
+class _FakePage:
+    def set_content(self, _html: str) -> None:
+        pass
+
+
+class _FakeContext:
+    def __init__(self, cdp: _FakeCDP) -> None:
+        self._cdp = cdp
+        self.closed = False
+
+    def new_page(self) -> _FakePage:
+        return _FakePage()
+
+    def new_cdp_session(self, _page: _FakePage) -> _FakeCDP:
+        return self._cdp
+
+    def close(self) -> None:
+        self.closed = True
+
+
+class _FakeBrowser:
+    def __init__(self, context: _FakeContext) -> None:
+        self._context = context
+
+    def new_context(self, **_kwargs: Any) -> _FakeContext:
+        return self._context
+
+
+@pytest.mark.req("REQ-RND-004")
+def test_beginframe_probe_retries_when_first_frame_has_no_screenshot() -> None:
+    payload = base64.b64encode(b"png-bytes").decode("ascii")
+    cdp = _FakeCDP([{"hasDamage": True}, {"hasDamage": True, "screenshotData": payload}])
+    ctx = _FakeContext(cdp)
+    session = BrowserSession(320, 180, capture="beginframe")
+
+    assert session._beginframe_works(_FakeBrowser(ctx)) is True  # type: ignore[arg-type]
+    assert ctx.closed is True
+    assert sum(1 for m, _ in cdp.calls if m == "HeadlessExperimental.beginFrame") == 2
+
+
+@pytest.mark.req("REQ-RND-004")
+def test_beginframe_probe_returns_false_after_bounded_retries() -> None:
+    cdp = _FakeCDP([{"hasDamage": True}, {"hasDamage": True}, {"hasDamage": True}, {"hasDamage": True}])
+    ctx = _FakeContext(cdp)
+    session = BrowserSession(320, 180, capture="beginframe")
+
+    assert session._beginframe_works(_FakeBrowser(ctx)) is False  # type: ignore[arg-type]
+    assert ctx.closed is True
+    assert sum(1 for m, _ in cdp.calls if m == "HeadlessExperimental.beginFrame") == 3
+
+
+@pytest.mark.req("REQ-RND-004")
+def test_grabber_retries_when_beginframe_omits_screenshot_data() -> None:
+    payload = base64.b64encode(b"png-bytes").decode("ascii")
+    cdp = _FakeCDP([{"hasDamage": True}, {"hasDamage": True, "screenshotData": payload}])
+    page = _FakePage()
+    session = BrowserSession(320, 180, capture="beginframe")
+    session._cdp[id(page)] = cdp  # type: ignore[assignment]
+
+    grab = session.grabber(page)  # type: ignore[arg-type]
+    assert grab() == b"png-bytes"
+    assert sum(1 for m, _ in cdp.calls if m == "HeadlessExperimental.beginFrame") == 2
+
+
+@pytest.mark.req("REQ-RND-004")
+def test_grabber_raises_render_error_when_screenshot_data_never_arrives() -> None:
+    cdp = _FakeCDP([{"hasDamage": True}, {"hasDamage": True}, {"hasDamage": True}, {"hasDamage": True}])
+    page = _FakePage()
+    session = BrowserSession(320, 180, capture="beginframe")
+    session._cdp[id(page)] = cdp  # type: ignore[assignment]
+
+    grab = session.grabber(page)  # type: ignore[arg-type]
+    with pytest.raises(RenderError, match="BeginFrame returned no screenshot"):
+        grab()
+    assert sum(1 for m, _ in cdp.calls if m == "HeadlessExperimental.beginFrame") == 3
